@@ -1,0 +1,114 @@
+# Local development container for the OMP Collection Manager plugin.
+#
+# Builds a disposable Open Monograph Press installation (Apache + PHP 8.2 +
+# MariaDB) with the plugin bind-mounted from the repository root, so edits are
+# picked up without rebuilding the image. Managed by dev/omp-dev.sh.
+FROM docker.io/library/php:8.2-apache-bookworm
+
+# OMP 3.6.0 has no release tarball yet, so the image is built from source.
+ARG OMP_REPO=https://github.com/pkp/omp.git
+ARG OMP_REF=main
+
+ENV OMP_BASE_URL=http://localhost:8080 \
+	OMP_DB_NAME=omp \
+	OMP_DB_USER=omp \
+	OMP_DB_PASSWORD=omp \
+	OMP_FILES_DIR=/var/www/files \
+	OMP_ADMIN_USER=admin \
+	OMP_ADMIN_PASSWORD=ompadmin \
+	OMP_ADMIN_EMAIL=admin@example.org \
+	OMP_AUTHOR_USER=author \
+	OMP_AUTHOR_PASSWORD=ompauthor \
+	OMP_AUTHOR_EMAIL=author@example.org \
+	OMP_PRESS_PATH=test \
+	OMP_TIMEZONE=Europe/Berlin
+
+# PHP extensions and Apache modules OMP needs.
+COPY --from=ghcr.io/mlocati/php-extension-installer:2.13.2 /usr/bin/install-php-extensions /usr/local/bin/
+# Toolchain for building OMP from source: git for the submodules, Composer for
+# lib/pkp, and Node for the Vite bundles that are not committed upstream.
+COPY --from=docker.io/library/composer:2 /usr/bin/composer /usr/local/bin/composer
+COPY --from=docker.io/library/node:20-bookworm-slim /usr/local /usr/local
+RUN apt-get update \
+	&& apt-get install -y --no-install-recommends \
+		mariadb-server \
+		mariadb-client \
+		ca-certificates \
+		curl \
+		git \
+		unzip \
+	&& rm -rf /var/lib/apt/lists/* \
+	&& install-php-extensions \
+		bcmath \
+		curl \
+		ftp \
+		gd \
+		intl \
+		mbstring \
+		mysqli \
+		opcache \
+		pdo_mysql \
+		xml \
+		zip \
+	&& a2enmod rewrite \
+	&& echo 'SetEnvIf Authorization "(.*)" HTTP_AUTHORIZATION=$1' \
+		> /etc/apache2/conf-enabled/authorization-header.conf
+
+# PHP settings suitable for a local development server.
+RUN cp "$PHP_INI_DIR/php.ini-development" "$PHP_INI_DIR/php.ini" \
+	&& cat > "$PHP_INI_DIR/conf.d/zz-omp.ini" <<'EOF'
+memory_limit = 512M
+upload_max_filesize = 64M
+post_max_size = 64M
+max_execution_time = 120
+error_reporting = E_ALL & ~E_DEPRECATED
+display_errors = Off
+log_errors = On
+error_log = /dev/stderr
+pdo_mysql.default_socket = /run/mysqld/mysqld.sock
+mysqli.default_socket = /run/mysqld/mysqld.sock
+opcache.validate_timestamps = 1
+opcache.revalidate_freq = 0
+EOF
+
+# OMP itself, from source: shallow clone with submodules, PHP dependencies for
+# lib/pkp and the bundled plugins that ship their own composer.json, and the Vite
+# bundles (js/build.js, js/build_frontend.js, styles/build.css are gitignored
+# upstream and must be produced here).
+ENV HUSKY=0
+RUN git clone --depth 1 --branch "$OMP_REF" \
+		--recurse-submodules --shallow-submodules "$OMP_REPO" /var/www/html \
+	&& cd /var/www/html \
+	&& composer install \
+		--working-dir=/var/www/html/lib/pkp \
+		--no-interaction --no-progress \
+	&& composer install \
+		--working-dir=/var/www/html/plugins/generic/citationStyleLanguage \
+		--no-interaction --no-progress \
+	&& composer install \
+		--working-dir=/var/www/html/plugins/paymethod/paypal \
+		--no-interaction --no-progress \
+	&& npm ci --no-audit --no-fund \
+	&& npm run build \
+	&& find . -name .git -prune -exec rm -rf {} + \
+	&& cp /var/www/html/config.TEMPLATE.inc.php /var/www/html/config.inc.php \
+	&& mkdir -p "$OMP_FILES_DIR" \
+	&& chown -R www-data:www-data /var/www/html "$OMP_FILES_DIR"
+
+# PHPUnit for the plugin's unit tests (tests/unit/php).
+ARG PHPUNIT_VERSION=11.5.46
+RUN curl -fsSL "https://phar.phpunit.de/phpunit-${PHPUNIT_VERSION}.phar" \
+		-o /usr/local/bin/phpunit \
+	&& chmod +x /usr/local/bin/phpunit
+
+COPY devSetup.php /var/www/html/tools/devSetup.php
+COPY build-install.sh /usr/local/bin/omp-build-install
+COPY entrypoint.sh /usr/local/bin/omp-entrypoint
+
+# Install OMP and the test press at image build time.
+RUN chmod +x /usr/local/bin/omp-build-install /usr/local/bin/omp-entrypoint \
+	&& omp-build-install
+
+EXPOSE 80
+
+CMD ["omp-entrypoint"]

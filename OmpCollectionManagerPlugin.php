@@ -1,14 +1,16 @@
 <?php
 
 /**
- * @file plugins/generic/ompCollectionManager/OmpCollectionManagerPlugin.php
+ * @file OmpCollectionManagerPlugin.php
  *
- * Copyright (c) 2024 cboulanger
- * Distributed under the GNU GPL v3. For full terms see the file docs/COPYING.
+ * Copyright (c) 2024-2026 Christian Boulanger
+ * Distributed under the GNU GPL v3. For full terms see the file LICENSE.
  *
  * @class OmpCollectionManagerPlugin
- *
- * @brief OMP Collection Manager plugin.
+ * @ingroup plugins_generic_ompCollectionManager
+ * @brief Pre-submission proposal pipeline for edited volumes: concept and
+ *        chapter proposals, outline review, and per-chapter collection with
+ *        author accounts and chapter-level review.
  */
 
 namespace APP\plugins\generic\ompCollectionManager;
@@ -21,7 +23,6 @@ class OmpCollectionManagerPlugin extends GenericPlugin
     {
         if (parent::register($category, $path, $mainContextId)) {
             if ($this->getEnabled($mainContextId)) {
-                // Register plugin functionality
             }
             return true;
         }
@@ -30,7 +31,7 @@ class OmpCollectionManagerPlugin extends GenericPlugin
 
     public function getDisplayName()
     {
-        return __('plugins.generic.ompCollectionManager.name');
+        return __('plugins.generic.ompCollectionManager.displayName');
     }
 
     public function getDescription()

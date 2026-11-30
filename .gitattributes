@@ -1,0 +1,9 @@
+# Files left out of the release package (git archive, see dev/package.sh).
+# The package contains only what OMP needs to run the plugin (PKP Plugin Gallery rule).
+/.gitattributes export-ignore
+/.gitignore export-ignore
+/.github export-ignore
+/.sisyphus export-ignore
+/dev export-ignore
+/tests export-ignore
+/docs export-ignore

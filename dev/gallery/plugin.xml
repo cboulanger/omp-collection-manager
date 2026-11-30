@@ -1,0 +1,15 @@
+	<plugin category="generic" product="ompCollectionManager">
+		<name locale="en">Collection Manager</name>
+		<name locale="en_US">Collection Manager</name>
+		<homepage>https://github.com/cboulanger/omp-collection-manager</homepage>
+		<summary locale="en">Runs an edited volume as a pipeline: submit a concept with proposed chapters, review the outline, invite chapter authors, and manage chapter submission and review.</summary>
+		<summary locale="en_US">Runs an edited volume as a pipeline: submit a concept with proposed chapters, review the outline, invite chapter authors, and manage chapter submission and review.</summary>
+		<description locale="en"><![CDATA[@DESCRIPTION@]]></description>
+		<description locale="en_US"><![CDATA[@DESCRIPTION@]]></description>
+		<maintainer>
+			<name>Christian Boulanger</name>
+			<institution>Max Planck Institute for Legal History and Legal Theory</institution>
+			<email>info@bibliograph.org</email>
+		</maintainer>
+@RELEASES@
+	</plugin>
