@@ -1,0 +1,68 @@
+<?php
+
+/**
+ * @file classes/EmailLogRepository.php
+ *
+ * Copyright (c) 2024-2026 Christian Boulanger
+ * Distributed under the GNU GPL v3. For full terms see the file LICENSE.
+ *
+ * @class EmailLogRepository
+ * @ingroup plugins_generic_ompCollectionManager
+ * @brief Audit trail for messages the plugin sent, refused to send, or suppressed.
+ */
+
+namespace APP\plugins\generic\ompCollectionManager\classes;
+
+use Illuminate\Support\Facades\DB;
+use PKP\core\Core;
+
+class EmailLogRepository
+{
+    public const EVENT_INVITATION = 'chapter_invitation';
+    public const EVENT_REMINDER = 'chapter_reminder';
+    public const EVENT_DECLINE = 'chapter_declined';
+    public const EVENT_CANCEL = 'chapter_cancelled';
+
+    public function log(
+        string $event,
+        string $recipient,
+        bool $suppressed,
+        ?string $mailable = null,
+        ?int $sentBy = null,
+        ?int $submissionId = null,
+        ?int $chapterId = null
+    ): int {
+        return DB::table('ocm_email_log')->insertGetId([
+            'event' => $event,
+            'mailable' => $mailable,
+            'recipient' => $recipient,
+            'sent_by' => $sentBy,
+            'date_sent' => $suppressed ? null : Core::getCurrentDate(),
+            'suppressed' => $suppressed,
+            'submission_id' => $submissionId,
+            'chapter_id' => $chapterId,
+        ]);
+    }
+
+    public function wasSent(string $event, int $chapterId, string $recipient): bool
+    {
+        return DB::table('ocm_email_log')
+            ->where('event', $event)
+            ->where('chapter_id', $chapterId)
+            ->where('recipient', $recipient)
+            ->where('suppressed', false)
+            ->exists();
+    }
+
+    /**
+     * @return array<int, object>
+     */
+    public function getForChapter(int $chapterId): array
+    {
+        return DB::table('ocm_email_log')
+            ->where('chapter_id', $chapterId)
+            ->orderBy('log_id')
+            ->get()
+            ->all();
+    }
+}

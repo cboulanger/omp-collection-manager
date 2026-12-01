@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE emails SYSTEM "../../../lib/pkp/dtd/emailTemplates.dtd">
+<!--
+  * emailTemplates.xml
+  *
+  * Copyright (c) 2024-2026 Christian Boulanger
+  * Distributed under the GNU GPL v3. For full terms see the file LICENSE.
+  *
+  * Email templates of the Collection Manager (texts in locale/*/emails.po).
+  -->
+<emails>
+  <email key="OCM_CHAPTER_INVITATION" name="emails.ocmChapterInvitation.name" subject="emails.ocmChapterInvitation.subject" body="emails.ocmChapterInvitation.body"/>
+</emails>

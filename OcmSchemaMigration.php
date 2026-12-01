@@ -1,0 +1,168 @@
+<?php
+
+/**
+ * @file OcmSchemaMigration.php
+ *
+ * Copyright (c) 2024-2026 Christian Boulanger
+ * Distributed under the GNU GPL v3. For full terms see the file LICENSE.
+ *
+ * @class OcmSchemaMigration
+ * @ingroup plugins_generic_ompCollectionManager
+ * @brief Tables of the proposal and chapter-collection pipeline.
+ */
+
+namespace APP\plugins\generic\ompCollectionManager;
+
+use APP\core\Application;
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
+
+class OcmSchemaMigration extends Migration
+{
+    public const SCHEMA_VERSION = 1;
+
+    public const PLUGIN_NAME = 'ompcollectionmanagerplugin';
+
+    public function up(): void
+    {
+        if (!Schema::hasTable('ocm_proposals')) {
+            Schema::create('ocm_proposals', function (Blueprint $table) {
+                $table->bigInteger('proposal_id')->autoIncrement();
+                $table->bigInteger('submission_id');
+                $table->text('concept')->comment('Localized JSON: {locale: value}');
+                $table->longText('outline')->nullable()->comment('Localized JSON: {locale: value}');
+                $table->string('phase', 32)->default('proposal');
+                $table->date('deadline_default')->nullable()->comment('Volume-level chapter deadline inherited by chapters unless overridden');
+                $table->datetime('date_submitted')->nullable();
+                $table->datetime('date_decided')->nullable();
+                $table->bigInteger('decided_by')->nullable();
+                $table->text('decision_note')->nullable();
+                $table->datetime('date_created');
+                $table->datetime('date_modified');
+                $table->unique(['submission_id'], 'ocm_proposals_submission_id');
+            });
+        }
+
+        if (!Schema::hasTable('ocm_proposed_chapters')) {
+            Schema::create('ocm_proposed_chapters', function (Blueprint $table) {
+                $table->bigInteger('proposed_chapter_id')->autoIncrement();
+                $table->bigInteger('proposal_id');
+                $table->integer('seq')->default(0);
+                $table->text('title')->comment('Localized JSON: {locale: value}');
+                $table->longText('abstract')->nullable()->comment('Localized JSON: {locale: value}');
+                $table->string('author_name', 255)->default('');
+                $table->string('author_email', 255)->default('');
+                $table->bigInteger('sample_file_id')->nullable();
+                $table->bigInteger('chapter_id')->nullable();
+                $table->datetime('date_created');
+                $table->datetime('date_modified');
+                $table->index(['proposal_id'], 'ocm_proposed_chapters_proposal');
+                $table->unique(['proposal_id', 'seq'], 'ocm_proposed_chapters_seq');
+            });
+        }
+
+        if (!Schema::hasTable('ocm_chapter_users')) {
+            Schema::create('ocm_chapter_users', function (Blueprint $table) {
+                $table->bigInteger('chapter_user_id')->autoIncrement();
+                $table->bigInteger('chapter_id');
+                $table->bigInteger('author_id');
+                $table->bigInteger('user_id')->nullable()->comment('Null until the invitation is accepted');
+                $table->bigInteger('invitation_id')->nullable();
+                $table->string('link_key', 64);
+                $table->datetime('date_invited')->nullable();
+                $table->datetime('date_first_opened')->nullable();
+                $table->datetime('date_registered')->nullable();
+                $table->index(['chapter_id'], 'ocm_chapter_users_chapter');
+                $table->index(['author_id'], 'ocm_chapter_users_author');
+                $table->index(['user_id'], 'ocm_chapter_users_user');
+                $table->unique(['link_key'], 'ocm_chapter_users_link_key');
+            });
+        }
+
+        if (!Schema::hasTable('ocm_chapter_state')) {
+            Schema::create('ocm_chapter_state', function (Blueprint $table) {
+                $table->bigInteger('chapter_id');
+                $table->string('status', 32)->default('invited')
+                    ->comment('invited | accepted | declined | cancelled | in_progress | submitted | reviewed');
+                $table->date('deadline')->nullable();
+                $table->bigInteger('v1_file_id')->nullable();
+                $table->datetime('reminder_sent')->nullable();
+                $table->integer('overdue_count')->default(0);
+                $table->datetime('last_overdue')->nullable();
+                $table->boolean('reminders_paused')->default(false);
+                $table->datetime('declined_at')->nullable();
+                $table->datetime('cancelled_at')->nullable();
+                $table->datetime('date_created');
+                $table->datetime('date_modified');
+                $table->primary(['chapter_id'], 'ocm_chapter_state_pkey');
+                $table->index(['status'], 'ocm_chapter_state_status');
+            });
+        }
+
+        if (!Schema::hasTable('ocm_email_log')) {
+            Schema::create('ocm_email_log', function (Blueprint $table) {
+                $table->bigInteger('log_id')->autoIncrement();
+                $table->string('event', 64);
+                $table->string('mailable', 255)->nullable();
+                $table->string('recipient', 255)->default('');
+                $table->bigInteger('sent_by')->nullable();
+                $table->datetime('date_sent')->nullable();
+                $table->boolean('suppressed')->default(false);
+                $table->bigInteger('submission_id')->nullable();
+                $table->bigInteger('chapter_id')->nullable();
+                $table->index(['submission_id'], 'ocm_email_log_submission');
+                $table->index(['chapter_id'], 'ocm_email_log_chapter');
+                $table->index(['event'], 'ocm_email_log_event');
+            });
+        }
+
+        if (!Schema::hasTable('ocm_chapter_review_rounds')) {
+            Schema::create('ocm_chapter_review_rounds', function (Blueprint $table) {
+                $table->bigInteger('chapter_round_id')->autoIncrement();
+                $table->bigInteger('chapter_id');
+                $table->integer('round')->default(1);
+                $table->integer('stage_id')->nullable();
+                $table->datetime('date_notified')->nullable();
+                $table->datetime('date_due')->nullable();
+                $table->datetime('date_started')->nullable();
+                $table->datetime('date_closed')->nullable();
+                $table->index(['chapter_id'], 'ocm_chapter_review_rounds_chapter');
+                $table->unique(['chapter_id', 'round'], 'ocm_chapter_review_rounds_round');
+            });
+        }
+
+        if (Schema::hasTable('review_assignments') && !Schema::hasColumn('review_assignments', 'chapter_id')) {
+            Schema::table('review_assignments', function (Blueprint $table) {
+                $table->bigInteger('chapter_id')->nullable()->after('submission_id');
+                $table->index(['chapter_id'], 'review_assignments_chapter_id');
+            });
+        }
+
+        DB::table('plugin_settings')->updateOrInsert(
+            ['plugin_name' => self::PLUGIN_NAME, 'context_id' => Application::SITE_CONTEXT_ID, 'setting_name' => 'schemaVersion'],
+            ['setting_value' => (string) self::SCHEMA_VERSION, 'setting_type' => 'int']
+        );
+    }
+
+    public function down(): void
+    {
+        foreach ([
+            'ocm_chapter_review_rounds',
+            'ocm_email_log',
+            'ocm_chapter_state',
+            'ocm_chapter_users',
+            'ocm_proposed_chapters',
+            'ocm_proposals',
+        ] as $table) {
+            Schema::dropIfExists($table);
+        }
+        if (Schema::hasColumn('review_assignments', 'chapter_id')) {
+            Schema::table('review_assignments', function (Blueprint $table) {
+                $table->dropIndex('review_assignments_chapter_id');
+                $table->dropColumn('chapter_id');
+            });
+        }
+    }
+}

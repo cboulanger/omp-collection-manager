@@ -13,5 +13,102 @@ msgstr ""
 msgid "plugins.generic.ompCollectionManager.displayName"
 msgstr "Collection Manager"
 
+msgid "plugins.generic.ompCollectionManager.name"
+msgstr "Collection Manager"
+
 msgid "plugins.generic.ompCollectionManager.description"
 msgstr "Publish edited volumes: collect a book concept with proposed chapters, review the outline, invite chapter authors, and manage chapter-level submission and review."
+
+msgid "plugins.generic.ompCollectionManager.chapter.status"
+msgstr "Status"
+
+msgid "plugins.generic.ompCollectionManager.chapter.deadline"
+msgstr "Deadline"
+
+msgid "plugins.generic.ompCollectionManager.chapter.link.invalid"
+msgstr "This link is not valid. Please check the address or contact the editor."
+
+msgid "plugins.generic.ompCollectionManager.chapter.loginRequired"
+msgstr "Your account already exists. Please log in to open your chapter page."
+
+msgid "plugins.generic.ompCollectionManager.chapter.wrongUser"
+msgstr "This link belongs to another author. Please log in with the account that received the invitation."
+
+msgid "plugins.generic.ompCollectionManager.chapter.error"
+msgstr "The request could not be processed. Please try again."
+
+msgid "plugins.generic.ompCollectionManager.chapter.setup.intro"
+msgstr "Choose a username and password to set up your account. You will use them for all future visits to your chapter page."
+
+msgid "plugins.generic.ompCollectionManager.chapter.setup.submit"
+msgstr "Create account and continue"
+
+msgid "plugins.generic.ompCollectionManager.chapter.setup.incomplete"
+msgstr "Please fill in all fields."
+
+msgid "plugins.generic.ompCollectionManager.chapter.setup.usernameTaken"
+msgstr "This username is already taken. Please choose another one."
+
+msgid "plugins.generic.ompCollectionManager.chapter.existingAccount"
+msgstr "An account with your email address already exists. Please log in with it to open your chapter page."
+
+msgid "mailable.ocmChapterInvitation.name"
+msgstr "Chapter invitation"
+
+msgid "mailable.ocmChapterInvitation.description"
+msgstr "Invites a chapter author to submit a chapter, with a one-click link to their chapter page."
+
+msgid "plugins.generic.ompCollectionManager.proposals.title"
+msgstr "Proposals"
+
+msgid "plugins.generic.ompCollectionManager.proposals.empty"
+msgstr "There are no proposals in this press yet."
+
+msgid "plugins.generic.ompCollectionManager.proposals.columnTitle"
+msgstr "Volume"
+
+msgid "plugins.generic.ompCollectionManager.proposals.columnPhase"
+msgstr "Phase"
+
+msgid "plugins.generic.ompCollectionManager.proposals.columnChapters"
+msgstr "Proposed chapters"
+
+msgid "plugins.generic.ompCollectionManager.proposals.notePlaceholder"
+msgstr "Optional note for the decision"
+
+msgid "plugins.generic.ompCollectionManager.proposals.accept"
+msgstr "Accept proposal"
+
+msgid "plugins.generic.ompCollectionManager.proposals.acceptedTitle"
+msgstr "Proposal accepted"
+
+msgid "plugins.generic.ompCollectionManager.proposals.acceptedIntro"
+msgstr "{$chapterCount} chapters were created. These one-click links are ready to be sent to the chapter authors:"
+
+msgid "plugins.generic.ompCollectionManager.proposals.noNewLinks"
+msgstr "All chapter authors of this volume already have an account, so no new links were created."
+
+msgid "plugins.generic.ompCollectionManager.proposals.back"
+msgstr "Back to proposals"
+
+msgid "plugins.generic.ompCollectionManager.proposals.noAccess"
+msgstr "Only press managers can view and accept proposals."
+
+msgid "plugins.generic.ompCollectionManager.proposals.error"
+msgstr "The proposal could not be accepted. Please reload the page and try again."
+
+msgid "plugins.generic.ompCollectionManager.proposals.sendIntro"
+msgstr "Each author receives a separate message. The text can be edited under Settings &rarr; Emails."
+
+msgid "plugins.generic.ompCollectionManager.proposals.send"
+msgstr "Send invitations"
+
+msgid "plugins.generic.ompCollectionManager.proposals.sentTitle"
+msgstr "Invitations sent"
+
+msgid "plugins.generic.ompCollectionManager.proposals.sentIntro"
+msgstr "{$sentCount} invitation email(s) were sent."
+
+msgid "plugins.generic.ompCollectionManager.proposals.suppressed"
+msgstr "Email sending is currently suppressed for this press, so nothing was delivered."
+

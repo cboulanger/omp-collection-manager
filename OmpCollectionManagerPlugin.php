@@ -15,18 +15,66 @@
 
 namespace APP\plugins\generic\ompCollectionManager;
 
+use APP\core\Application;
+use APP\plugins\generic\ompCollectionManager\mailables\ChapterInvitation;
+use APP\plugins\generic\ompCollectionManager\pages\ChapterHandler;
+use APP\plugins\generic\ompCollectionManager\pages\ProposalHandler;
+use PKP\config\Config;
 use PKP\plugins\GenericPlugin;
+use PKP\plugins\Hook;
 
 class OmpCollectionManagerPlugin extends GenericPlugin
 {
     public function register($category, $path, $mainContextId = null)
     {
-        if (parent::register($category, $path, $mainContextId)) {
-            if ($this->getEnabled($mainContextId)) {
-            }
-            return true;
+        $success = parent::register($category, $path, $mainContextId);
+        if ($success && Config::getVar('general', 'installed')) {
+            $this->upgradeSchema();
         }
+        if ($success && $this->getEnabled($mainContextId)) {
+            Hook::add('LoadHandler', $this->loadPageHandler(...));
+            Hook::add('Mailer::Mailables', $this->registerMailable(...));
+        }
+        return $success;
+    }
+
+    public function registerMailable(string $hookName, array $args): bool
+    {
+        $args[0]->push(ChapterInvitation::class);
+
         return false;
+    }
+
+    public function getInstallEmailTemplatesFile()
+    {
+        return $this->getPluginPath() . '/emailTemplates.xml';
+    }
+
+    public function getInstallMigration()
+    {
+        return new OcmSchemaMigration();
+    }
+
+    protected function upgradeSchema(): void
+    {
+        $installed = (int) $this->getSetting(Application::SITE_CONTEXT_ID, 'schemaVersion');
+        if ($installed >= OcmSchemaMigration::SCHEMA_VERSION || !$this->getCurrentVersion()) {
+            return;
+        }
+        (new OcmSchemaMigration())->up();
+    }
+
+    public function loadPageHandler(string $hookName, array $args): bool
+    {
+        if ($args[0] !== ChapterHandler::PAGE) {
+            return false;
+        }
+        $op = $args[1] ?? '';
+        $args[3] = in_array($op, [ProposalHandler::OP_INDEX, ProposalHandler::OP_ACCEPT, ProposalHandler::OP_SEND], true)
+            ? new ProposalHandler($this)
+            : new ChapterHandler($this);
+
+        return true;
     }
 
     public function getDisplayName()
