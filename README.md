@@ -11,7 +11,16 @@ chapter authors. Each author gets an account, a chapter page and a deadline, and
 uploads their draft, reads the reviews and submits revisions there.
 
 Design and requirements: see
-[issue #1](https://github.com/cboulanger/omp-collection-manager/issues/1).
+[issue #1](https://github.com/cboulanger/omp-collection-manager/issues/1) and,
+for chapter review, [issue #3](https://github.com/cboulanger/omp-collection-manager/issues/3).
+
+## Documentation
+
+- [Guide for volume editors](docs/volume-editors.md): managing the chapter
+  lifecycle, from the invitations to the accepted chapters in the book, with
+  screenshots.
+- [Workflow](docs/workflow.md): technical description of the pipeline, its
+  states and data model.
 
 ## Requirements
 
