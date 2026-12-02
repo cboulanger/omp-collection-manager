@@ -9,22 +9,31 @@
  * @class OmpCollectionManagerPlugin
  * @ingroup plugins_generic_ompCollectionManager
  * @brief Pre-submission proposal pipeline for edited volumes: concept and
- *        chapter proposals, outline review, and per-chapter collection with
- *        author accounts and chapter-level review.
+ *        chapter proposals, outline review, per-chapter collection with
+ *        author accounts, and chapter review in hidden chapter submissions.
  */
 
 namespace APP\plugins\generic\ompCollectionManager;
 
 use APP\core\Application;
+use APP\plugins\generic\ompCollectionManager\classes\ChapterEmailPolicy;
+use APP\plugins\generic\ompCollectionManager\classes\ChapterSubmissionRepository;
 use APP\plugins\generic\ompCollectionManager\mailables\ChapterInvitation;
 use APP\plugins\generic\ompCollectionManager\pages\ChapterHandler;
 use APP\plugins\generic\ompCollectionManager\pages\ProposalHandler;
+use APP\plugins\generic\ompCollectionManager\pages\VolumeHandler;
+use Illuminate\Support\Facades\Event;
 use PKP\config\Config;
+use PKP\observers\events\MessageSendingFromContext;
 use PKP\plugins\GenericPlugin;
 use PKP\plugins\Hook;
+use PKP\security\Role;
+use PKP\submission\Collector as SubmissionCollector;
 
 class OmpCollectionManagerPlugin extends GenericPlugin
 {
+    public const PAGE = 'ompCollectionManager';
+
     public function register($category, $path, $mainContextId = null)
     {
         $success = parent::register($category, $path, $mainContextId);
@@ -34,6 +43,8 @@ class OmpCollectionManagerPlugin extends GenericPlugin
         if ($success && $this->getEnabled($mainContextId)) {
             Hook::add('LoadHandler', $this->loadPageHandler(...));
             Hook::add('Mailer::Mailables', $this->registerMailable(...));
+            Hook::add('Submission::Collector', $this->hideChapterSubmissions(...));
+            Event::listen(MessageSendingFromContext::class, [new ChapterEmailPolicy(), 'handle']);
         }
         return $success;
     }
@@ -41,6 +52,33 @@ class OmpCollectionManagerPlugin extends GenericPlugin
     public function registerMailable(string $hookName, array $args): bool
     {
         $args[0]->push(ChapterInvitation::class);
+
+        return false;
+    }
+
+    /**
+     * Chapter submissions are reached from the book's chapters board, so they
+     * stay out of the press-wide editorial dashboard lists and counts. They
+     * remain visible where they belong to the viewer: a volume editor's
+     * "assigned to me", the author's own submissions, a reviewer's
+     * assignments, and lookups by ID.
+     */
+    public function hideChapterSubmissions(string $hookName, array $args): bool
+    {
+        /** @var \Illuminate\Database\Query\Builder $query */
+        $query = $args[0];
+        /** @var SubmissionCollector $collector */
+        $collector = $args[1];
+
+        $ownView = $collector->submissionIds !== null
+            || $collector->assignedTo !== null
+            || $collector->isReviewedBy !== null
+            || $collector->reviewIds !== null
+            || ($collector->assignedWithRoles !== null && array_values($collector->assignedWithRoles) === [Role::ROLE_ID_AUTHOR]);
+
+        if (!$ownView) {
+            $query->whereNotIn('s.submission_id', fn ($sub) => $sub->select('submission_id')->from(ChapterSubmissionRepository::TABLE));
+        }
 
         return false;
     }
@@ -66,13 +104,15 @@ class OmpCollectionManagerPlugin extends GenericPlugin
 
     public function loadPageHandler(string $hookName, array $args): bool
     {
-        if ($args[0] !== ChapterHandler::PAGE) {
+        if ($args[0] !== self::PAGE) {
             return false;
         }
         $op = $args[1] ?? '';
-        $args[3] = in_array($op, [ProposalHandler::OP_INDEX, ProposalHandler::OP_ACCEPT, ProposalHandler::OP_SEND], true)
-            ? new ProposalHandler($this)
-            : new ChapterHandler($this);
+        $args[3] = match (true) {
+            in_array($op, ProposalHandler::OPS, true) => new ProposalHandler($this),
+            in_array($op, VolumeHandler::OPS, true) => new VolumeHandler($this),
+            default => new ChapterHandler($this),
+        };
 
         return true;
     }

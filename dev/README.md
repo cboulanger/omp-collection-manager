@@ -21,6 +21,7 @@ dev/omp-dev.sh shell   # bash inside the container, in /var/www/html
 dev/omp-dev.sh down    # stop and remove the container
 dev/omp-dev.sh reset   # down, then up (fresh database on the next start)
 dev/omp-dev.sh build   # rebuild the image after editing dev/Containerfile
+dev/omp-dev.sh fixtures # load demo data: chapters in every lifecycle stage
 ```
 
 Open <http://localhost:8080/index.php/test> (set `OMP_PORT` to change the port).
@@ -39,6 +40,65 @@ plugin. If you need the extra accounts later:
 ```sh
 podman exec -it omp-collectionmanager bash -lc 'php tools/devSetup.php users'
 ```
+
+## Lifecycle fixture
+
+`fixtures` fills the test press with demo data so every stage of the pipeline
+can be looked at without clicking through it:
+
+```sh
+dev/omp-dev.sh fixtures          # load once
+dev/omp-dev.sh fixtures --reset  # delete the previous fixture data and reload
+```
+
+It creates five edited volumes (all dates are relative to the day you load it):
+
+| Volume | Phase | What it shows |
+| --- | --- | --- |
+| Courts and Climate | `proposal` | Proposal submitted, no review yet |
+| Property After Ownership | `review` | Proposal review with two book-level reviewers and a sample chapter |
+| Transitional Justice and the Environment | `decision` | Both proposal reviews in, decision pending |
+| Rivers, Rights and Rules | `collection` | Thirteen chapters, one per lifecycle stage (below) |
+| Watching the Watchers | `complete` | Both chapters accepted and copied into the book (roll-up done) |
+
+Chapters of *Rivers, Rights and Rules* (board: `/test/en/ompCollectionManager/volume/{bookId}`,
+or "Chapters board" on the proposals page). Chapters 7–12 have a hidden chapter
+submission; its review round is the one core shows in the chapter's own workflow.
+
+| # | Stage | Board column | Contribution | Review (chapter submission) | Sign in as |
+| --- | --- | --- | --- | --- | --- |
+| 1 | Invited, link not opened | Invitation | `invited` | — | one-click link (printed) |
+| 2 | Link opened, no account yet | Invitation | `opened` | — | one-click link (printed) |
+| 3 | Account created, not started | Invitation | `committed` | — | `fxch03` |
+| 4 | Invitation declined | Closed | `declined` | — | — |
+| 5 | Writing, deadline in 6 days, reminder sent | Writing | `writing` | — | `fxch05` |
+| 6 | Overdue by 12 days, two overdue reminders | Writing | `writing` | — | `fxch06` |
+| 7 | First version uploaded, waiting for the editors | Review | `delivered` | submission stage | `fxch07` |
+| 8 | Internal review by the volume editors | Review | `delivered` | internal round 1, pending reviews | `fxch08` |
+| 9 | External review, one of two reviews in | Review | `delivered` | external round 1, reviews ready | `fxch09` |
+| 10 | Revisions requested after round 1 | Writing | `delivered` | revisions requested | `fxch10` |
+| 11 | Revision uploaded, decision due | Review | `delivered` | revisions submitted | `fxch11` |
+| 12 | Accepted | Accepted | `delivered` | accepted, in copyediting | `fxch12` |
+| 13 | Withdrawn by the author after committing | Closed | `withdrawn` | — | `fxch13` |
+
+All fixture accounts (`fxvoled`, `fxch01`–`fxch13`, `fxreviewer2`) use the
+password `ompfixture`; the existing `editor`, `reviewer` and `admin` accounts
+are reused. `fxvoled` (Valeria Volume-Editor) submitted every fixture book, is
+its Editor contributor and therefore the volume editor of every chapter
+submission: sign in as `fxvoled` to work on the board and take chapter
+decisions. `editor` is the series editor of the books only, and `reviewer` has
+review assignments in chapters 8, 9 and the proposal reviews. The command
+prints the same table with the one-click links of the chapters whose authors
+have no account yet.
+
+The fixture runs the plugin's own code where it exists (`ProposalWorkflow::accept()`,
+`ChapterMaterializer`, `ChapterSubmissionSpawner` for every first upload and
+`ChapterRollUp` for the completed volume). What core only does through HTTP
+requests (review rounds, review files, reviewer assignments, editorial decisions)
+and the plugin's reminder and email log rows are written straight to the
+database. The IDs of the book submissions are kept in the plugin setting
+`fixtureSubmissionIds`; `--reset` deletes them together with their chapter
+submissions (found through `ocm_chapter_submissions`).
 
 ## Email
 
@@ -82,7 +142,8 @@ podman machine set --rootful=false --now \
 | `Containerfile` | Image: PHP 8.2 + Apache, MariaDB, OMP 3.6, PHPUnit |
 | `build-install.sh` | Build-time: create the database, install OMP, create the press |
 | `entrypoint.sh` | Container start: fix config, enable the plugin, create users |
-| `devSetup.php` | Install/press/user setup; copied into `tools/` at runtime |
+| `devSetup.php` | Install/press/user/fixture setup; copied into `tools/` at runtime |
+| `LifecycleFixture.php` | Demo proposals and chapters in every lifecycle stage (`fixtures`) |
 | `omp-dev.sh` | Container management (build/up/down/reset/logs/shell) |
 | `package.sh` | Build a release tarball and the plugin gallery metadata |
 | `gallery/` | Plugin gallery description and metadata template |

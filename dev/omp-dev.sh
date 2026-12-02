@@ -8,6 +8,8 @@
 #   dev/omp-dev.sh reset    recreate the container from scratch
 #   dev/omp-dev.sh logs     follow the container log
 #   dev/omp-dev.sh shell    open a shell in the container
+#   dev/omp-dev.sh fixtures [--reset]
+#                           load demo proposals and chapters in every lifecycle stage
 #
 # Environment:
 #   OMP_PORT   host port for the web server (default 8080)
@@ -89,8 +91,16 @@ case "${1:-}" in
 	shell)
 		"$PODMAN" exec -it -w /var/www/html "$CONTAINER" bash
 		;;
+	fixtures)
+		shift
+		# Refresh the setup script from the mounted plugin, then load the fixture
+		# as www-data so uploaded files stay readable by the web server.
+		"$PODMAN" exec -w /var/www/html "$CONTAINER" bash -c \
+			'cp plugins/generic/ompCollectionManager/dev/devSetup.php tools/devSetup.php && runuser -u www-data -- php tools/devSetup.php fixtures "$@"' \
+			fixtures "$@"
+		;;
 	*)
-		sed -n '2,14p' "$0"
+		sed -n '2,16p' "$0"
 		exit 1
 		;;
 esac

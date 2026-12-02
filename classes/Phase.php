@@ -20,18 +20,22 @@ class Phase
     public const PROPOSAL = 'proposal';
     public const REVIEW = 'review';
     public const DECISION = 'decision';
+    public const DECLINED = 'declined';
     public const COLLECTION = 'collection';
-    public const CHAPTER_REVIEW = 'chapterReview';
+    /** Every chapter is accepted or closed and the accepted files are in the book. */
     public const COMPLETE = 'complete';
 
     private const TRANSITIONS = [
         self::PROPOSAL => [self::REVIEW, self::DECISION],
         self::REVIEW => [self::DECISION],
-        self::DECISION => [self::COLLECTION, self::PROPOSAL],
-        self::COLLECTION => [self::CHAPTER_REVIEW],
-        self::CHAPTER_REVIEW => [self::COLLECTION, self::COMPLETE],
+        self::DECISION => [self::COLLECTION, self::DECLINED, self::PROPOSAL],
+        self::DECLINED => [],
+        self::COLLECTION => [self::COMPLETE],
         self::COMPLETE => [],
     ];
+
+    /** Phases in which the press can still accept or decline the proposal. */
+    public const UNDECIDED = [self::PROPOSAL, self::REVIEW, self::DECISION];
 
     public static function all(): array
     {
@@ -43,6 +47,11 @@ class Phase
         return in_array($to, self::TRANSITIONS[$from] ?? [], true);
     }
 
+    public static function isUndecided(string $phase): bool
+    {
+        return in_array($phase, self::UNDECIDED, true);
+    }
+
     public static function assertTransition(string $from, string $to): void
     {
         if (!self::canTransition($from, $to)) {
@@ -52,6 +61,6 @@ class Phase
 
     public static function isCollectionPhase(string $phase): bool
     {
-        return in_array($phase, [self::COLLECTION, self::CHAPTER_REVIEW, self::COMPLETE], true);
+        return in_array($phase, [self::COLLECTION, self::COMPLETE], true);
     }
 }

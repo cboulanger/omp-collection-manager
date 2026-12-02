@@ -19,9 +19,6 @@ msgstr "Collection Manager"
 msgid "plugins.generic.ompCollectionManager.description"
 msgstr "Publish edited volumes: collect a book concept with proposed chapters, review the outline, invite chapter authors, and manage chapter-level submission and review."
 
-msgid "plugins.generic.ompCollectionManager.chapter.status"
-msgstr "Status"
-
 msgid "plugins.generic.ompCollectionManager.chapter.deadline"
 msgstr "Deadline"
 
@@ -92,10 +89,10 @@ msgid "plugins.generic.ompCollectionManager.proposals.back"
 msgstr "Back to proposals"
 
 msgid "plugins.generic.ompCollectionManager.proposals.noAccess"
-msgstr "Only press managers can view and accept proposals."
+msgstr "Only press managers can view and decide on proposals."
 
 msgid "plugins.generic.ompCollectionManager.proposals.error"
-msgstr "The proposal could not be accepted. Please reload the page and try again."
+msgstr "The request could not be processed. Please reload the page and try again."
 
 msgid "plugins.generic.ompCollectionManager.proposals.sendIntro"
 msgstr "Each author receives a separate message. The text can be edited under Settings &rarr; Emails."
@@ -112,3 +109,282 @@ msgstr "{$sentCount} invitation email(s) were sent."
 msgid "plugins.generic.ompCollectionManager.proposals.suppressed"
 msgstr "Email sending is currently suppressed for this press, so nothing was delivered."
 
+
+msgid "plugins.generic.ompCollectionManager.chapterSubmission.subtitle"
+msgstr "Chapter {$number} of {$bookTitle}"
+
+msgid "plugins.generic.ompCollectionManager.chapter.inBook"
+msgstr "Chapter {$number} of {$bookTitle}"
+
+msgid "plugins.generic.ompCollectionManager.chapter.progress"
+msgstr "Progress of your chapter"
+
+msgid "plugins.generic.ompCollectionManager.chapter.closed"
+msgstr "This chapter is closed. Please contact the editors if you think this is a mistake."
+
+msgid "plugins.generic.ompCollectionManager.chapter.step.invited"
+msgstr "Invited"
+
+msgid "plugins.generic.ompCollectionManager.chapter.step.writing"
+msgstr "Writing"
+
+msgid "plugins.generic.ompCollectionManager.chapter.step.review"
+msgstr "Review"
+
+msgid "plugins.generic.ompCollectionManager.chapter.step.revisions"
+msgstr "Revisions"
+
+msgid "plugins.generic.ompCollectionManager.chapter.step.accepted"
+msgstr "Accepted"
+
+msgid "plugins.generic.ompCollectionManager.chapter.task.write.title"
+msgstr "Upload your first version by {$deadline}"
+
+msgid "plugins.generic.ompCollectionManager.chapter.task.write.text"
+msgstr "When you upload it, the editors are notified and take the chapter into review. You can keep working until the deadline."
+
+msgid "plugins.generic.ompCollectionManager.chapter.task.delivered.title"
+msgstr "Your chapter is with the editors"
+
+msgid "plugins.generic.ompCollectionManager.chapter.task.delivered.text"
+msgstr "The editors are reading your first version and will decide how to review it. Nothing to do for now."
+
+msgid "plugins.generic.ompCollectionManager.chapter.task.review.title"
+msgstr "Your chapter is under review"
+
+msgid "plugins.generic.ompCollectionManager.chapter.task.review.text"
+msgstr "Round {$round} is in progress. You will hear from the editors when the reviews are in."
+
+msgid "plugins.generic.ompCollectionManager.chapter.task.revise.title"
+msgstr "Upload your revised chapter by {$deadline}"
+
+msgid "plugins.generic.ompCollectionManager.chapter.task.revise.text"
+msgstr "The editors asked for revisions after round {$round}. The reviews they shared with you are below."
+
+msgid "plugins.generic.ompCollectionManager.chapter.task.revised.title"
+msgstr "Your revision has arrived"
+
+msgid "plugins.generic.ompCollectionManager.chapter.task.revised.text"
+msgstr "The editors will look at your revision. You can replace it by uploading a newer version."
+
+msgid "plugins.generic.ompCollectionManager.chapter.task.accepted.title"
+msgstr "Your chapter has been accepted"
+
+msgid "plugins.generic.ompCollectionManager.chapter.task.accepted.text"
+msgstr "Thank you. The editors will include it in the book and contact you about copyediting."
+
+msgid "plugins.generic.ompCollectionManager.chapter.task.declined.title"
+msgstr "The editors declined this chapter"
+
+msgid "plugins.generic.ompCollectionManager.chapter.task.declined.text"
+msgstr "Please see the editors' message for their reasons."
+
+msgid "plugins.generic.ompCollectionManager.chapter.task.withdrawn.title"
+msgstr "You withdrew this chapter"
+
+msgid "plugins.generic.ompCollectionManager.chapter.task.withdrawn.text"
+msgstr "The editors have been informed on their chapters board."
+
+msgid "plugins.generic.ompCollectionManager.chapter.upload.first"
+msgstr "Upload first version"
+
+msgid "plugins.generic.ompCollectionManager.chapter.upload.revision"
+msgstr "Upload revision"
+
+msgid "plugins.generic.ompCollectionManager.chapter.upload.done"
+msgstr "Your file has been uploaded."
+
+msgid "plugins.generic.ompCollectionManager.chapter.upload.missing"
+msgstr "Please choose a file to upload."
+
+msgid "plugins.generic.ompCollectionManager.chapter.upload.type"
+msgstr "Please upload one of these file types: {$types}."
+
+msgid "plugins.generic.ompCollectionManager.chapter.reviews"
+msgstr "Reviews shared with you"
+
+msgid "plugins.generic.ompCollectionManager.chapter.reviewer"
+msgstr "Reviewer {$letter}"
+
+msgid "plugins.generic.ompCollectionManager.chapter.round"
+msgstr "round {$round}"
+
+msgid "plugins.generic.ompCollectionManager.chapter.files"
+msgstr "Your files"
+
+msgid "plugins.generic.ompCollectionManager.chapter.file.first"
+msgstr "First version"
+
+msgid "plugins.generic.ompCollectionManager.chapter.file.revision"
+msgstr "Revision"
+
+msgid "plugins.generic.ompCollectionManager.chapter.openWorkflow"
+msgstr "Discussions with the editors"
+
+msgid "plugins.generic.ompCollectionManager.chapter.decline"
+msgstr "I can't contribute"
+
+msgid "plugins.generic.ompCollectionManager.chapter.declineIntro"
+msgstr "If you can't write this chapter, please let the editors know:"
+
+msgid "plugins.generic.ompCollectionManager.chapter.withdraw"
+msgstr "Withdraw my chapter"
+
+msgid "plugins.generic.ompCollectionManager.chapter.response.decline"
+msgstr "Thank you for letting us know. The editors can see that you declined."
+
+msgid "plugins.generic.ompCollectionManager.chapter.response.withdraw"
+msgstr "Your chapter has been withdrawn. The editors can see this on their chapters board."
+
+msgid "plugins.generic.ompCollectionManager.phase.proposal"
+msgstr "Proposal submitted"
+
+msgid "plugins.generic.ompCollectionManager.phase.review"
+msgstr "Proposal under review"
+
+msgid "plugins.generic.ompCollectionManager.phase.decision"
+msgstr "Awaiting decision"
+
+msgid "plugins.generic.ompCollectionManager.phase.declined"
+msgstr "Declined"
+
+msgid "plugins.generic.ompCollectionManager.phase.collection"
+msgstr "Collecting chapters"
+
+msgid "plugins.generic.ompCollectionManager.phase.complete"
+msgstr "Chapters in the book"
+
+msgid "plugins.generic.ompCollectionManager.stage.internal"
+msgstr "Internal review"
+
+msgid "plugins.generic.ompCollectionManager.stage.external"
+msgstr "External review"
+
+msgid "plugins.generic.ompCollectionManager.status.contribution.invited"
+msgstr "Invited"
+
+msgid "plugins.generic.ompCollectionManager.status.contribution.opened"
+msgstr "Link opened"
+
+msgid "plugins.generic.ompCollectionManager.status.contribution.committed"
+msgstr "Account created"
+
+msgid "plugins.generic.ompCollectionManager.status.contribution.writing"
+msgstr "Writing"
+
+msgid "plugins.generic.ompCollectionManager.status.contribution.delivered"
+msgstr "Delivered"
+
+msgid "plugins.generic.ompCollectionManager.status.contribution.declined"
+msgstr "Declined invitation"
+
+msgid "plugins.generic.ompCollectionManager.status.contribution.withdrawn"
+msgstr "Withdrawn"
+
+msgid "plugins.generic.ompCollectionManager.status.review.none"
+msgstr "Writing"
+
+msgid "plugins.generic.ompCollectionManager.status.review.awaiting_editor"
+msgstr "Awaiting editors"
+
+msgid "plugins.generic.ompCollectionManager.status.review.pending_reviewers"
+msgstr "{$stage}: assign reviewers"
+
+msgid "plugins.generic.ompCollectionManager.status.review.pending_reviews"
+msgstr "{$stage}, round {$round}"
+
+msgid "plugins.generic.ompCollectionManager.status.review.reviews_overdue"
+msgstr "{$stage}, round {$round}: reviews overdue"
+
+msgid "plugins.generic.ompCollectionManager.status.review.reviews_ready"
+msgstr "{$stage}, round {$round}: reviews ready"
+
+msgid "plugins.generic.ompCollectionManager.status.review.awaiting_decision"
+msgstr "{$stage}, round {$round}: decision due"
+
+msgid "plugins.generic.ompCollectionManager.status.review.revisions_requested"
+msgstr "Revisions requested"
+
+msgid "plugins.generic.ompCollectionManager.status.review.revisions_submitted"
+msgstr "Revision submitted"
+
+msgid "plugins.generic.ompCollectionManager.status.review.resubmit"
+msgstr "Resubmit for review"
+
+msgid "plugins.generic.ompCollectionManager.status.review.resubmit_submitted"
+msgstr "Resubmitted"
+
+msgid "plugins.generic.ompCollectionManager.status.review.accepted"
+msgstr "Accepted"
+
+msgid "plugins.generic.ompCollectionManager.status.review.declined"
+msgstr "Declined by editors"
+
+msgid "plugins.generic.ompCollectionManager.board.column.invitation"
+msgstr "Invitation"
+
+msgid "plugins.generic.ompCollectionManager.board.column.writing"
+msgstr "Writing"
+
+msgid "plugins.generic.ompCollectionManager.board.column.review"
+msgstr "Review"
+
+msgid "plugins.generic.ompCollectionManager.board.column.accepted"
+msgstr "Accepted"
+
+msgid "plugins.generic.ompCollectionManager.board.column.closed"
+msgstr "Closed"
+
+msgid "plugins.generic.ompCollectionManager.board.summary"
+msgstr "{$chapters} chapters, {$open} still open"
+
+msgid "plugins.generic.ompCollectionManager.board.deadline"
+msgstr "chapter deadline {$deadline}"
+
+msgid "plugins.generic.ompCollectionManager.board.dueIn"
+msgstr "due in {$days} d"
+
+msgid "plugins.generic.ompCollectionManager.board.overdue"
+msgstr "{$days} d overdue"
+
+msgid "plugins.generic.ompCollectionManager.board.reviews"
+msgstr "{$done} of {$total} reviews in"
+
+msgid "plugins.generic.ompCollectionManager.board.link"
+msgstr "One-click link (copy for the author)"
+
+msgid "plugins.generic.ompCollectionManager.board.inBook"
+msgstr "copied into the book"
+
+msgid "plugins.generic.ompCollectionManager.board.bookWorkflow"
+msgstr "Book workflow"
+
+msgid "plugins.generic.ompCollectionManager.board.invite"
+msgstr "Send {$number} invitation(s)"
+
+msgid "plugins.generic.ompCollectionManager.board.rollUp"
+msgstr "Copy accepted chapters into the book"
+
+msgid "plugins.generic.ompCollectionManager.board.rolledUp"
+msgstr "{$number} accepted chapter file(s) were copied into the book. Continue in the book workflow, for example with \"Accept and Skip Review\"."
+
+msgid "plugins.generic.ompCollectionManager.board.complete"
+msgstr "All accepted chapters are in the book."
+
+msgid "plugins.generic.ompCollectionManager.volume.noAccess"
+msgstr "You don't have access to this volume, or it is not collecting chapters."
+
+msgid "plugins.generic.ompCollectionManager.volume.rollUp.blocked"
+msgstr "Some chapters are neither accepted nor closed yet."
+
+msgid "plugins.generic.ompCollectionManager.proposals.decline"
+msgstr "Decline"
+
+msgid "plugins.generic.ompCollectionManager.proposals.board"
+msgstr "Chapters board"
+
+msgid "plugins.generic.ompCollectionManager.volumeEditor.group"
+msgstr "Volume Editor"
+
+msgid "plugins.generic.ompCollectionManager.volumeEditor.abbrev"
+msgstr "VolEd"

@@ -10,7 +10,7 @@
  *
  * Copied into tools/ by the Containerfile; never used in production.
  *
- * Usage: php tools/devSetup.php install | press | enable-plugin | users
+ * Usage: php tools/devSetup.php install | press | enable-plugin | users | fixtures [--reset]
  */
 
 require dirname(__FILE__) . '/bootstrap.php';
@@ -60,7 +60,7 @@ class DevSetupTool extends \PKP\cliTool\CommandLineTool
 {
     public function usage(): void
     {
-        echo "Usage: php tools/devSetup.php install|press|enable-plugin|users\n";
+        echo "Usage: php tools/devSetup.php install|press|enable-plugin|users|fixtures [--reset]\n";
     }
 
     public function execute(): void
@@ -75,6 +75,9 @@ class DevSetupTool extends \PKP\cliTool\CommandLineTool
                 break;
             case 'users':
                 $this->createWorkflowUsers();
+                break;
+            case 'fixtures':
+                $this->loadFixtures(in_array('--reset', $this->argv, true));
                 break;
             default:
                 $this->usage();
@@ -172,6 +175,45 @@ class DevSetupTool extends \PKP\cliTool\CommandLineTool
             'chapterauthor@example.org',
             $this->defaultGroupId($contextId, Role::ROLE_ID_AUTHOR)
         );
+    }
+
+    /**
+     * Demo proposals and an edited volume with one chapter per lifecycle
+     * stage. See dev/LifecycleFixture.php and dev/README.md.
+     */
+    private function loadFixtures(bool $reset): void
+    {
+        require_once dirname(__FILE__) . '/../plugins/generic/ompCollectionManager/dev/LifecycleFixture.php';
+
+        $fixture = new \APP\plugins\generic\ompCollectionManager\dev\LifecycleFixture($this->getPress());
+        if ($reset) {
+            $fixture->reset();
+            echo "Removed previous fixture submissions.\n";
+        }
+
+        try {
+            $fixture->load();
+        } catch (\RuntimeException $e) {
+            echo $e->getMessage() . "\n";
+            exit(1);
+        }
+
+        $rows = $fixture->getSummary();
+        $widths = [];
+        foreach ($rows as $row) {
+            foreach ($row as $key => $value) {
+                $widths[$key] = max($widths[$key] ?? 0, mb_strlen($key), mb_strlen($value));
+            }
+        }
+        $line = fn (array $cells) => implode('  ', array_map(
+            fn ($key) => $key === 'access' ? $cells[$key] : $cells[$key] . str_repeat(' ', $widths[$key] - mb_strlen($cells[$key])),
+            array_keys($widths)
+        ));
+        echo $line(array_combine(array_keys($widths), array_keys($widths))) . "\n";
+        foreach ($rows as $row) {
+            echo $line($row) . "\n";
+        }
+        echo "\nChapter author accounts use the password '" . \APP\plugins\generic\ompCollectionManager\dev\LifecycleFixture::PASSWORD . "'.\n";
     }
 
     private function enablePlugin(): void

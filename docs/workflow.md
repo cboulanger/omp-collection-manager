@@ -73,16 +73,18 @@ flowchart TD
         F1["Author opens<br/>/chapter/{linkKey}"]
         F2["Account setup:<br/>username + password"]
         F3["User created in AUTHOR group,<br/>linked in ocm_chapter_users"]
-        F4["chapter.tpl:<br/>title, status, deadline"]
+        F4["chapter.tpl:<br/>stepper, task, deadline"]
         F1 --> F2 --> F3 --> F4
     end
 
-    subgraph collection["7. Chapter collection (planned)"]
-        G1["Upload v1"]:::planned
-        G2["Chapter review round"]:::planned
-        G3["Revision requested / uploaded"]:::planned
-        G4["Chapter reviewed"]:::planned
-        G1 -.-> G2 -.-> G3 -.-> G4
+    subgraph collection["7. Chapter collection and review"]
+        G1["Author uploads v1 on chapter.tpl<br/>ChapterSubmissionSpawner"]
+        G2["Hidden chapter submission<br/>(core workflow, volume editors decide)"]
+        G3["Core internal / external review,<br/>revisions uploaded on chapter.tpl"]
+        G4["Core decision: accept / decline"]
+        G5["Chapters board<br/>/ompCollectionManager/volume/{bookId}"]
+        G6["ChapterRollUp: accepted files<br/>copied into the book, phase = complete"]
+        G1 --> G2 --> G3 --> G4 --> G5 --> G6
     end
 
     subgraph reminders["8. Reminders (planned)"]
@@ -97,8 +99,8 @@ flowchart TD
     C3 --> D1
     D5 --> E1
     E5 --> F1
-    F4 -.-> G1
-    G4 -.-> H1
+    F4 --> G1
+    F4 -.-> H1
     H3 -.-> G1
 
     classDef planned stroke-dasharray: 5 5,fill:#f6f6f6,color:#555
@@ -117,21 +119,21 @@ stateDiagram-v2
     proposal --> decision : decide without review
     review --> decision : reviews complete
     decision --> collection : accept
+    decision --> declined : decline
     decision --> proposal : send back for revision
-    collection --> chapterReview : chapters submitted
-    chapterReview --> collection : revision requested
-    chapterReview --> complete : all chapters accepted
+    collection --> complete : roll-up (every chapter accepted or closed)
+    declined --> [*]
     complete --> [*]
 ```
 
 Notes:
 
-- `Phase::isCollectionPhase()` is true for `collection`, `chapterReview` and
-  `complete`; `ProposalHandler::send()` requires exactly `collection`.
-- There is no `declined` phase in the code yet, so declining a proposal is not
-  implemented (the spec has it).
-- `ProposalWorkflow::accept()` only guards against `phase === collection`; it
-  does not call `assertTransition()`.
+- `Phase::isCollectionPhase()` is true for `collection` and `complete`;
+  `ProposalHandler::send()` requires exactly `collection`.
+- `ProposalWorkflow::accept()` and `decline()` move an undecided proposal
+  (`proposal` or `review`) to `decision` first, then check the transition.
+- Chapter review has no phase of its own: each chapter is reviewed in its own
+  chapter submission, so the volume stays in `collection` until the roll-up.
 
 ## Accepting a proposal
 
@@ -176,37 +178,55 @@ Materialization details (`ChapterMaterializer::materialize()`):
 - The author is resolved by email: an existing user is reused
   (`newAuthorFromUser()`), otherwise a new author row is created from
   `author_name` / `author_email`.
-- `ocm_chapter_state` is created with `status = invited` and the proposal's
+- `ocm_chapter_state` is created with `contribution = invited` and the proposal's
   `deadline_default` as the chapter deadline.
 - Authors whose email already matched a user are linked immediately, so
   `ProposalWorkflow::accept()` returns no link key for them.
 
-## Chapter status lifecycle
+## Chapter lifecycle
 
-`classes/ChapterState.php` defines the statuses. Only terminality is enforced in
-code (`isTerminal()` → `declined`, `cancelled`, `reviewed`); the transitions
-below are the intended lifecycle, not a validated state machine.
+Every chapter has two tracks, combined by `VolumeOverview` into a `ChapterRow`:
+
+- the **contribution** track (`ocm_chapter_state.contribution`, plugin): from
+  the invitation to the delivery of the first version;
+- the **review** track (`ChapterReviewStatus`, core): the stage and review
+  round status of the chapter's hidden submission, from delivery to the
+  editors' decision.
 
 ```mermaid
 stateDiagram-v2
     [*] --> invited
-    invited --> accepted : author accepts
+    invited --> opened : link opened
+    opened --> committed : account created
+    invited --> committed : existing account linked
+    committed --> writing : author opens chapter page
     invited --> declined : author declines
-    accepted --> in_progress : author starts
-    accepted --> cancelled : editor cancels
-    in_progress --> submitted : v1 uploaded
-    in_progress --> cancelled : editor cancels
-    submitted --> reviewed : review complete
-    submitted --> in_progress : revision requested
-    reviewed --> [*]
+    opened --> declined : author declines
+    committed --> withdrawn : author withdraws
+    writing --> withdrawn : author withdraws
+    writing --> delivered : v1 uploaded, chapter submission spawned
+    delivered --> [*]
     declined --> [*]
-    cancelled --> [*]
+    withdrawn --> [*]
 ```
 
-`ChapterState::wantsReminders()` is true for every non-terminal status with
+After `delivered`, the chapter submission follows core: submission stage →
+internal and/or external review rounds (revisions uploaded from the author's
+chapter page go into the open round) → accept (copyediting) or decline. The
+chapters board places each chapter in a column:
+
+| Column | Rule |
+| --- | --- |
+| Invitation | `invited`, `opened`, `committed` |
+| Writing | `writing`, or the review is waiting for the author (revisions requested, resubmit) |
+| Review | delivered and the editors or reviewers have the next step |
+| Accepted | chapter submission accepted (copyediting stage or later) |
+| Closed | `declined`, `withdrawn`, or chapter submission declined |
+
+`ChapterState::wantsReminders()` is true before delivery with
 `reminders_paused = false`. `ChapterStateRepository::getDueReminders()` only
-selects `invited`, `accepted` and `in_progress` chapters with a deadline inside
-the reminder window and no `reminder_sent` yet.
+selects chapters before delivery with a deadline inside the reminder window and
+no `reminder_sent` yet.
 
 ## One-click link resolution
 
@@ -267,6 +287,15 @@ flowchart TD
 The press-wide `emailsSuppressed` plugin setting stops delivery for both entry
 points; suppressed attempts are still logged with `suppressed = true`.
 
+Mail that core sends about a chapter submission (review requests, reviewer
+reminders, decisions composed by an editor) does not pass `Mailer`. The
+`ChapterEmailPolicy` listener on `MessageSendingFromContext` covers it: the
+same suppression setting stops it, Cc and Bcc are removed when a chapter
+author is a recipient (R3), and each recipient is logged with event
+`chapter_workflow`, the book and the chapter. Core's automatic submission
+acknowledgement never fires, because the chapter submission is created without
+`Repo::submission()->submit()` (R1, R2).
+
 ## Data model
 
 Plugin tables are prefixed `ocm_`. Core OMP tables are shown for context.
@@ -279,8 +308,8 @@ erDiagram
     submission_chapters ||--o{ submission_chapter_authors : "chapter_id"
     submission_chapters ||--|| ocm_chapter_state : "chapter_id"
     submission_chapters ||--o{ ocm_chapter_users : "chapter_id"
-    submission_chapters ||--o{ ocm_chapter_review_rounds : "chapter_id"
-    submission_chapters ||--o{ review_assignments : "chapter_id nullable"
+    submission_chapters ||--o| ocm_chapter_submissions : "chapter_id"
+    ocm_chapter_submissions ||--|| submissions : "submission_id (chapter submission)"
     ocm_chapter_users }o--|| authors : "author_id"
     ocm_chapter_users }o--o| users : "user_id after registration"
     ocm_proposals ||--o{ ocm_email_log : "submission_id"
@@ -325,9 +354,8 @@ erDiagram
 
     ocm_chapter_state {
         bigint chapter_id PK
-        string status
+        string contribution
         date deadline
-        bigint v1_file_id
         datetime reminder_sent
         int overdue_count
         datetime last_overdue
@@ -348,36 +376,46 @@ erDiagram
         bigint chapter_id
     }
 
-    ocm_chapter_review_rounds {
-        bigint chapter_round_id PK
-        bigint chapter_id FK
-        int round
-        int stage_id
-        datetime date_notified
-        datetime date_due
-        datetime date_started
-        datetime date_closed
+    ocm_chapter_submissions {
+        bigint chapter_id PK
+        bigint submission_id UK
+        bigint book_submission_id
+        datetime date_spawned
+        datetime date_rolled_up
+        bigint rolled_up_file_id
     }
 ```
 
-`review_assignments.chapter_id` is added by the migration as a nullable column:
-`NULL` keeps the assignment at book level, a value scopes it to one chapter.
+A chapter submission is an ordinary OMP submission (work type authored work,
+title = chapter title, subtitle "Chapter n of …"). Core review rounds,
+review assignments, files, discussions and decisions all belong to it; the
+plugin only stores the link. `Submission::Collector` is hooked so chapter
+submissions stay out of editorial dashboard lists, while authors, reviewers
+and lookups by ID still find them.
+
+The editors of a chapter submission are the book's volume editors, assigned
+by `VolumeEditors` through a per-press "Volume Editor" group with the
+sub-editor role (core only lets manager and sub-editor groups take
+decisions). Press managers and series editors act on the proposal and the
+book, and are not assigned to chapter submissions.
 
 ## Implementation status
 
 | Step | State | Where |
 | --- | --- | --- |
-| Schema and plugin settings | done | `OcmSchemaMigration.php` |
+| Schema and plugin settings | done | `OcmSchemaMigration.php` (version 2) |
 | Proposal / proposed chapter persistence | done | `ProposalRepository.php` |
 | Proposal phase state machine | done | `Phase.php` |
-| Accepting a proposal | done | `ProposalWorkflow.php` |
+| Accepting and declining a proposal | done | `ProposalWorkflow.php`, `ProposalHandler.php` |
 | Chapter materialization | done | `ChapterMaterializer.php` |
 | One-click links and account setup | done | `ChapterUserRepository.php`, `ChapterHandler.php` |
 | Editor-approved invitation email | done | `ProposalHandler::send()`, `Mailer.php` |
+| Chapter upload, hidden chapter submission | done | `ChapterHandler::chapterUpload()`, `ChapterSubmissionSpawner.php` |
+| Chapter review (internal and external) | done, in core | chapter submission workflow |
+| Author decline / withdraw | done | `ChapterHandler::chapterRespond()` |
+| Chapters board | done | `VolumeHandler.php`, `volume.tpl` |
+| Email rules on core mail | done | `ChapterEmailPolicy.php` |
+| Roll-up into the book | done | `ChapterRollUp.php` |
 | Proposal submission wizard | open | — |
-| Proposal review scoping and decline | open | — |
-| Chapter file upload and revisions | open | — |
-| Chapter review assignment UI/API | open | — |
 | Reminder scheduled task | open | `ChapterStateRepository::getDueReminders()` is ready |
-| Author decline / cancel actions | open | — |
 | Editor settings and notifications | open | — |
