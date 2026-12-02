@@ -388,3 +388,9 @@ msgstr "Volume Editor"
 
 msgid "plugins.generic.ompCollectionManager.volumeEditor.abbrev"
 msgstr "VolEd"
+
+msgid "plugins.generic.ompCollectionManager.menu.volumes"
+msgstr "Edited volumes"
+
+msgid "plugins.generic.ompCollectionManager.menu.proposals"
+msgstr "Proposals"

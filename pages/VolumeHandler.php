@@ -92,7 +92,6 @@ class VolumeHandler extends Handler
             'bookWorkflowUrl' => $request->url(null, 'dashboard', 'editorial', null, ['workflowSubmissionId' => $book->getId()]),
             'proposalId' => $proposal->id,
             'bookSubmissionId' => $proposal->submissionId,
-            'ocmStyles' => $this->plugin->getTemplateResource('ocmStyles.tpl'),
             'phase' => $proposal->phase,
             'phaseLabel' => __('plugins.generic.ompCollectionManager.phase.' . $proposal->phase),
             'deadlineDefault' => $proposal->deadlineDefault,
@@ -106,7 +105,7 @@ class VolumeHandler extends Handler
             'isRolledUp' => $proposal->phase === Phase::COMPLETE,
         ]);
 
-        return $templateMgr->display($this->plugin->getTemplateResource('volume.tpl'));
+        return $this->show($request, 'volume.tpl', (string) $book->getCurrentPublication()->getLocalizedTitle());
     }
 
     public function rollUp($args, $request)
@@ -204,8 +203,26 @@ class VolumeHandler extends Handler
     protected function message($request, string $localeKey)
     {
         $templateMgr = TemplateManager::getManager($request);
-        $templateMgr->assign(['message' => __($localeKey), 'ocmStyles' => $this->plugin->getTemplateResource('ocmStyles.tpl')]);
+        $templateMgr->assign(['message' => __($localeKey)]);
 
-        return $templateMgr->display($this->plugin->getTemplateResource('chapterMessage.tpl'));
+        return $this->show($request, 'editorMessage.tpl', __('plugins.generic.ompCollectionManager.menu.volumes'));
+    }
+
+    /**
+     * Show a template inside the dashboard (backend) layout, with its menu.
+     */
+    protected function show($request, string $template, string $title)
+    {
+        $this->_isBackendPage = true;
+        $this->setupTemplate($request);
+        $templateMgr = TemplateManager::getManager($request);
+        $templateMgr->assign('pageTitle', $title);
+        $templateMgr->addStyleSheet(
+            'ompCollectionManagerEditor',
+            $request->getBaseUrl() . '/' . $this->plugin->getPluginPath() . '/css/editor.css',
+            ['contexts' => 'backend']
+        );
+
+        return $templateMgr->display($this->plugin->getTemplateResource($template));
     }
 }

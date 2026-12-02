@@ -16,6 +16,7 @@
 namespace APP\plugins\generic\ompCollectionManager;
 
 use APP\core\Application;
+use APP\plugins\generic\ompCollectionManager\classes\BackendMenu;
 use APP\plugins\generic\ompCollectionManager\classes\ChapterEmailPolicy;
 use APP\plugins\generic\ompCollectionManager\classes\ChapterSubmissionRepository;
 use APP\plugins\generic\ompCollectionManager\mailables\ChapterInvitation;
@@ -46,6 +47,7 @@ class OmpCollectionManagerPlugin extends GenericPlugin
             Hook::add('Mailer::Mailables', $this->registerMailable(...));
             Hook::add('Submission::Collector', $this->hideChapterSubmissions(...));
             Hook::add('Locale::translate', $this->fallBackToEnglish(...));
+            Hook::add('TemplateManager::setupBackendPage', [new BackendMenu(), 'handle']);
             Event::listen(MessageSendingFromContext::class, [new ChapterEmailPolicy(), 'handle']);
         }
         return $success;

@@ -387,3 +387,9 @@ msgstr "Bandherausgeber/in"
 
 msgid "plugins.generic.ompCollectionManager.volumeEditor.abbrev"
 msgstr "BHg"
+
+msgid "plugins.generic.ompCollectionManager.menu.volumes"
+msgstr "Sammelbände"
+
+msgid "plugins.generic.ompCollectionManager.menu.proposals"
+msgstr "Exposés"
