@@ -216,9 +216,15 @@ class VolumeEditors
 
         $context = \APP\core\Application::getContextDAO()->getById($contextId);
         $names = $abbrevs = [];
+        // A press locale the plugin has no translation for (e.g. fr, es)
+        // gets the English text rather than the "##key##" placeholder.
+        $translate = function (string $key, string $locale): string {
+            $text = __($key, [], $locale);
+            return str_starts_with($text, '##') ? __($key, [], 'en') : $text;
+        };
         foreach ($context->getSupportedLocales() as $locale) {
-            $names[$locale] = __('plugins.generic.ompCollectionManager.volumeEditor.group', [], $locale);
-            $abbrevs[$locale] = __('plugins.generic.ompCollectionManager.volumeEditor.abbrev', [], $locale);
+            $names[$locale] = $translate('plugins.generic.ompCollectionManager.volumeEditor.group', $locale);
+            $abbrevs[$locale] = $translate('plugins.generic.ompCollectionManager.volumeEditor.abbrev', $locale);
         }
 
         return [$names, $abbrevs];
@@ -240,25 +246,22 @@ class VolumeEditors
                 || str_starts_with($value, '##')
                 || (!str_starts_with($locale, 'en') && $value === $english);
         };
-        $needsRepair = false;
-        $context = \APP\core\Application::getContextDAO()->getById($contextId);
-        foreach ($context->getSupportedLocales() as $locale) {
-            if ($isUntranslated('name', $locale) || $isUntranslated('abbrev', $locale)) {
-                $needsRepair = true;
-                break;
-            }
-        }
-        if (!$needsRepair) {
-            return;
-        }
-
         [$names, $abbrevs] = $this->names($contextId);
+        $changed = false;
         foreach ([['name', $names], ['abbrev', $abbrevs]] as [$field, $fresh]) {
             foreach ($fresh as $locale => $value) {
-                if ($isUntranslated($field, $locale) && !str_starts_with($value, '##')) {
+                // A locale without a translation keeps the English fallback,
+                // which counts as untranslated but needs no rewrite.
+                if ($isUntranslated($field, $locale)
+                    && !str_starts_with($value, '##')
+                    && $value !== (string) ($stored[$field][$locale] ?? '')) {
                     $stored[$field][$locale] = $value;
+                    $changed = true;
                 }
             }
+        }
+        if (!$changed) {
+            return;
         }
         $group->fill($stored);
         $group->save();

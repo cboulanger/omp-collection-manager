@@ -46,6 +46,7 @@ class OmpCollectionManagerPlugin extends GenericPlugin
         }
         if ($success && $this->getEnabled($mainContextId)) {
             Hook::add('LoadHandler', $this->loadPageHandler(...));
+            Hook::add('RestrictedSiteAccessPolicy::_getLoginExemptions', $this->exemptChapterLinks(...));
             Hook::add('Mailer::Mailables', $this->registerMailable(...));
             Hook::add('Submission::Collector', $this->hideChapterSubmissions(...));
             Hook::add('Locale::translate', $this->fallBackToEnglish(...));
@@ -169,6 +170,27 @@ class OmpCollectionManagerPlugin extends GenericPlugin
             return;
         }
         (new OcmSchemaMigration())->up();
+    }
+
+    /**
+     * A press can require a login for the whole site ("restrict site
+     * access"). Invited chapter authors have no account yet, so the
+     * one-click link (account setup) and declining from it must stay
+     * reachable. Both are gated by the secret link key; every other
+     * plugin page still requires a login.
+     */
+    public function exemptChapterLinks(string $hookName, array $args): bool
+    {
+        $request = Application::get()->getRequest();
+        $router = $request->getRouter();
+        if ($router instanceof \PKP\core\PKPPageRouter
+            && $router->getRequestedPage($request) === self::PAGE
+            && in_array($router->getRequestedOp($request), ChapterHandler::LOGIN_EXEMPT_OPS, true)) {
+            // Called as Hook::call(..., [[&$exemptions]]): the list is $args[0][0].
+            $args[0][0][] = self::PAGE;
+        }
+
+        return false;
     }
 
     public function loadPageHandler(string $hookName, array $args): bool
