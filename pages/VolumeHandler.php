@@ -1,0 +1,207 @@
+<?php
+
+/**
+ * @file pages/VolumeHandler.php
+ *
+ * Copyright (c) 2024-2026 Christian Boulanger
+ * Distributed under the GNU GPL v3. For full terms see the file LICENSE.
+ *
+ * @class VolumeHandler
+ * @ingroup plugins_generic_ompCollectionManager
+ * @brief Chapters board of a volume for its editors, and the roll-up of
+ *        accepted chapters into the book.
+ */
+
+namespace APP\plugins\generic\ompCollectionManager\pages;
+
+use APP\facades\Repo;
+use APP\handler\Handler;
+use APP\plugins\generic\ompCollectionManager\classes\ChapterRollUp;
+use APP\plugins\generic\ompCollectionManager\classes\ChapterRow;
+use APP\plugins\generic\ompCollectionManager\classes\ChapterState;
+use APP\plugins\generic\ompCollectionManager\classes\EmailLogRepository;
+use APP\plugins\generic\ompCollectionManager\classes\Phase;
+use APP\plugins\generic\ompCollectionManager\classes\Proposal;
+use APP\plugins\generic\ompCollectionManager\classes\ProposalRepository;
+use APP\plugins\generic\ompCollectionManager\classes\VolumeOverview;
+use APP\plugins\generic\ompCollectionManager\OmpCollectionManagerPlugin;
+use APP\template\TemplateManager;
+use PKP\security\authorization\ContextRequiredPolicy;
+use PKP\security\Role;
+use PKP\stageAssignment\StageAssignment;
+
+class VolumeHandler extends Handler
+{
+    public const OP_BOARD = 'volume';
+    public const OP_ROLL_UP = 'rollUp';
+    public const OPS = [self::OP_BOARD, self::OP_ROLL_UP];
+
+    public function __construct(protected OmpCollectionManagerPlugin $plugin)
+    {
+        parent::__construct();
+    }
+
+    public function authorize($request, &$args, $roleAssignments)
+    {
+        $this->addPolicy(new ContextRequiredPolicy($request));
+
+        return parent::authorize($request, $args, $roleAssignments);
+    }
+
+    public function volume($args, $request)
+    {
+        $proposal = $this->proposalFor($request, (int) ($args[0] ?? 0));
+        if (!$proposal) {
+            return $this->message($request, 'plugins.generic.ompCollectionManager.volume.noAccess');
+        }
+
+        $book = Repo::submission()->get($proposal->submissionId);
+        $overview = new VolumeOverview();
+        $rollUp = new ChapterRollUp();
+        $log = new EmailLogRepository();
+
+        $columns = [];
+        $uninvited = 0;
+        foreach ($overview->board($proposal) as $column => $rows) {
+            $cards = [];
+            foreach ($rows as $row) {
+                /** @var ChapterRow $row */
+                $cards[] = $this->card($request, $row);
+                if ($row->chapterUser
+                    && in_array($row->contribution(), [ChapterState::INVITED, ChapterState::OPENED], true)
+                    && !$log->getForChapter($row->chapterId)) {
+                    $uninvited++;
+                }
+            }
+            $columns[] = [
+                'key' => $column,
+                'label' => __('plugins.generic.ompCollectionManager.board.column.' . $column),
+                'cards' => $cards,
+            ];
+        }
+
+        $templateMgr = TemplateManager::getManager($request);
+        $templateMgr->assign([
+            'bookTitle' => $book->getCurrentPublication()->getLocalizedFullTitle(),
+            'bookWorkflowUrl' => $request->url(null, 'dashboard', 'editorial', null, ['workflowSubmissionId' => $book->getId()]),
+            'proposalId' => $proposal->id,
+            'bookSubmissionId' => $proposal->submissionId,
+            'ocmStyles' => $this->plugin->getTemplateResource('ocmStyles.tpl'),
+            'phase' => $proposal->phase,
+            'phaseLabel' => __('plugins.generic.ompCollectionManager.phase.' . $proposal->phase),
+            'deadlineDefault' => $proposal->deadlineDefault,
+            'columns' => $columns,
+            'chapterCount' => array_sum(array_map(fn ($c) => count($c['cards']), $columns)),
+            'blockerCount' => count($rollUp->blockers($proposal)),
+            'canRollUp' => $rollUp->canRollUp($proposal),
+            'uninvitedCount' => $proposal->phase === Phase::COLLECTION ? $uninvited : 0,
+            'rolledUp' => (int) $request->getUserVar('rolledUp'),
+            'isRolledUp' => $proposal->phase === Phase::COMPLETE,
+        ]);
+
+        return $templateMgr->display($this->plugin->getTemplateResource('volume.tpl'));
+    }
+
+    public function rollUp($args, $request)
+    {
+        if (!$request->isPost() || !$request->checkCSRF()) {
+            return $this->message($request, 'plugins.generic.ompCollectionManager.proposals.error');
+        }
+        $proposal = $this->proposalFor($request, (int) $request->getUserVar('submissionId'));
+        if (!$proposal) {
+            return $this->message($request, 'plugins.generic.ompCollectionManager.volume.noAccess');
+        }
+        $rollUp = new ChapterRollUp();
+        if (!$rollUp->canRollUp($proposal)) {
+            return $this->message($request, 'plugins.generic.ompCollectionManager.volume.rollUp.blocked');
+        }
+        $copied = $rollUp->rollUp($proposal, (int) $request->getUser()->getId());
+
+        return $request->redirect(null, OmpCollectionManagerPlugin::PAGE, self::OP_BOARD, [$proposal->submissionId], ['rolledUp' => $copied]);
+    }
+
+    protected function card($request, ChapterRow $row): array
+    {
+        $days = $row->daysLeft();
+        $dueKey = null;
+        if ($days !== null && !$row->isSettled() && ($row->chapterSubmissionId === null || $row->column() === ChapterRow::COLUMN_WRITING)) {
+            $dueKey = $days < 0 ? 'overdue' : 'dueIn';
+        }
+
+        return [
+            'number' => $row->number,
+            'title' => $row->title,
+            'author' => $row->authorName,
+            'column' => $row->column(),
+            'label' => __('plugins.generic.ompCollectionManager.status.' . $row->labelKey(), [
+                'round' => $row->review->round,
+                'stage' => $row->review->stageKey()
+                    ? __('plugins.generic.ompCollectionManager.stage.' . $row->review->stageKey())
+                    : '',
+            ]),
+            'tone' => $this->tone($row),
+            'due' => $dueKey ? __('plugins.generic.ompCollectionManager.board.' . $dueKey, ['days' => abs($days)]) : null,
+            'overdue' => $row->isOverdue(),
+            'reviewsAssigned' => $row->review->reviewsAssigned,
+            'reviewsCompleted' => $row->review->reviewsCompleted,
+            'reviewsAccepted' => $row->review->reviewsAccepted,
+            'workflowUrl' => $row->chapterSubmissionId
+                ? $request->url(null, 'dashboard', 'editorial', null, ['workflowSubmissionId' => $row->chapterSubmissionId])
+                : null,
+            'linkUrl' => $row->chapterUser && !$row->chapterUser->isRegistered() && !$row->isSettled()
+                ? $request->url(null, OmpCollectionManagerPlugin::PAGE, 'chapter', [$row->chapterUser->linkKey])
+                : null,
+            'rolledUp' => (bool) $row->rolledUpFileId,
+        ];
+    }
+
+    protected function tone(ChapterRow $row): string
+    {
+        if ($row->isOverdue()) {
+            return 'late';
+        }
+
+        return match ($row->column()) {
+            ChapterRow::COLUMN_ACCEPTED => 'done',
+            ChapterRow::COLUMN_CLOSED => 'closed',
+            ChapterRow::COLUMN_REVIEW => 'review',
+            ChapterRow::COLUMN_WRITING => 'writing',
+            default => 'invite',
+        };
+    }
+
+    /**
+     * The proposal of a book in the collection phases, if the current user may
+     * manage it: press managers, and editors assigned to the book.
+     */
+    protected function proposalFor($request, int $bookSubmissionId): ?Proposal
+    {
+        $user = $request->getUser();
+        $context = $request->getContext();
+        if (!$user || !$context || !$bookSubmissionId) {
+            return null;
+        }
+        $proposal = (new ProposalRepository())->getBySubmissionId($bookSubmissionId);
+        $book = $proposal ? Repo::submission()->get($bookSubmissionId) : null;
+        if (!$proposal || !$book || (int) $book->getData('contextId') !== (int) $context->getId() || !Phase::isCollectionPhase($proposal->phase)) {
+            return null;
+        }
+        if ($user->hasRole([Role::ROLE_ID_MANAGER, Role::ROLE_ID_SITE_ADMIN], $context->getId())) {
+            return $proposal;
+        }
+        $assigned = StageAssignment::withSubmissionIds([$bookSubmissionId])
+            ->withUserId((int) $user->getId())
+            ->withRoleIds([Role::ROLE_ID_MANAGER, Role::ROLE_ID_SUB_EDITOR])
+            ->exists();
+
+        return $assigned ? $proposal : null;
+    }
+
+    protected function message($request, string $localeKey)
+    {
+        $templateMgr = TemplateManager::getManager($request);
+        $templateMgr->assign(['message' => __($localeKey), 'ocmStyles' => $this->plugin->getTemplateResource('ocmStyles.tpl')]);
+
+        return $templateMgr->display($this->plugin->getTemplateResource('chapterMessage.tpl'));
+    }
+}

@@ -8,7 +8,7 @@
  *
  * @class ProposalHandler
  * @ingroup plugins_generic_ompCollectionManager
- * @brief Press-manager page listing proposals and accepting them.
+ * @brief Press-manager page listing proposals and deciding on them.
  */
 
 namespace APP\plugins\generic\ompCollectionManager\pages;
@@ -22,6 +22,7 @@ use APP\plugins\generic\ompCollectionManager\classes\Phase;
 use APP\plugins\generic\ompCollectionManager\classes\ProposalRepository;
 use APP\plugins\generic\ompCollectionManager\classes\ProposalWorkflow;
 use APP\plugins\generic\ompCollectionManager\mailables\ChapterInvitation;
+use APP\plugins\generic\ompCollectionManager\OmpCollectionManagerPlugin;
 use APP\template\TemplateManager;
 use Illuminate\Support\Facades\DB;
 use PKP\db\DAORegistry;
@@ -30,10 +31,11 @@ use PKP\security\Role;
 
 class ProposalHandler extends Handler
 {
-    public const PAGE = 'ompCollectionManager';
     public const OP_INDEX = 'proposals';
     public const OP_ACCEPT = 'accept';
+    public const OP_DECLINE = 'decline';
     public const OP_SEND = 'send';
+    public const OPS = [self::OP_INDEX, self::OP_ACCEPT, self::OP_DECLINE, self::OP_SEND];
 
     public function __construct(protected $plugin)
     {
@@ -73,7 +75,7 @@ class ProposalHandler extends Handler
         $context = $request->getContext();
         $repository = new ProposalRepository();
         $proposal = $repository->getById((int) $request->getUserVar('proposalId'));
-        if (!$proposal || $proposal->phase === Phase::COLLECTION) {
+        if (!$proposal || !Phase::isUndecided($proposal->phase)) {
             return $this->message($request, 'plugins.generic.ompCollectionManager.proposals.error');
         }
 
@@ -87,7 +89,7 @@ class ProposalHandler extends Handler
         foreach ($result['links'] as $chapterId => $key) {
             $links[] = [
                 'chapterId' => $chapterId,
-                'url' => $request->url($context->getPath(), ChapterHandler::PAGE, 'chapter', [$key]),
+                'url' => $request->url($context->getPath(), OmpCollectionManagerPlugin::PAGE, 'chapter', [$key]),
             ];
         }
 
@@ -100,6 +102,27 @@ class ProposalHandler extends Handler
         ]);
 
         return $templateMgr->display($this->plugin->getTemplateResource('proposalAccepted.tpl'));
+    }
+
+    public function decline($args, $request)
+    {
+        if (!$request->isPost() || !$request->checkCSRF()) {
+            return $this->message($request, 'plugins.generic.ompCollectionManager.proposals.error');
+        }
+        if (!$this->isPressManager($request)) {
+            return $this->message($request, 'plugins.generic.ompCollectionManager.proposals.noAccess');
+        }
+        $proposal = (new ProposalRepository())->getById((int) $request->getUserVar('proposalId'));
+        if (!$proposal || !Phase::isUndecided($proposal->phase)) {
+            return $this->message($request, 'plugins.generic.ompCollectionManager.proposals.error');
+        }
+        (new ProposalWorkflow())->decline(
+            $proposal,
+            (int) $request->getUser()->getId(),
+            trim((string) $request->getUserVar('decisionNote'))
+        );
+
+        return $request->redirect(null, OmpCollectionManagerPlugin::PAGE, self::OP_INDEX);
     }
 
     protected function listProposals($request)
@@ -126,13 +149,18 @@ class ProposalHandler extends Handler
                 'id' => (int) $row->proposal_id,
                 'title' => $row->title ?: '#' . $row->submission_id,
                 'phase' => $row->phase,
+                'phaseLabel' => __('plugins.generic.ompCollectionManager.phase.' . $row->phase),
                 'chapterCount' => DB::table('ocm_proposed_chapters')->where('proposal_id', $row->proposal_id)->count(),
-                'canAccept' => $row->phase !== Phase::COLLECTION,
+                'canDecide' => Phase::isUndecided($row->phase),
+                'boardUrl' => Phase::isCollectionPhase($row->phase)
+                    ? $request->url(null, OmpCollectionManagerPlugin::PAGE, VolumeHandler::OP_BOARD, [(int) $row->submission_id])
+                    : null,
             ];
         }
 
         $templateMgr = TemplateManager::getManager($request);
         $templateMgr->assign([
+            'ocmStyles' => $this->plugin->getTemplateResource('ocmStyles.tpl'),
             'proposals' => $proposals,
             'pressPath' => $context->getPath(),
         ]);
@@ -165,14 +193,15 @@ class ProposalHandler extends Handler
         foreach ($repository->getChapters($proposal->id) as $proposed) {
             $state = $proposed->chapterId ? $states->getByChapterId($proposed->chapterId) : null;
             $chapter = $proposed->chapterId ? $chapterDao->getChapter($proposed->chapterId) : null;
-            if (!$state || !$chapter || $state->isTerminal()) {
+            if (!$state || !$chapter || $state->isClosed() || $state->isDelivered()) {
                 continue;
             }
             $title = $chapter->getLocalizedData('title');
             $title = is_array($title) ? (string) reset($title) : (string) $title;
             foreach ($chapterUsers->getForChapter($proposed->chapterId) as $chapterUser) {
                 $author = Repo::author()->get($chapterUser->authorId);
-                if (!$author) {
+                // Invitations go out once; reminders take over afterwards.
+                if (!$author || (new EmailLogRepository())->wasSent(EmailLogRepository::EVENT_INVITATION, $proposed->chapterId, (string) $author->getEmail())) {
                     continue;
                 }
                 $mailable = new ChapterInvitation(
@@ -180,7 +209,7 @@ class ProposalHandler extends Handler
                     (string) $author->getFullName(),
                     $title,
                     (string) $state->deadline,
-                    $request->url($context->getPath(), ChapterHandler::PAGE, 'chapter', [$chapterUser->linkKey])
+                    $request->url($context->getPath(), OmpCollectionManagerPlugin::PAGE, 'chapter', [$chapterUser->linkKey])
                 );
                 $sentCount += $mailer->sendEditorApproved(
                     $mailable,

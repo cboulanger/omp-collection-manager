@@ -21,7 +21,7 @@ use Illuminate\Support\Facades\Schema;
 
 class OcmSchemaMigration extends Migration
 {
-    public const SCHEMA_VERSION = 1;
+    public const SCHEMA_VERSION = 2;
 
     public const PLUGIN_NAME = 'ompcollectionmanagerplugin';
 
@@ -84,10 +84,9 @@ class OcmSchemaMigration extends Migration
         if (!Schema::hasTable('ocm_chapter_state')) {
             Schema::create('ocm_chapter_state', function (Blueprint $table) {
                 $table->bigInteger('chapter_id');
-                $table->string('status', 32)->default('invited')
-                    ->comment('invited | accepted | declined | cancelled | in_progress | submitted | reviewed');
+                $table->string('contribution', 32)->default('invited')
+                    ->comment('invited | opened | committed | writing | delivered | declined | withdrawn');
                 $table->date('deadline')->nullable();
-                $table->bigInteger('v1_file_id')->nullable();
                 $table->datetime('reminder_sent')->nullable();
                 $table->integer('overdue_count')->default(0);
                 $table->datetime('last_overdue')->nullable();
@@ -97,7 +96,7 @@ class OcmSchemaMigration extends Migration
                 $table->datetime('date_created');
                 $table->datetime('date_modified');
                 $table->primary(['chapter_id'], 'ocm_chapter_state_pkey');
-                $table->index(['status'], 'ocm_chapter_state_status');
+                $table->index(['contribution'], 'ocm_chapter_state_contribution');
             });
         }
 
@@ -118,27 +117,21 @@ class OcmSchemaMigration extends Migration
             });
         }
 
-        if (!Schema::hasTable('ocm_chapter_review_rounds')) {
-            Schema::create('ocm_chapter_review_rounds', function (Blueprint $table) {
-                $table->bigInteger('chapter_round_id')->autoIncrement();
-                $table->bigInteger('chapter_id');
-                $table->integer('round')->default(1);
-                $table->integer('stage_id')->nullable();
-                $table->datetime('date_notified')->nullable();
-                $table->datetime('date_due')->nullable();
-                $table->datetime('date_started')->nullable();
-                $table->datetime('date_closed')->nullable();
-                $table->index(['chapter_id'], 'ocm_chapter_review_rounds_chapter');
-                $table->unique(['chapter_id', 'round'], 'ocm_chapter_review_rounds_round');
+        if (!Schema::hasTable('ocm_chapter_submissions')) {
+            Schema::create('ocm_chapter_submissions', function (Blueprint $table) {
+                $table->bigInteger('chapter_id')->comment('Chapter of the book (submission_chapters)');
+                $table->bigInteger('submission_id')->comment('Hidden submission that carries the chapter review');
+                $table->bigInteger('book_submission_id');
+                $table->datetime('date_spawned');
+                $table->datetime('date_rolled_up')->nullable();
+                $table->bigInteger('rolled_up_file_id')->nullable()->comment('Submission file copied into the book');
+                $table->primary(['chapter_id'], 'ocm_chapter_submissions_pkey');
+                $table->unique(['submission_id'], 'ocm_chapter_submissions_submission');
+                $table->index(['book_submission_id'], 'ocm_chapter_submissions_book');
             });
         }
 
-        if (Schema::hasTable('review_assignments') && !Schema::hasColumn('review_assignments', 'chapter_id')) {
-            Schema::table('review_assignments', function (Blueprint $table) {
-                $table->bigInteger('chapter_id')->nullable()->after('submission_id');
-                $table->index(['chapter_id'], 'review_assignments_chapter_id');
-            });
-        }
+        $this->upgradeToVersion2();
 
         DB::table('plugin_settings')->updateOrInsert(
             ['plugin_name' => self::PLUGIN_NAME, 'context_id' => Application::SITE_CONTEXT_ID, 'setting_name' => 'schemaVersion'],
@@ -146,10 +139,56 @@ class OcmSchemaMigration extends Migration
         );
     }
 
+    /**
+     * Version 2 (issue #3): chapters are reviewed in hidden chapter submissions.
+     * The single chapter status becomes the contribution track; chapter review
+     * columns on core tables and the plugin's own review rounds are dropped.
+     * Every step checks the current schema, so it is safe to run repeatedly.
+     */
+    protected function upgradeToVersion2(): void
+    {
+        if (Schema::hasColumn('ocm_chapter_state', 'status')) {
+            if (!Schema::hasColumn('ocm_chapter_state', 'contribution')) {
+                Schema::table('ocm_chapter_state', function (Blueprint $table) {
+                    $table->string('contribution', 32)->default('invited')->after('chapter_id');
+                });
+            }
+            $map = [
+                'accepted' => 'committed',
+                'in_progress' => 'writing',
+                'submitted' => 'delivered',
+                'reviewed' => 'delivered',
+                'cancelled' => 'withdrawn',
+                'declined' => 'declined',
+            ];
+            foreach ($map as $old => $new) {
+                DB::table('ocm_chapter_state')->where('status', $old)->update(['contribution' => $new]);
+            }
+            Schema::table('ocm_chapter_state', function (Blueprint $table) {
+                $table->dropIndex('ocm_chapter_state_status');
+                $table->dropColumn('status');
+                $table->index(['contribution'], 'ocm_chapter_state_contribution');
+            });
+        }
+        if (Schema::hasColumn('ocm_chapter_state', 'v1_file_id')) {
+            Schema::table('ocm_chapter_state', function (Blueprint $table) {
+                $table->dropColumn('v1_file_id');
+            });
+        }
+        Schema::dropIfExists('ocm_chapter_review_rounds');
+        if (Schema::hasTable('review_assignments') && Schema::hasColumn('review_assignments', 'chapter_id')) {
+            Schema::table('review_assignments', function (Blueprint $table) {
+                $table->dropIndex('review_assignments_chapter_id');
+                $table->dropColumn('chapter_id');
+            });
+        }
+        DB::table('ocm_proposals')->where('phase', 'chapterReview')->update(['phase' => 'collection']);
+    }
+
     public function down(): void
     {
         foreach ([
-            'ocm_chapter_review_rounds',
+            'ocm_chapter_submissions',
             'ocm_email_log',
             'ocm_chapter_state',
             'ocm_chapter_users',
@@ -157,12 +196,6 @@ class OcmSchemaMigration extends Migration
             'ocm_proposals',
         ] as $table) {
             Schema::dropIfExists($table);
-        }
-        if (Schema::hasColumn('review_assignments', 'chapter_id')) {
-            Schema::table('review_assignments', function (Blueprint $table) {
-                $table->dropIndex('review_assignments_chapter_id');
-                $table->dropColumn('chapter_id');
-            });
         }
     }
 }

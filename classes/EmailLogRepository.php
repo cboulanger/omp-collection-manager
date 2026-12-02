@@ -34,7 +34,7 @@ class EmailLogRepository
     ): int {
         return DB::table('ocm_email_log')->insertGetId([
             'event' => $event,
-            'mailable' => $mailable,
+            'mailable' => $mailable === null ? null : mb_substr($mailable, 0, 255),
             'recipient' => $recipient,
             'sent_by' => $sentBy,
             'date_sent' => $suppressed ? null : Core::getCurrentDate(),

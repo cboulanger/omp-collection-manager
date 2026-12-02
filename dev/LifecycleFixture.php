@@ -15,9 +15,11 @@
  * Never used in production; excluded from release packages via .gitattributes.
  *
  * The fixture goes through the plugin's own code where it exists
- * (ProposalRepository, ProposalWorkflow::accept() → ChapterMaterializer) and
- * writes the remaining state (chapter statuses, files, review rounds, review
- * assignments, email log) directly, the way the planned features will.
+ * (ProposalRepository, ProposalWorkflow::accept() → ChapterMaterializer,
+ * ChapterSubmissionSpawner for the first upload, ChapterRollUp) and writes the
+ * remaining state (contribution states, review rounds on the chapter
+ * submissions, review assignments, email log) directly, because core does
+ * those through HTTP requests.
  * All dates are relative to "now", so deadlines and overdue reviews stay
  * meaningful whenever the fixture is (re)loaded.
  */
@@ -25,14 +27,19 @@
 namespace APP\plugins\generic\ompCollectionManager\dev;
 
 use APP\core\Application;
+use APP\decision\Decision;
 use APP\facades\Repo;
+use APP\plugins\generic\ompCollectionManager\classes\ChapterRollUp;
 use APP\plugins\generic\ompCollectionManager\classes\ChapterState;
 use APP\plugins\generic\ompCollectionManager\classes\ChapterStateRepository;
+use APP\plugins\generic\ompCollectionManager\classes\ChapterSubmissionRepository;
+use APP\plugins\generic\ompCollectionManager\classes\ChapterSubmissionSpawner;
 use APP\plugins\generic\ompCollectionManager\classes\ChapterUserRepository;
 use APP\plugins\generic\ompCollectionManager\classes\EmailLogRepository;
 use APP\plugins\generic\ompCollectionManager\classes\Phase;
 use APP\plugins\generic\ompCollectionManager\classes\ProposalRepository;
 use APP\plugins\generic\ompCollectionManager\classes\ProposalWorkflow;
+use APP\plugins\generic\ompCollectionManager\classes\VolumeOverview;
 use APP\plugins\generic\ompCollectionManager\mailables\ChapterInvitation;
 use APP\plugins\generic\ompCollectionManager\OcmSchemaMigration;
 use APP\submission\Submission;
@@ -69,12 +76,13 @@ class LifecycleFixture
     public const STAGE_DECLINED = 'declined';
     public const STAGE_WRITING = 'writing';
     public const STAGE_OVERDUE = 'overdue';
-    public const STAGE_SUBMITTED = 'submitted';
+    public const STAGE_DELIVERED = 'delivered';
+    public const STAGE_INTERNAL_REVIEW = 'internal_review';
     public const STAGE_UNDER_REVIEW = 'under_review';
     public const STAGE_REVISIONS_REQUESTED = 'revisions_requested';
     public const STAGE_REVISION_SUBMITTED = 'revision_submitted';
     public const STAGE_ACCEPTED = 'accepted';
-    public const STAGE_CANCELLED = 'cancelled';
+    public const STAGE_WITHDRAWN = 'withdrawn';
 
     protected Context $context;
     protected ProposalRepository $proposals;
@@ -115,12 +123,13 @@ class LifecycleFixture
             ['stage' => self::STAGE_DECLINED, 'label' => 'Invitation declined', 'title' => 'Legal Personhood for Glaciers', 'author' => 'Ingrid Solberg', 'account' => false],
             ['stage' => self::STAGE_WRITING, 'label' => 'Writing, deadline approaching (reminder sent)', 'title' => 'The Atrato River Judgment and Its Aftermath', 'author' => 'Camilo Restrepo', 'account' => true],
             ['stage' => self::STAGE_OVERDUE, 'label' => 'Overdue (two overdue reminders sent)', 'title' => 'Guardianship Bodies and Their Discontents', 'author' => 'Priya Raman', 'account' => true],
-            ['stage' => self::STAGE_SUBMITTED, 'label' => 'First version uploaded, awaiting reviewers', 'title' => 'Animals, Rivers, Corporations: A Genealogy of Legal Persons', 'author' => 'Thomas Brenner', 'account' => true],
-            ['stage' => self::STAGE_UNDER_REVIEW, 'label' => 'Under review (round 1, one review in)', 'title' => 'Indigenous Ontologies in State Law', 'author' => 'Mere Tapsell', 'account' => true],
+            ['stage' => self::STAGE_DELIVERED, 'label' => 'First version uploaded, waiting for the editors', 'title' => 'Animals, Rivers, Corporations: A Genealogy of Legal Persons', 'author' => 'Thomas Brenner', 'account' => true],
+            ['stage' => self::STAGE_INTERNAL_REVIEW, 'label' => 'Internal review by the volume editors', 'title' => 'Indigenous Ontologies in State Law', 'author' => 'Mere Tapsell', 'account' => true],
+            ['stage' => self::STAGE_UNDER_REVIEW, 'label' => 'External review, round 1, one review in', 'title' => 'Ecological Integrity as a Legal Standard', 'author' => 'Hanna Lindgren', 'account' => true],
             ['stage' => self::STAGE_REVISIONS_REQUESTED, 'label' => 'Revisions requested after round 1', 'title' => 'Enforcement Gaps in Rights-of-Nature Regimes', 'author' => 'Daniel Okafor', 'account' => true],
-            ['stage' => self::STAGE_REVISION_SUBMITTED, 'label' => 'Revision uploaded, round 2 open', 'title' => 'The Mar Menor Law: Spain’s First Ecosystem Person', 'author' => 'Elena Quiroga', 'account' => true],
+            ['stage' => self::STAGE_REVISION_SUBMITTED, 'label' => 'Revision uploaded, decision due', 'title' => 'The Mar Menor Law: Spain’s First Ecosystem Person', 'author' => 'Elena Quiroga', 'account' => true],
             ['stage' => self::STAGE_ACCEPTED, 'label' => 'Chapter accepted', 'title' => 'Comparative Introduction: Why Rivers, Why Now', 'author' => 'Sophie Laurent', 'account' => true],
-            ['stage' => self::STAGE_CANCELLED, 'label' => 'Withdrawn by the author after accepting', 'title' => 'Climate Litigation and Future Generations', 'author' => 'Jonas Weber', 'account' => true],
+            ['stage' => self::STAGE_WITHDRAWN, 'label' => 'Withdrawn by the author after committing', 'title' => 'Climate Litigation and Future Generations', 'author' => 'Jonas Weber', 'account' => true],
         ];
     }
 
@@ -193,13 +202,13 @@ class LifecycleFixture
 
         // Sample chapter attached to the first proposed chapter (decision #3).
         $chapters = $this->proposals->getChapters($proposal->id);
-        $sampleId = $this->addFile($submissionId, 'Commons Without Tragedy (sample chapter)', SubmissionFile::SUBMISSION_FILE_SUBMISSION, null, 'Elinor Park');
+        $sampleId = $this->addFile($submissionId, 'Commons Without Tragedy (sample chapter)', SubmissionFile::SUBMISSION_FILE_SUBMISSION, 'Elinor Park');
         DB::table('ocm_proposed_chapters')->where('proposed_chapter_id', $chapters[0]->id)->update(['sample_file_id' => $sampleId]);
 
         // Book-level proposal review: chapter_id stays NULL.
         $roundId = $this->createReviewRound($submissionId, WORKFLOW_STAGE_ID_INTERNAL_REVIEW, 1, ReviewRound::REVIEW_ROUND_STATUS_PENDING_REVIEWS);
-        $this->assignReviewer($submissionId, $roundId, WORKFLOW_STAGE_ID_INTERNAL_REVIEW, 1, 'reviewer', null, 'accepted');
-        $this->assignReviewer($submissionId, $roundId, WORKFLOW_STAGE_ID_INTERNAL_REVIEW, 1, self::PREFIX . 'reviewer2', null, 'awaiting');
+        $this->assignReviewer($submissionId, $roundId, WORKFLOW_STAGE_ID_INTERNAL_REVIEW, 1, 'reviewer', 'accepted');
+        $this->assignReviewer($submissionId, $roundId, WORKFLOW_STAGE_ID_INTERNAL_REVIEW, 1, self::PREFIX . 'reviewer2', 'awaiting');
 
         $this->addSummary('Proposal', 'Property After Ownership', Phase::REVIEW, 'Outline under proposal review (2 reviewers, none done)', '—');
     }
@@ -221,8 +230,8 @@ class LifecycleFixture
         $this->proposals->setPhase($proposal, Phase::DECISION);
 
         $roundId = $this->createReviewRound($submissionId, WORKFLOW_STAGE_ID_INTERNAL_REVIEW, 1, ReviewRound::REVIEW_ROUND_STATUS_REVIEWS_COMPLETED);
-        $this->assignReviewer($submissionId, $roundId, WORKFLOW_STAGE_ID_INTERNAL_REVIEW, 1, 'reviewer', null, 'completed');
-        $this->assignReviewer($submissionId, $roundId, WORKFLOW_STAGE_ID_INTERNAL_REVIEW, 1, self::PREFIX . 'reviewer2', null, 'completed');
+        $this->assignReviewer($submissionId, $roundId, WORKFLOW_STAGE_ID_INTERNAL_REVIEW, 1, 'reviewer', 'completed');
+        $this->assignReviewer($submissionId, $roundId, WORKFLOW_STAGE_ID_INTERNAL_REVIEW, 1, self::PREFIX . 'reviewer2', 'completed');
 
         $this->addSummary('Proposal', 'Transitional Justice and the Environment', Phase::DECISION, 'Both proposal reviews in, decision pending', '—');
     }
@@ -260,18 +269,15 @@ class LifecycleFixture
         $result = (new ProposalWorkflow())->accept($proposal, $this->users['admin'], 'Strong outline; proceed with all chapters.');
         $this->backdate('ocm_proposals', 'proposal_id', $proposal->id, ['date_decided' => -40]);
 
-        // Book-level external review round that chapter-scoped assignments hang
-        // off today (see the review in issue #1: core review rounds are per
-        // submission, so all chapters share it).
-        $bookRoundId = $this->createReviewRound($submissionId, WORKFLOW_STAGE_ID_EXTERNAL_REVIEW, 1, ReviewRound::REVIEW_ROUND_STATUS_PENDING_REVIEWS);
-
+        $overview = new VolumeOverview();
         foreach ($result['chapters'] as $index => $chapterId) {
             $definition = $definitions[$index];
-            $this->applyStage($submissionId, $chapterId, $index, $definition, $bookRoundId);
+            $this->applyStage($submissionId, $chapterId, $index, $definition);
+            $row = $overview->forChapter($chapterId);
             $this->addSummary(
                 'Chapter ' . ($index + 1),
                 $definition['title'],
-                $this->states->getByChapterId($chapterId)->status,
+                $row ? $row->column() . ' / ' . $row->labelKey() : '?',
                 $definition['label'],
                 $this->loginHint($chapterId, $index, $definition)
             );
@@ -290,7 +296,7 @@ class LifecycleFixture
 
         $submissionId = $this->createBook(
             'Watching the Watchers: Ombuds Institutions Worldwide',
-            'All chapters collected and accepted; ready to hand over to the core OMP workflow.',
+            'All chapters accepted and brought into the book; ready for the core OMP workflow.',
             WORKFLOW_STAGE_ID_SUBMISSION
         );
         $chapters = [];
@@ -301,32 +307,31 @@ class LifecycleFixture
         $this->proposals->markSubmitted($proposal);
         $this->proposals->setPhase($proposal, Phase::DECISION);
         $result = (new ProposalWorkflow())->accept($proposal, $this->users['admin'], 'Accepted.');
-        $this->proposals->setPhase($proposal, Phase::CHAPTER_REVIEW);
-        $this->proposals->setPhase($proposal, Phase::COMPLETE);
 
-        $roundId = $this->createReviewRound($submissionId, WORKFLOW_STAGE_ID_EXTERNAL_REVIEW, 1, ReviewRound::REVIEW_ROUND_STATUS_REVIEWS_COMPLETED);
         foreach ($result['chapters'] as $index => $chapterId) {
-            $state = $this->states->getByChapterId($chapterId);
             $this->registerLink($chapterId, -80);
             $this->logInvitation($submissionId, $chapterId, -90);
-            $fileId = $this->addFile($submissionId, $titles[$index][0], SubmissionFile::SUBMISSION_FILE_SUBMISSION, $chapterId, $titles[$index][1]);
-            $this->states->attachFirstVersion($state, $fileId);
-            $this->openChapterRound($chapterId, 1, -50, -20, true);
-            $this->assignReviewer($submissionId, $roundId, WORKFLOW_STAGE_ID_EXTERNAL_REVIEW, 1, 'reviewer', $chapterId, 'completed');
-            $this->states->setStatus($state, ChapterState::STATUS_REVIEWED);
+            $chapterSubmissionId = $this->deliver($chapterId, $titles[$index][0], $titles[$index][1], -60);
+            $roundId = $this->openRound($chapterSubmissionId, WORKFLOW_STAGE_ID_EXTERNAL_REVIEW, 1, ReviewRound::REVIEW_ROUND_STATUS_ACCEPTED, $titles[$index]);
+            $this->assignReviewer($chapterSubmissionId, $roundId, WORKFLOW_STAGE_ID_EXTERNAL_REVIEW, 1, 'reviewer', 'completed');
+            $this->recordDecision($chapterSubmissionId, $roundId, WORKFLOW_STAGE_ID_EXTERNAL_REVIEW, Decision::ACCEPT, -20);
+            $this->setStage($chapterSubmissionId, WORKFLOW_STAGE_ID_EDITING);
         }
 
-        $this->addSummary('Volume', 'Watching the Watchers', Phase::COMPLETE, 'All chapters accepted', '—');
+        $copied = (new ChapterRollUp())->rollUp($this->proposals->getById($proposal->id), $this->users['editor']);
+
+        $this->addSummary('Volume', 'Watching the Watchers', Phase::COMPLETE, "All chapters accepted, {$copied} chapter files copied into the book", '—');
     }
 
     /**
      * Put one chapter of the collection volume into its lifecycle stage.
      */
-    protected function applyStage(int $submissionId, int $chapterId, int $index, array $definition, int $bookRoundId): void
+    protected function applyStage(int $submissionId, int $chapterId, int $index, array $definition): void
     {
         $state = $this->states->getByChapterId($chapterId);
         $author = $definition['author'];
         $title = $definition['title'];
+        $external = WORKFLOW_STAGE_ID_EXTERNAL_REVIEW;
 
         // Every chapter of an accepted proposal has been invited once.
         $this->logInvitation($submissionId, $chapterId, -38);
@@ -338,25 +343,26 @@ class LifecycleFixture
 
             case self::STAGE_LINK_OPENED:
                 $this->openLink($chapterId, -2);
+                $this->states->setContribution($state, ChapterState::OPENED);
                 $this->states->setDeadline($state, $this->date(45, 'Y-m-d'));
                 break;
 
             case self::STAGE_REGISTERED:
                 $this->registerLink($chapterId, -30);
-                $this->states->setStatus($state, ChapterState::STATUS_ACCEPTED);
+                $this->states->setContribution($state, ChapterState::COMMITTED);
                 $this->states->setDeadline($state, $this->date(60, 'Y-m-d'));
                 break;
 
             case self::STAGE_DECLINED:
                 $this->openLink($chapterId, -35);
-                $this->states->setStatus($state, ChapterState::STATUS_DECLINED);
+                $this->states->setContribution($state, ChapterState::DECLINED);
                 $this->backdate('ocm_chapter_state', 'chapter_id', $chapterId, ['declined_at' => -35]);
                 $this->log(EmailLogRepository::EVENT_DECLINE, $this->editorEmail(), $submissionId, $chapterId, -35, $this->users['editor']);
                 break;
 
             case self::STAGE_WRITING:
                 $this->registerLink($chapterId, -34);
-                $this->states->setStatus($state, ChapterState::STATUS_IN_PROGRESS);
+                $this->states->setContribution($state, ChapterState::WRITING);
                 $this->states->setDeadline($state, $this->date(6, 'Y-m-d'));
                 $this->states->markReminderSent($state);
                 $this->backdate('ocm_chapter_state', 'chapter_id', $chapterId, ['reminder_sent' => -1]);
@@ -365,7 +371,7 @@ class LifecycleFixture
 
             case self::STAGE_OVERDUE:
                 $this->registerLink($chapterId, -36);
-                $this->states->setStatus($state, ChapterState::STATUS_IN_PROGRESS);
+                $this->states->setContribution($state, ChapterState::WRITING);
                 $this->states->setDeadline($state, $this->date(-12, 'Y-m-d'));
                 $this->states->markReminderSent($state);
                 $this->states->registerOverdue($state);
@@ -376,59 +382,148 @@ class LifecycleFixture
                 $this->log(EmailLogRepository::EVENT_REMINDER, $this->authorEmail($index), $submissionId, $chapterId, -5, null);
                 break;
 
-            case self::STAGE_SUBMITTED:
+            case self::STAGE_DELIVERED:
                 $this->registerLink($chapterId, -33);
-                $this->uploadFirstVersion($submissionId, $chapterId, $state, $title, $author, -3);
-                $this->states->setStatus($state, ChapterState::STATUS_SUBMITTED);
+                $this->deliver($chapterId, $title, $author, -3);
+                break;
+
+            case self::STAGE_INTERNAL_REVIEW:
+                $this->registerLink($chapterId, -33);
+                $child = $this->deliver($chapterId, $title, $author, -15);
+                $roundId = $this->openRound($child, WORKFLOW_STAGE_ID_INTERNAL_REVIEW, 1, ReviewRound::REVIEW_ROUND_STATUS_PENDING_REVIEWS, [$title, $author]);
+                $this->assignReviewer($child, $roundId, WORKFLOW_STAGE_ID_INTERNAL_REVIEW, 1, 'reviewer', 'accepted');
                 break;
 
             case self::STAGE_UNDER_REVIEW:
                 $this->registerLink($chapterId, -33);
-                $this->uploadFirstVersion($submissionId, $chapterId, $state, $title, $author, -20);
-                $this->states->setStatus($state, ChapterState::STATUS_SUBMITTED);
-                $this->openChapterRound($chapterId, 1, -14, 14, false);
-                $this->assignReviewer($submissionId, $bookRoundId, WORKFLOW_STAGE_ID_EXTERNAL_REVIEW, 1, 'reviewer', $chapterId, 'completed');
-                $this->assignReviewer($submissionId, $bookRoundId, WORKFLOW_STAGE_ID_EXTERNAL_REVIEW, 1, self::PREFIX . 'reviewer2', $chapterId, 'accepted');
+                $child = $this->deliver($chapterId, $title, $author, -20);
+                $roundId = $this->openRound($child, $external, 1, ReviewRound::REVIEW_ROUND_STATUS_PENDING_REVIEWS, [$title, $author]);
+                $this->assignReviewer($child, $roundId, $external, 1, 'reviewer', 'completed');
+                $this->assignReviewer($child, $roundId, $external, 1, self::PREFIX . 'reviewer2', 'accepted');
                 break;
 
             case self::STAGE_REVISIONS_REQUESTED:
                 $this->registerLink($chapterId, -33);
-                $this->uploadFirstVersion($submissionId, $chapterId, $state, $title, $author, -30);
-                $this->openChapterRound($chapterId, 1, -25, -4, true);
-                $this->assignReviewer($submissionId, $bookRoundId, WORKFLOW_STAGE_ID_EXTERNAL_REVIEW, 1, 'reviewer', $chapterId, 'completed');
-                $this->assignReviewer($submissionId, $bookRoundId, WORKFLOW_STAGE_ID_EXTERNAL_REVIEW, 1, self::PREFIX . 'reviewer2', $chapterId, 'completed');
-                // Back to writing: the documented lifecycle models "revision
-                // requested" as submitted → in_progress.
-                $this->states->setStatus($state, ChapterState::STATUS_IN_PROGRESS);
+                $child = $this->deliver($chapterId, $title, $author, -30);
+                $roundId = $this->openRound($child, $external, 1, ReviewRound::REVIEW_ROUND_STATUS_REVISIONS_REQUESTED, [$title, $author]);
+                $this->assignReviewer($child, $roundId, $external, 1, 'reviewer', 'completed');
+                $this->assignReviewer($child, $roundId, $external, 1, self::PREFIX . 'reviewer2', 'completed');
+                $this->recordDecision($child, $roundId, $external, Decision::PENDING_REVISIONS, -4);
                 $this->states->setDeadline($state, $this->date(21, 'Y-m-d'));
                 break;
 
             case self::STAGE_REVISION_SUBMITTED:
                 $this->registerLink($chapterId, -33);
-                $this->uploadFirstVersion($submissionId, $chapterId, $state, $title, $author, -32);
-                $this->openChapterRound($chapterId, 1, -28, -10, true);
-                $this->assignReviewer($submissionId, $bookRoundId, WORKFLOW_STAGE_ID_EXTERNAL_REVIEW, 1, 'reviewer', $chapterId, 'completed');
-                $this->addFile($submissionId, $title . ' (revised)', SubmissionFile::SUBMISSION_FILE_REVIEW_REVISION, $chapterId, $author, -2, $bookRoundId);
-                $this->openChapterRound($chapterId, 2, -1, 20, false);
-                $this->states->setStatus($state, ChapterState::STATUS_SUBMITTED);
+                $child = $this->deliver($chapterId, $title, $author, -32);
+                $roundId = $this->openRound($child, $external, 1, ReviewRound::REVIEW_ROUND_STATUS_REVISIONS_SUBMITTED, [$title, $author]);
+                $this->assignReviewer($child, $roundId, $external, 1, 'reviewer', 'completed');
+                $this->assignReviewer($child, $roundId, $external, 1, self::PREFIX . 'reviewer2', 'completed');
+                $this->recordDecision($child, $roundId, $external, Decision::PENDING_REVISIONS, -6);
+                $this->addFile($child, $title . ' (revised)', SubmissionFile::SUBMISSION_FILE_REVIEW_REVISION, $author, -2, $roundId, $external, $this->authorUserId($chapterId));
+                // Core recalculates the round status when reviewers are added.
+                DB::table('review_rounds')->where('review_round_id', $roundId)->update(['status' => ReviewRound::REVIEW_ROUND_STATUS_REVISIONS_SUBMITTED]);
                 break;
 
             case self::STAGE_ACCEPTED:
                 $this->registerLink($chapterId, -37);
-                $this->uploadFirstVersion($submissionId, $chapterId, $state, $title, $author, -30);
-                $this->openChapterRound($chapterId, 1, -27, -8, true);
-                $this->assignReviewer($submissionId, $bookRoundId, WORKFLOW_STAGE_ID_EXTERNAL_REVIEW, 1, 'reviewer', $chapterId, 'completed');
-                $this->assignReviewer($submissionId, $bookRoundId, WORKFLOW_STAGE_ID_EXTERNAL_REVIEW, 1, self::PREFIX . 'reviewer2', $chapterId, 'completed');
-                $this->states->setStatus($state, ChapterState::STATUS_REVIEWED);
+                $child = $this->deliver($chapterId, $title, $author, -30);
+                $roundId = $this->openRound($child, $external, 1, ReviewRound::REVIEW_ROUND_STATUS_ACCEPTED, [$title, $author]);
+                $this->assignReviewer($child, $roundId, $external, 1, 'reviewer', 'completed');
+                $this->assignReviewer($child, $roundId, $external, 1, self::PREFIX . 'reviewer2', 'completed');
+                $this->recordDecision($child, $roundId, $external, Decision::ACCEPT, -5);
+                $this->setStage($child, WORKFLOW_STAGE_ID_EDITING);
                 break;
 
-            case self::STAGE_CANCELLED:
+            case self::STAGE_WITHDRAWN:
                 $this->registerLink($chapterId, -36);
-                $this->states->setStatus($state, ChapterState::STATUS_CANCELLED);
+                $this->states->setContribution($state, ChapterState::WITHDRAWN);
                 $this->backdate('ocm_chapter_state', 'chapter_id', $chapterId, ['cancelled_at' => -7]);
                 $this->log(EmailLogRepository::EVENT_CANCEL, $this->editorEmail(), $submissionId, $chapterId, -7, $this->users['editor']);
                 break;
         }
+    }
+
+    /**
+     * The chapter author uploads the first version: this spawns the hidden
+     * chapter submission through the plugin's own spawner.
+     *
+     * @return int ID of the chapter submission
+     */
+    protected function deliver(int $chapterId, string $title, string $author, int $daysAgo): int
+    {
+        $chapterUser = $this->chapterUsers->getForChapter($chapterId)[0] ?? null;
+        if (!$chapterUser) {
+            throw new RuntimeException("Chapter {$chapterId} has no chapter author");
+        }
+        $tmp = tempnam(sys_get_temp_dir(), 'ocmfx');
+        file_put_contents($tmp, $this->pdf($title, $author));
+        try {
+            $childId = (new ChapterSubmissionSpawner())->spawn($chapterUser, $tmp, $this->slug($title) . '.pdf');
+        } finally {
+            @unlink($tmp);
+        }
+
+        DB::table('submissions')->where('submission_id', $childId)->update([
+            'date_submitted' => $this->date($daysAgo),
+            'date_last_activity' => $this->date($daysAgo),
+        ]);
+        DB::table('submission_files')->where('submission_id', $childId)->update([
+            'created_at' => $this->date($daysAgo),
+            'updated_at' => $this->date($daysAgo),
+        ]);
+        DB::table(ChapterSubmissionRepository::TABLE)->where('chapter_id', $chapterId)->update(['date_spawned' => $this->date($daysAgo)]);
+
+        return $childId;
+    }
+
+    /**
+     * Open a review round on a chapter submission, move the submission into
+     * that stage and put a copy of the manuscript up for review.
+     *
+     * @param array{0: string, 1: string} $file title, author of the review file
+     */
+    protected function openRound(int $chapterSubmissionId, int $stageId, int $round, int $status, array $file): int
+    {
+        $this->setStage($chapterSubmissionId, $stageId);
+        $roundId = $this->createReviewRound($chapterSubmissionId, $stageId, $round, $status);
+        $this->addFile(
+            $chapterSubmissionId,
+            $file[0],
+            $stageId === WORKFLOW_STAGE_ID_INTERNAL_REVIEW ? SubmissionFile::SUBMISSION_FILE_INTERNAL_REVIEW_FILE : SubmissionFile::SUBMISSION_FILE_REVIEW_FILE,
+            $file[1],
+            -14,
+            $roundId,
+            $stageId
+        );
+
+        return $roundId;
+    }
+
+    /**
+     * An editorial decision in a chapter submission's review round, recorded
+     * directly: Repo::decision()->add() sends mail and needs a request.
+     */
+    protected function recordDecision(int $submissionId, int $reviewRoundId, int $stageId, int $decision, int $daysAgo): void
+    {
+        DB::table('edit_decisions')->insert([
+            'submission_id' => $submissionId,
+            'review_round_id' => $reviewRoundId,
+            'stage_id' => $stageId,
+            'round' => (int) DB::table('review_rounds')->where('review_round_id', $reviewRoundId)->value('round'),
+            'editor_id' => $this->users['editor'],
+            'decision' => $decision,
+            'date_decided' => $this->date($daysAgo),
+        ]);
+    }
+
+    protected function setStage(int $submissionId, int $stageId): void
+    {
+        DB::table('submissions')->where('submission_id', $submissionId)->update(['stage_id' => $stageId]);
+    }
+
+    protected function authorUserId(int $chapterId): ?int
+    {
+        return $this->chapterUsers->getForChapter($chapterId)[0]?->userId ?? null;
     }
 
     // ------------------------------------------------------------------
@@ -515,20 +610,16 @@ class LifecycleFixture
         }
     }
 
-    protected function uploadFirstVersion(int $submissionId, int $chapterId, ChapterState $state, string $title, string $author, int $daysAgo): void
-    {
-        $fileId = $this->addFile($submissionId, $title, SubmissionFile::SUBMISSION_FILE_SUBMISSION, $chapterId, $author, $daysAgo);
-        $this->states->attachFirstVersion($state, $fileId);
-    }
-
     protected function addFile(
         int $submissionId,
         string $title,
         int $fileStage,
-        ?int $chapterId,
         string $author,
         int $daysAgo = -5,
-        ?int $reviewRoundId = null
+        ?int $reviewRoundId = null,
+        int $stageId = WORKFLOW_STAGE_ID_EXTERNAL_REVIEW,
+        ?int $uploaderUserId = null,
+        ?int $chapterId = null
     ): int {
         $locale = $this->context->getPrimaryLocale();
         $name = $this->slug($title) . '.pdf';
@@ -539,9 +630,10 @@ class LifecycleFixture
             'application/pdf'
         );
 
+        $isChapter = $chapterId || (new ChapterSubmissionRepository())->isChapterSubmission($submissionId);
         $genre = DB::table('genres')
             ->where('context_id', $this->context->getId())
-            ->where('entry_key', $chapterId ? 'CHAPTER' : 'MANUSCRIPT')
+            ->where('entry_key', $isChapter ? 'CHAPTER' : 'MANUSCRIPT')
             ->first();
 
         $params = [
@@ -553,7 +645,7 @@ class LifecycleFixture
             'fileStage' => $reviewRoundId ? SubmissionFile::SUBMISSION_FILE_SUBMISSION : $fileStage,
             'genreId' => $genre?->genre_id,
             'name' => [$locale => $name],
-            'uploaderUserId' => $this->users['author'],
+            'uploaderUserId' => $uploaderUserId ?? $this->users['author'],
             'viewable' => false,
         ];
         if ($chapterId) {
@@ -571,7 +663,7 @@ class LifecycleFixture
             DB::table('review_round_files')->insert([
                 'submission_id' => $submissionId,
                 'review_round_id' => $reviewRoundId,
-                'stage_id' => WORKFLOW_STAGE_ID_EXTERNAL_REVIEW,
+                'stage_id' => $stageId,
                 'submission_file_id' => $submissionFileId,
             ]);
         }
@@ -590,23 +682,10 @@ class LifecycleFixture
         return (int) $reviewRound->getId();
     }
 
-    protected function openChapterRound(int $chapterId, int $round, int $startedDaysAgo, int $dueInDays, bool $closed): void
-    {
-        DB::table('ocm_chapter_review_rounds')->insert([
-            'chapter_id' => $chapterId,
-            'round' => $round,
-            'stage_id' => WORKFLOW_STAGE_ID_EXTERNAL_REVIEW,
-            'date_notified' => $this->date($startedDaysAgo),
-            'date_started' => $this->date($startedDaysAgo),
-            'date_due' => $this->date($dueInDays),
-            'date_closed' => $closed ? $this->date(min(-1, $dueInDays)) : null,
-        ]);
-    }
-
     /**
      * @param string $progress awaiting | accepted | completed
      */
-    protected function assignReviewer(int $submissionId, int $reviewRoundId, int $stageId, int $round, string $username, ?int $chapterId, string $progress): int
+    protected function assignReviewer(int $submissionId, int $reviewRoundId, int $stageId, int $round, string $username, string $progress): int
     {
         $reviewerId = $this->users[$username];
         $data = [
@@ -640,9 +719,10 @@ class LifecycleFixture
 
         $reviewId = Repo::reviewAssignment()->add(Repo::reviewAssignment()->newDataObject($data));
 
-        if ($chapterId) {
-            // Core does not know this column; the plugin migration adds it.
-            DB::table('review_assignments')->where('review_id', $reviewId)->update(['chapter_id' => $chapterId]);
+        // Reviewers see the files put up for review in their round.
+        $reviewFileIds = DB::table('review_round_files')->where('review_round_id', $reviewRoundId)->pluck('submission_file_id');
+        foreach ($reviewFileIds as $submissionFileId) {
+            DB::table('review_files')->insert(['review_id' => $reviewId, 'submission_file_id' => $submissionFileId]);
         }
 
         if ($progress === 'completed') {
@@ -722,8 +802,12 @@ class LifecycleFixture
     protected function ensureUser(string $username, string $fullName, int $roleId): int
     {
         $user = Repo::user()->getByUsername($username, true);
+        [$given, $family] = array_pad(preg_split('/\s+/', $fullName, 2), 2, '');
+        if ($user && $user->getFullName() !== $fullName) {
+            // Chapter lists change between fixture versions; keep names in step.
+            Repo::user()->edit($user, ['givenName' => ['en' => $given], 'familyName' => ['en' => $family]]);
+        }
         if (!$user) {
-            [$given, $family] = array_pad(preg_split('/\s+/', $fullName, 2), 2, '');
             $user = Repo::user()->newDataObject();
             $user->setUsername($username);
             $user->setEmail($username . '@example.org');
@@ -799,9 +883,15 @@ class LifecycleFixture
             ? array_values(array_filter(array_map(fn ($c) => $c->chapterId, $this->proposals->getChapters($proposal->id))))
             : [];
 
+        // Chapter submissions first: they hang off the book's chapters.
+        $chapterSubmissions = new ChapterSubmissionRepository();
+        foreach ($chapterSubmissions->getForBook($submissionId) as $link) {
+            $this->deleteCoreSubmission((int) $link->submission_id);
+        }
+        $chapterSubmissions->deleteForBook($submissionId);
+
         DB::transaction(function () use ($submissionId, $proposal, $chapterIds) {
             if ($chapterIds) {
-                DB::table('ocm_chapter_review_rounds')->whereIn('chapter_id', $chapterIds)->delete();
                 DB::table('ocm_chapter_state')->whereIn('chapter_id', $chapterIds)->delete();
                 DB::table('ocm_chapter_users')->whereIn('chapter_id', $chapterIds)->delete();
             }
@@ -812,19 +902,28 @@ class LifecycleFixture
         });
 
         if ($submission) {
-            // Deleting review-stage files refreshes author notifications, which
-            // needs an HTTP request; demote them first, as addFile() does.
-            DB::table('review_round_files')->where('submission_id', $submissionId)->delete();
-            DB::table('submission_files')
-                ->where('submission_id', $submissionId)
-                ->where('file_stage', '<>', SubmissionFile::SUBMISSION_FILE_SUBMISSION)
-                ->update([
-                    'file_stage' => SubmissionFile::SUBMISSION_FILE_SUBMISSION,
-                    'assoc_type' => null,
-                    'assoc_id' => null,
-                ]);
-            Repo::submission()->delete($submission);
+            $this->deleteCoreSubmission($submissionId);
         }
+    }
+
+    protected function deleteCoreSubmission(int $submissionId): void
+    {
+        $submission = Repo::submission()->get($submissionId);
+        if (!$submission) {
+            return;
+        }
+        // Deleting review-stage files refreshes author notifications, which
+        // needs an HTTP request; demote them first, as addFile() does.
+        DB::table('review_round_files')->where('submission_id', $submissionId)->delete();
+        DB::table('submission_files')
+            ->where('submission_id', $submissionId)
+            ->where('file_stage', '<>', SubmissionFile::SUBMISSION_FILE_SUBMISSION)
+            ->update([
+                'file_stage' => SubmissionFile::SUBMISSION_FILE_SUBMISSION,
+                'assoc_type' => null,
+                'assoc_id' => null,
+            ]);
+        Repo::submission()->delete($submission);
     }
 
     /** @return int[] */

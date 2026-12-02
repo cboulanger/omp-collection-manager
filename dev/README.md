@@ -58,37 +58,44 @@ It creates five edited volumes (all dates are relative to the day you load it):
 | Courts and Climate | `proposal` | Proposal submitted, no review yet |
 | Property After Ownership | `review` | Proposal review with two book-level reviewers and a sample chapter |
 | Transitional Justice and the Environment | `decision` | Both proposal reviews in, decision pending |
-| Rivers, Rights and Rules | `collection` | Twelve chapters, one per lifecycle stage (below) |
-| Watching the Watchers | `complete` | Every chapter accepted |
+| Rivers, Rights and Rules | `collection` | Thirteen chapters, one per lifecycle stage (below) |
+| Watching the Watchers | `complete` | Both chapters accepted and copied into the book (roll-up done) |
 
-Chapters of *Rivers, Rights and Rules*:
+Chapters of *Rivers, Rights and Rules* (board: `/test/en/ompCollectionManager/volume/{bookId}`,
+or "Chapters board" on the proposals page). Chapters 7–12 have a hidden chapter
+submission; its review round is the one core shows in the chapter's own workflow.
 
-| # | Stage | `ocm_chapter_state.status` | Sign in as |
-| --- | --- | --- | --- |
-| 1 | Invited, link not opened | `invited` | one-click link (printed) |
-| 2 | Link opened, no account yet | `invited` | one-click link (printed) |
-| 3 | Account created, not started | `accepted` | `fxch03` |
-| 4 | Invitation declined | `declined` | — |
-| 5 | Writing, deadline in 6 days, reminder sent | `in_progress` | `fxch05` |
-| 6 | Overdue by 12 days, two overdue reminders | `in_progress` | `fxch06` |
-| 7 | First version uploaded, no reviewers yet | `submitted` | `fxch07` |
-| 8 | Under review, round 1, one of two reviews in | `submitted` | `fxch08` |
-| 9 | Revisions requested after round 1 | `in_progress` | `fxch09` |
-| 10 | Revision uploaded, round 2 open | `submitted` | `fxch10` |
-| 11 | Accepted | `reviewed` | `fxch11` |
-| 12 | Withdrawn after accepting | `cancelled` | `fxch12` |
+| # | Stage | Board column | Contribution | Review (chapter submission) | Sign in as |
+| --- | --- | --- | --- | --- | --- |
+| 1 | Invited, link not opened | Invitation | `invited` | — | one-click link (printed) |
+| 2 | Link opened, no account yet | Invitation | `opened` | — | one-click link (printed) |
+| 3 | Account created, not started | Invitation | `committed` | — | `fxch03` |
+| 4 | Invitation declined | Closed | `declined` | — | — |
+| 5 | Writing, deadline in 6 days, reminder sent | Writing | `writing` | — | `fxch05` |
+| 6 | Overdue by 12 days, two overdue reminders | Writing | `writing` | — | `fxch06` |
+| 7 | First version uploaded, waiting for the editors | Review | `delivered` | submission stage | `fxch07` |
+| 8 | Internal review by the volume editors | Review | `delivered` | internal round 1, pending reviews | `fxch08` |
+| 9 | External review, one of two reviews in | Review | `delivered` | external round 1, reviews ready | `fxch09` |
+| 10 | Revisions requested after round 1 | Writing | `delivered` | revisions requested | `fxch10` |
+| 11 | Revision uploaded, decision due | Review | `delivered` | revisions submitted | `fxch11` |
+| 12 | Accepted | Accepted | `delivered` | accepted, in copyediting | `fxch12` |
+| 13 | Withdrawn by the author after committing | Closed | `withdrawn` | — | `fxch13` |
 
-All fixture accounts (`fxch01`–`fxch12`, `fxreviewer2`) use the password
+All fixture accounts (`fxch01`–`fxch13`, `fxreviewer2`) use the password
 `ompfixture`; the existing `editor`, `reviewer` and `admin` accounts are reused.
-The command prints the same table with the one-click links of the chapters
-whose authors have no account yet.
+`editor` is a full editor of every chapter submission, and `reviewer` has
+review assignments in chapters 8, 9 and the proposal reviews. The command
+prints the same table with the one-click links of the chapters whose authors
+have no account yet.
 
-The fixture runs the plugin's own acceptance code (`ProposalWorkflow::accept()`
-and `ChapterMaterializer`) and writes everything the plugin cannot do yet
-(uploads, chapter review rounds, `review_assignments.chapter_id`, reminders,
-email log) straight to the database, matching the data model in issue #1.
-The IDs of the fixture submissions are kept in the plugin setting
-`fixtureSubmissionIds`, which is what `--reset` deletes.
+The fixture runs the plugin's own code where it exists (`ProposalWorkflow::accept()`,
+`ChapterMaterializer`, `ChapterSubmissionSpawner` for every first upload and
+`ChapterRollUp` for the completed volume). What core only does through HTTP
+requests (review rounds, review files, reviewer assignments, editorial decisions)
+and the plugin's reminder and email log rows are written straight to the
+database. The IDs of the book submissions are kept in the plugin setting
+`fixtureSubmissionIds`; `--reset` deletes them together with their chapter
+submissions (found through `ocm_chapter_submissions`).
 
 ## Email
 

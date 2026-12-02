@@ -46,34 +46,45 @@ GNU GPL v3. See [LICENSE](LICENSE).
 The pipeline is built bottom-up; the parts below run in the development
 environment (`dev/README.md`).
 
-**Data model** (`OcmSchemaMigration`, `SCHEMA_VERSION = 1`): `ocm_proposals`,
-`ocm_proposed_chapters`, `ocm_chapter_users`, `ocm_chapter_state`,
-`ocm_email_log`, `ocm_chapter_review_rounds` and a nullable
-`review_assignments.chapter_id` that leaves book-level review untouched.
+**Data model** (`OcmSchemaMigration`, `SCHEMA_VERSION = 2`): `ocm_proposals`,
+`ocm_proposed_chapters`, `ocm_chapter_users`, `ocm_chapter_state` (the
+contribution track: invited, opened, committed, writing, delivered, declined,
+withdrawn), `ocm_chapter_submissions` (chapter → hidden chapter submission) and
+`ocm_email_log`. Version 2 replaces the chapter-scoped review rounds of
+version 1; see issue #3.
 
-**Domain** (`classes/`): `Phase` state machine, `Proposal`, `ProposedChapter`,
-`ChapterState`, `ChapterUser`, the matching repositories, `ChapterMaterializer`
-(turns proposed chapters into `submission_chapters` + `submission_chapter_authors`,
-links existing accounts silently by email, is idempotent) and
-`ProposalWorkflow::accept()` (decision + materialization + one link per author).
+**Domain** (`classes/`): `Phase` state machine (proposal, review, decision,
+declined, collection, complete), `ProposalWorkflow` (accept / decline),
+`ChapterMaterializer`, `ChapterSubmissionSpawner` (first upload creates an
+ordinary OMP submission for the chapter: chapter author as author, the book's
+editors as full editors), `ChapterReviewStatus` (reads the chapter submission's
+core review round), `VolumeOverview` / `ChapterRow` (both tracks combined) and
+`ChapterRollUp` (copies the newest manuscript of every accepted chapter into
+the book once all chapters are accepted or closed).
 
-**Editor page** (`pages/ProposalHandler.php`, press managers only):
-`/{press}/ompCollectionManager/proposals` lists proposals and accepts them;
-accepting creates chapters and shows the one-click links; the follow-up form
-sends the invitations. `/{press}/ompCollectionManager/send` builds one
-`ChapterInvitation` per author and hands it to the mail gateway.
+**Editor pages**: `/{press}/ompCollectionManager/proposals` lists proposals,
+accepts or declines them and links to each volume's chapters board.
+`/{press}/ompCollectionManager/volume/{bookId}` is the chapters board (press
+managers and editors assigned to the book): one card per chapter in five
+columns, links into each chapter submission's core workflow, and the roll-up.
+Chapter review itself (internal and external review, reviewers, decisions,
+discussions) happens in core, inside the chapter submission. Chapter
+submissions are kept out of the editorial dashboard lists; authors and
+reviewers still see their own.
 
 **Author page** (`pages/ChapterHandler.php`): `/{press}/ompCollectionManager/chapter/{key}`.
-The link always resolves; the first visit asks for username, password and name
-and creates the account, later visits redirect to login and back.
+The link always resolves; the first visit creates the account. The page shows
+a progress stepper, the current task, the upload form (first version, then
+revisions into the open review round), reviews the editors have shared, the
+chapter's files and the decline / withdraw actions.
 
-**Email safety** (`classes/Mailer.php`): every send goes through
-`sendEditorApproved()` or `sendAutomaticReminder()`; anything else throws
-`EditorApprovalRequiredException`. Messages are sent one recipient at a time
-(never CC/BCC), every attempt is written to `ocm_email_log` (including
-suppressed ones), and the press-wide `emailsSuppressed` setting stops delivery.
+**Email safety**: plugin mail goes through `classes/Mailer.php`
+(`sendEditorApproved()` or `sendAutomaticReminder()`, one recipient at a time,
+logged, press-wide suppression). Core mail about a chapter submission passes
+`ChapterEmailPolicy`, which applies the same suppression, removes Cc and Bcc
+from mail to a chapter author and logs every recipient with book and chapter.
+The plugin never calls `Repo::submission()->submit()`, so core sends no
+automatic acknowledgement to chapter authors.
 
-**Open work**: proposal submission wizard section, chapter file upload and
-revision flow, chapter review assignment UI/API, reminder task, author decline and
-cancellation actions, editor settings and notifications.
-
+**Open work**: proposal submission wizard section, reminder task, editor
+settings, notifications for editors when a chapter arrives.

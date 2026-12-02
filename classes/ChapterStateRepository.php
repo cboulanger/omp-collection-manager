@@ -26,13 +26,13 @@ class ChapterStateRepository
         return $row ? ChapterState::fromRow($row) : null;
     }
 
-    public function create(int $chapterId, ?string $deadline = null, string $status = ChapterState::STATUS_INVITED): ChapterState
+    public function create(int $chapterId, ?string $deadline = null, string $contribution = ChapterState::INVITED): ChapterState
     {
         $now = Core::getCurrentDate();
         DB::table(self::TABLE)->updateOrInsert(
             ['chapter_id' => $chapterId],
             [
-                'status' => $status,
+                'contribution' => $contribution,
                 'deadline' => $deadline,
                 'date_created' => $now,
                 'date_modified' => $now,
@@ -44,9 +44,8 @@ class ChapterStateRepository
     public function save(ChapterState $state): void
     {
         DB::table(self::TABLE)->where('chapter_id', $state->chapterId)->update([
-            'status' => $state->status,
+            'contribution' => $state->contribution,
             'deadline' => $state->deadline,
-            'v1_file_id' => $state->v1FileId,
             'reminder_sent' => $state->reminderSent,
             'overdue_count' => $state->overdueCount,
             'last_overdue' => $state->lastOverdue,
@@ -57,16 +56,19 @@ class ChapterStateRepository
         ]);
     }
 
-    public function setStatus(ChapterState $state, string $status): void
+    public function setContribution(ChapterState $state, string $contribution): void
     {
+        if (!in_array($contribution, ChapterState::contributions(), true)) {
+            throw new \InvalidArgumentException("Unknown contribution state {$contribution}");
+        }
         $now = Core::getCurrentDate();
-        $state->status = $status;
-        $update = ['status' => $status, 'date_modified' => $now];
-        if ($status === ChapterState::STATUS_DECLINED) {
+        $state->contribution = $contribution;
+        $update = ['contribution' => $contribution, 'date_modified' => $now];
+        if ($contribution === ChapterState::DECLINED) {
             $state->declinedAt = $now;
             $update['declined_at'] = $now;
         }
-        if ($status === ChapterState::STATUS_CANCELLED) {
+        if ($contribution === ChapterState::WITHDRAWN) {
             $state->cancelledAt = $now;
             $update['cancelled_at'] = $now;
         }
@@ -113,15 +115,6 @@ class ChapterStateRepository
         ]);
     }
 
-    public function attachFirstVersion(ChapterState $state, int $fileId): void
-    {
-        $state->v1FileId = $fileId;
-        DB::table(self::TABLE)->where('chapter_id', $state->chapterId)->update([
-            'v1_file_id' => $fileId,
-            'date_modified' => Core::getCurrentDate(),
-        ]);
-    }
-
     public function deleteForChapter(int $chapterId): void
     {
         DB::table(self::TABLE)->where('chapter_id', $chapterId)->delete();
@@ -134,11 +127,7 @@ class ChapterStateRepository
         return DB::table(self::TABLE)
             ->whereNull('reminder_sent')
             ->where('reminders_paused', false)
-            ->whereIn('status', [
-                ChapterState::STATUS_INVITED,
-                ChapterState::STATUS_ACCEPTED,
-                ChapterState::STATUS_IN_PROGRESS,
-            ])
+            ->whereIn('contribution', ChapterState::beforeDelivery())
             ->whereNotNull('deadline')
             ->where('deadline', '<=', $until)
             ->get()
