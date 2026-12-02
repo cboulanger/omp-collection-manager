@@ -23,6 +23,8 @@ use APP\plugins\generic\ompCollectionManager\mailables\ChapterInvitation;
 use APP\plugins\generic\ompCollectionManager\pages\ChapterHandler;
 use APP\plugins\generic\ompCollectionManager\pages\ProposalHandler;
 use APP\plugins\generic\ompCollectionManager\pages\VolumeHandler;
+use APP\template\TemplateManager;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use PKP\config\Config;
 use PKP\facades\Locale;
@@ -48,6 +50,7 @@ class OmpCollectionManagerPlugin extends GenericPlugin
             Hook::add('Submission::Collector', $this->hideChapterSubmissions(...));
             Hook::add('Locale::translate', $this->fallBackToEnglish(...));
             Hook::add('TemplateManager::setupBackendPage', [new BackendMenu(), 'handle']);
+            Hook::add('TemplateManager::setupBackendPage', $this->addChapterWorkflowMenu(...));
             Event::listen(MessageSendingFromContext::class, [new ChapterEmailPolicy(), 'handle']);
         }
         return $success;
@@ -83,6 +86,43 @@ class OmpCollectionManagerPlugin extends GenericPlugin
         if (!$ownView) {
             $query->whereNotIn('s.submission_id', fn ($sub) => $sub->select('submission_id')->from(ChapterSubmissionRepository::TABLE));
         }
+
+        return false;
+    }
+
+    /**
+     * A chapter submission opens in the same workflow view as a book, whose
+     * menu offers marketing, chapters, publication formats, catalog entry and
+     * other entries that belong to the book. The script removes them when
+     * the open submission is one of the press's chapter submissions.
+     */
+    public function addChapterWorkflowMenu(string $hookName, array $args): bool
+    {
+        $request = Application::get()->getRequest();
+        $context = $request->getContext();
+        if (!$context) {
+            return false;
+        }
+
+        $ids = DB::table(ChapterSubmissionRepository::TABLE . ' as cs')
+            ->join('submissions as s', 's.submission_id', '=', 'cs.submission_id')
+            ->where('s.context_id', $context->getId())
+            ->pluck('cs.submission_id')
+            ->map(fn ($id) => (int) $id)
+            ->all();
+
+        $templateMgr = TemplateManager::getManager($request);
+        $templateMgr->addJavaScript(
+            'ompCollectionManagerChapterIds',
+            'window.ompCollectionManager = Object.assign(window.ompCollectionManager || {}, '
+                . json_encode(['chapterSubmissionIds' => $ids]) . ');',
+            ['inline' => true, 'contexts' => ['backend'], 'priority' => TemplateManager::STYLE_SEQUENCE_LAST]
+        );
+        $templateMgr->addJavaScript(
+            'ompCollectionManagerChapterWorkflowMenu',
+            $request->getBaseUrl() . '/' . $this->getPluginPath() . '/js/chapterWorkflowMenu.js',
+            ['contexts' => ['backend'], 'priority' => TemplateManager::STYLE_SEQUENCE_LAST]
+        );
 
         return false;
     }
