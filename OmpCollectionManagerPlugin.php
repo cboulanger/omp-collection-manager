@@ -58,9 +58,10 @@ class OmpCollectionManagerPlugin extends GenericPlugin
 
     /**
      * Chapter submissions are reached from the book's chapters board, so they
-     * stay out of the editorial dashboard lists and counts. They remain
-     * visible where they belong to the viewer: the author's own submissions,
-     * a reviewer's assignments, and lookups by ID.
+     * stay out of the press-wide editorial dashboard lists and counts. They
+     * remain visible where they belong to the viewer: a volume editor's
+     * "assigned to me", the author's own submissions, a reviewer's
+     * assignments, and lookups by ID.
      */
     public function hideChapterSubmissions(string $hookName, array $args): bool
     {
@@ -70,6 +71,7 @@ class OmpCollectionManagerPlugin extends GenericPlugin
         $collector = $args[1];
 
         $ownView = $collector->submissionIds !== null
+            || $collector->assignedTo !== null
             || $collector->isReviewedBy !== null
             || $collector->reviewIds !== null
             || ($collector->assignedWithRoles !== null && array_values($collector->assignedWithRoles) === [Role::ROLE_ID_AUTHOR]);

@@ -79,7 +79,7 @@ flowchart TD
 
     subgraph collection["7. Chapter collection and review"]
         G1["Author uploads v1 on chapter.tpl<br/>ChapterSubmissionSpawner"]
-        G2["Hidden chapter submission<br/>(core workflow, book's editors)"]
+        G2["Hidden chapter submission<br/>(core workflow, volume editors decide)"]
         G3["Core internal / external review,<br/>revisions uploaded on chapter.tpl"]
         G4["Core decision: accept / decline"]
         G5["Chapters board<br/>/ompCollectionManager/volume/{bookId}"]
@@ -392,6 +392,12 @@ review assignments, files, discussions and decisions all belong to it; the
 plugin only stores the link. `Submission::Collector` is hooked so chapter
 submissions stay out of editorial dashboard lists, while authors, reviewers
 and lookups by ID still find them.
+
+The editors of a chapter submission are the book's volume editors, assigned
+by `VolumeEditors` through a per-press "Volume Editor" group with the
+sub-editor role (core only lets manager and sub-editor groups take
+decisions). Press managers and series editors act on the proposal and the
+book, and are not assigned to chapter submissions.
 
 ## Implementation status
 

@@ -81,9 +81,12 @@ submission; its review round is the one core shows in the chapter's own workflow
 | 12 | Accepted | Accepted | `delivered` | accepted, in copyediting | `fxch12` |
 | 13 | Withdrawn by the author after committing | Closed | `withdrawn` | — | `fxch13` |
 
-All fixture accounts (`fxch01`–`fxch13`, `fxreviewer2`) use the password
-`ompfixture`; the existing `editor`, `reviewer` and `admin` accounts are reused.
-`editor` is a full editor of every chapter submission, and `reviewer` has
+All fixture accounts (`fxvoled`, `fxch01`–`fxch13`, `fxreviewer2`) use the
+password `ompfixture`; the existing `editor`, `reviewer` and `admin` accounts
+are reused. `fxvoled` (Valeria Volume-Editor) submitted every fixture book, is
+its Editor contributor and therefore the volume editor of every chapter
+submission: sign in as `fxvoled` to work on the board and take chapter
+decisions. `editor` is the series editor of the books only, and `reviewer` has
 review assignments in chapters 8, 9 and the proposal reviews. The command
 prints the same table with the one-click links of the chapters whose authors
 have no account yet.

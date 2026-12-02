@@ -12,8 +12,8 @@
  *        the first version (issue #3, decision 1).
  *
  * The chapter submission is an ordinary OMP submission in the submission
- * stage: the chapter author is its author, the book's editors are its editors
- * (full editors, not recommendOnly; decision 4) and the uploaded file is its
+ * stage: the chapter author is its author, the volume editors are its editors
+ * (full editors, not recommendOnly; decision 4; see VolumeEditors) and the uploaded file is its
  * manuscript. From there the editors use core's internal and external review
  * stages (decision 2). Nothing is emailed here: Repo::submission()->submit()
  * is deliberately not called, because it acknowledges the submission to the
@@ -31,7 +31,6 @@ use InvalidArgumentException;
 use PKP\core\Core;
 use PKP\db\DAORegistry;
 use PKP\security\Role;
-use PKP\stageAssignment\StageAssignment;
 use PKP\submissionFile\SubmissionFile;
 use PKP\userGroup\UserGroup;
 
@@ -79,6 +78,7 @@ class ChapterSubmissionSpawner
             $this->addManuscript($submissionId, $context, $chapter, $filePath, $fileName, $uploaderUserId ?? $chapterUser->userId);
 
             $this->chapterSubmissions->add($chapter->getId(), $submissionId, $book->getId());
+            (new VolumeEditors())->sync($book->getId());
             $state = $this->states->getByChapterId($chapter->getId());
             if ($state) {
                 $this->states->setContribution($state, ChapterState::DELIVERED);
@@ -137,8 +137,9 @@ class ChapterSubmissionSpawner
     }
 
     /**
-     * The chapter author becomes the submission's author; every manager or
-     * editor assigned to the book becomes a full editor of the chapter.
+     * The chapter author becomes the submission's author. The editors are the
+     * volume editors, assigned by VolumeEditors::sync(); the book's press
+     * managers and series editors are deliberately not assigned.
      */
     protected function assignParticipants(int $submissionId, Submission $book, ChapterUser $chapterUser): void
     {
@@ -146,12 +147,6 @@ class ChapterSubmissionSpawner
             Repo::stageAssignment()->build($submissionId, $this->authorGroupId((int) $book->getData('contextId')), $chapterUser->userId);
         }
 
-        $editors = StageAssignment::withSubmissionIds([$book->getId()])
-            ->withRoleIds([Role::ROLE_ID_MANAGER, Role::ROLE_ID_SUB_EDITOR])
-            ->get();
-        foreach ($editors as $assignment) {
-            Repo::stageAssignment()->build($submissionId, (int) $assignment->userGroupId, (int) $assignment->userId, false, true);
-        }
     }
 
     protected function addManuscript(int $submissionId, $context, Chapter $chapter, string $filePath, string $fileName, ?int $uploaderUserId): int

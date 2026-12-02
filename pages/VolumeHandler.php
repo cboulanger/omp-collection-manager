@@ -23,12 +23,12 @@ use APP\plugins\generic\ompCollectionManager\classes\EmailLogRepository;
 use APP\plugins\generic\ompCollectionManager\classes\Phase;
 use APP\plugins\generic\ompCollectionManager\classes\Proposal;
 use APP\plugins\generic\ompCollectionManager\classes\ProposalRepository;
+use APP\plugins\generic\ompCollectionManager\classes\VolumeEditors;
 use APP\plugins\generic\ompCollectionManager\classes\VolumeOverview;
 use APP\plugins\generic\ompCollectionManager\OmpCollectionManagerPlugin;
 use APP\template\TemplateManager;
 use PKP\security\authorization\ContextRequiredPolicy;
 use PKP\security\Role;
-use PKP\stageAssignment\StageAssignment;
 
 class VolumeHandler extends Handler
 {
@@ -56,6 +56,12 @@ class VolumeHandler extends Handler
         }
 
         $book = Repo::submission()->get($proposal->submissionId);
+        $volumeEditors = new VolumeEditors();
+        $isVolumeEditor = $volumeEditors->isVolumeEditor((int) $request->getUser()->getId(), $proposal->submissionId);
+        if ($isVolumeEditor) {
+            // Keeps chapter assignments in step with the book's contributor list.
+            $volumeEditors->sync($proposal->submissionId);
+        }
         $overview = new VolumeOverview();
         $rollUp = new ChapterRollUp();
         $log = new EmailLogRepository();
@@ -93,8 +99,9 @@ class VolumeHandler extends Handler
             'columns' => $columns,
             'chapterCount' => array_sum(array_map(fn ($c) => count($c['cards']), $columns)),
             'blockerCount' => count($rollUp->blockers($proposal)),
-            'canRollUp' => $rollUp->canRollUp($proposal),
-            'uninvitedCount' => $proposal->phase === Phase::COLLECTION ? $uninvited : 0,
+            'canRollUp' => $isVolumeEditor && $rollUp->canRollUp($proposal),
+            'uninvitedCount' => $isVolumeEditor && $proposal->phase === Phase::COLLECTION ? $uninvited : 0,
+            'isVolumeEditor' => $isVolumeEditor,
             'rolledUp' => (int) $request->getUserVar('rolledUp'),
             'isRolledUp' => $proposal->phase === Phase::COMPLETE,
         ]);
@@ -108,7 +115,7 @@ class VolumeHandler extends Handler
             return $this->message($request, 'plugins.generic.ompCollectionManager.proposals.error');
         }
         $proposal = $this->proposalFor($request, (int) $request->getUserVar('submissionId'));
-        if (!$proposal) {
+        if (!$proposal || !(new VolumeEditors())->isVolumeEditor((int) $request->getUser()->getId(), $proposal->submissionId)) {
             return $this->message($request, 'plugins.generic.ompCollectionManager.volume.noAccess');
         }
         $rollUp = new ChapterRollUp();
@@ -172,7 +179,8 @@ class VolumeHandler extends Handler
 
     /**
      * The proposal of a book in the collection phases, if the current user may
-     * manage it: press managers, and editors assigned to the book.
+     * see its chapters board: the volume editors, who act on the chapters, and
+     * press managers, who only look.
      */
     protected function proposalFor($request, int $bookSubmissionId): ?Proposal
     {
@@ -189,12 +197,8 @@ class VolumeHandler extends Handler
         if ($user->hasRole([Role::ROLE_ID_MANAGER, Role::ROLE_ID_SITE_ADMIN], $context->getId())) {
             return $proposal;
         }
-        $assigned = StageAssignment::withSubmissionIds([$bookSubmissionId])
-            ->withUserId((int) $user->getId())
-            ->withRoleIds([Role::ROLE_ID_MANAGER, Role::ROLE_ID_SUB_EDITOR])
-            ->exists();
 
-        return $assigned ? $proposal : null;
+        return (new VolumeEditors())->isVolumeEditor((int) $user->getId(), $bookSubmissionId) ? $proposal : null;
     }
 
     protected function message($request, string $localeKey)

@@ -56,20 +56,34 @@ version 1; see issue #3.
 **Domain** (`classes/`): `Phase` state machine (proposal, review, decision,
 declined, collection, complete), `ProposalWorkflow` (accept / decline),
 `ChapterMaterializer`, `ChapterSubmissionSpawner` (first upload creates an
-ordinary OMP submission for the chapter: chapter author as author, the book's
-editors as full editors), `ChapterReviewStatus` (reads the chapter submission's
+ordinary OMP submission for the chapter: chapter author as author, the volume
+editors as full editors), `VolumeEditors` (see below), `ChapterReviewStatus` (reads the chapter submission's
 core review round), `VolumeOverview` / `ChapterRow` (both tracks combined) and
 `ChapterRollUp` (copies the newest manuscript of every accepted chapter into
 the book once all chapters are accepted or closed).
 
-**Editor pages**: `/{press}/ompCollectionManager/proposals` lists proposals,
-accepts or declines them and links to each volume's chapters board.
-`/{press}/ompCollectionManager/volume/{bookId}` is the chapters board (press
-managers and editors assigned to the book): one card per chapter in five
-columns, links into each chapter submission's core workflow, and the roll-up.
+**Who decides what**: press managers and series editors decide on the
+proposal and on the submitted book; the volume editors take every decision
+about the chapters. A book's volume editors are the contributors of its
+current publication with the Editor contributor role who have a user account
+(matched by e-mail), or, if there are none, the users who submitted the book.
+Core only allows editorial decisions through a stage assignment in a group
+with the manager or sub-editor role, so `VolumeEditors` creates one "Volume
+Editor" group (sub-editor role) per press, adds the volume editors to it and
+assigns them through it to each chapter submission of their volume, and to
+nothing else. Press managers and series editors are not assigned to chapter
+submissions (press managers can still open them, as they can any submission).
+
+**Editor pages**: `/{press}/ompCollectionManager/proposals` lists proposals;
+press managers accept or decline them, volume editors see their own volumes.
+`/{press}/ompCollectionManager/volume/{bookId}` is the chapters board: one card
+per chapter in five columns, links into each chapter submission's core
+workflow, invitations and the roll-up (volume editors; press managers can only
+look).
 Chapter review itself (internal and external review, reviewers, decisions,
 discussions) happens in core, inside the chapter submission. Chapter
-submissions are kept out of the editorial dashboard lists; authors and
+submissions are kept out of the press-wide editorial dashboard lists; volume
+editors find them under "Assigned to me", and authors and
 reviewers still see their own.
 
 **Author page** (`pages/ChapterHandler.php`): `/{press}/ompCollectionManager/chapter/{key}`.

@@ -44,6 +44,8 @@ use APP\plugins\generic\ompCollectionManager\mailables\ChapterInvitation;
 use APP\plugins\generic\ompCollectionManager\OcmSchemaMigration;
 use APP\submission\Submission;
 use Illuminate\Support\Facades\DB;
+use PKP\author\contributorRole\ContributorRole;
+use PKP\author\contributorRole\ContributorRoleIdentifier;
 use PKP\context\Context;
 use PKP\core\Core;
 use PKP\core\PKPApplication;
@@ -68,6 +70,9 @@ class LifecycleFixture
 
     /** Prefix of every fixture e-mail address and username. */
     public const PREFIX = 'fx';
+
+    /** Username of the volume editor of every fixture volume. */
+    public const VOLUME_EDITOR = 'fxvoled';
 
     /** Lifecycle stages of the chapters in the collection volume, in book order. */
     public const STAGE_INVITED = 'invited';
@@ -318,7 +323,7 @@ class LifecycleFixture
             $this->setStage($chapterSubmissionId, WORKFLOW_STAGE_ID_EDITING);
         }
 
-        $copied = (new ChapterRollUp())->rollUp($this->proposals->getById($proposal->id), $this->users['editor']);
+        $copied = (new ChapterRollUp())->rollUp($this->proposals->getById($proposal->id), $this->users[self::VOLUME_EDITOR]);
 
         $this->addSummary('Volume', 'Watching the Watchers', Phase::COMPLETE, "All chapters accepted, {$copied} chapter files copied into the book", '—');
     }
@@ -357,7 +362,7 @@ class LifecycleFixture
                 $this->openLink($chapterId, -35);
                 $this->states->setContribution($state, ChapterState::DECLINED);
                 $this->backdate('ocm_chapter_state', 'chapter_id', $chapterId, ['declined_at' => -35]);
-                $this->log(EmailLogRepository::EVENT_DECLINE, $this->editorEmail(), $submissionId, $chapterId, -35, $this->users['editor']);
+                $this->log(EmailLogRepository::EVENT_DECLINE, $this->editorEmail(), $submissionId, $chapterId, -35, null);
                 break;
 
             case self::STAGE_WRITING:
@@ -438,7 +443,7 @@ class LifecycleFixture
                 $this->registerLink($chapterId, -36);
                 $this->states->setContribution($state, ChapterState::WITHDRAWN);
                 $this->backdate('ocm_chapter_state', 'chapter_id', $chapterId, ['cancelled_at' => -7]);
-                $this->log(EmailLogRepository::EVENT_CANCEL, $this->editorEmail(), $submissionId, $chapterId, -7, $this->users['editor']);
+                $this->log(EmailLogRepository::EVENT_CANCEL, $this->editorEmail(), $submissionId, $chapterId, -7, null);
                 break;
         }
     }
@@ -510,7 +515,7 @@ class LifecycleFixture
             'review_round_id' => $reviewRoundId,
             'stage_id' => $stageId,
             'round' => (int) DB::table('review_rounds')->where('review_round_id', $reviewRoundId)->value('round'),
-            'editor_id' => $this->users['editor'],
+            'editor_id' => $this->users[self::VOLUME_EDITOR],
             'decision' => $decision,
             'date_decided' => $this->date($daysAgo),
         ]);
@@ -550,15 +555,38 @@ class LifecycleFixture
         ]);
         $submissionId = Repo::submission()->add($submission, $publication, $this->context);
 
-        // The volume editor submitted the proposal; the series editor handles it.
-        $this->assignStage($submissionId, 'author', Role::ROLE_ID_AUTHOR);
+        // The volume editor submitted the proposal and is the book's editor
+        // contributor; the series editor handles the proposal and the book.
+        $this->assignStage($submissionId, self::VOLUME_EDITOR, Role::ROLE_ID_AUTHOR);
         $this->assignStage($submissionId, 'editor', Role::ROLE_ID_SUB_EDITOR);
+        $this->addVolumeEditorContributor($submissionId);
 
         // Recorded right away so that --reset also cleans up after a failed run.
         $this->submissionIds[] = $submissionId;
         $this->storeSubmissionIds($this->submissionIds);
 
         return $submissionId;
+    }
+
+    /**
+     * List the volume editor as a contributor with the Editor role, which is
+     * how VolumeEditors recognises them.
+     */
+    protected function addVolumeEditorContributor(int $submissionId): void
+    {
+        $submission = Repo::submission()->get($submissionId);
+        $author = Repo::author()->newAuthorFromUser(Repo::user()->get($this->users[self::VOLUME_EDITOR]), $submission, $this->context);
+        $author->setData('publicationId', $submission->getData('currentPublicationId'));
+        $author->setData('seq', 0);
+        $author->setContributorRoles(
+            ContributorRole::query()
+                ->withContextId($this->context->getId())
+                ->withIdentifier(ContributorRoleIdentifier::EDITOR->getName())
+                ->limit(1)
+                ->get()
+                ->all()
+        );
+        Repo::author()->add($author);
     }
 
     /**
@@ -747,7 +775,7 @@ class LifecycleFixture
     {
         foreach ($this->chapterUsers->getForChapter($chapterId) as $chapterUser) {
             $author = Repo::author()->get($chapterUser->authorId);
-            $this->log(EmailLogRepository::EVENT_INVITATION, (string) $author?->getEmail(), $submissionId, $chapterId, $daysAgo, $this->users['editor'], ChapterInvitation::class);
+            $this->log(EmailLogRepository::EVENT_INVITATION, (string) $author?->getEmail(), $submissionId, $chapterId, $daysAgo, $this->users[self::VOLUME_EDITOR], ChapterInvitation::class);
             $this->backdate('ocm_chapter_users', 'chapter_user_id', $chapterUser->id, ['date_invited' => $daysAgo]);
         }
     }
@@ -797,6 +825,7 @@ class LifecycleFixture
             $this->users[$username] = (int) $user->getId();
         }
         $this->ensureUser(self::PREFIX . 'reviewer2', 'Robin Second-Reviewer', Role::ROLE_ID_REVIEWER);
+        $this->ensureUser(self::VOLUME_EDITOR, 'Valeria Volume-Editor', Role::ROLE_ID_AUTHOR);
     }
 
     protected function ensureUser(string $username, string $fullName, int $roleId): int
@@ -867,7 +896,7 @@ class LifecycleFixture
 
     protected function editorEmail(): string
     {
-        return (string) Repo::user()->get($this->users['editor'])->getEmail();
+        return (string) Repo::user()->get($this->users[self::VOLUME_EDITOR])->getEmail();
     }
 
     // ------------------------------------------------------------------

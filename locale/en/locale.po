@@ -382,3 +382,9 @@ msgstr "Decline"
 
 msgid "plugins.generic.ompCollectionManager.proposals.board"
 msgstr "Chapters board"
+
+msgid "plugins.generic.ompCollectionManager.volumeEditor.group"
+msgstr "Volume Editor"
+
+msgid "plugins.generic.ompCollectionManager.volumeEditor.abbrev"
+msgstr "VolEd"

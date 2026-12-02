@@ -21,6 +21,7 @@ use APP\plugins\generic\ompCollectionManager\classes\Mailer;
 use APP\plugins\generic\ompCollectionManager\classes\Phase;
 use APP\plugins\generic\ompCollectionManager\classes\ProposalRepository;
 use APP\plugins\generic\ompCollectionManager\classes\ProposalWorkflow;
+use APP\plugins\generic\ompCollectionManager\classes\VolumeEditors;
 use APP\plugins\generic\ompCollectionManager\mailables\ChapterInvitation;
 use APP\plugins\generic\ompCollectionManager\OmpCollectionManagerPlugin;
 use APP\template\TemplateManager;
@@ -56,11 +57,18 @@ class ProposalHandler extends Handler
 
     public function proposals($args, $request)
     {
-        if (!$this->isPressManager($request)) {
+        if ($this->isPressManager($request)) {
+            return $this->listProposals($request, null);
+        }
+        // Volume editors see their own volumes, without the book decisions.
+        $bookIds = $request->getUser() && $request->getContext()
+            ? (new VolumeEditors())->booksOf((int) $request->getUser()->getId(), (int) $request->getContext()->getId())
+            : [];
+        if (!$bookIds) {
             return $this->message($request, 'plugins.generic.ompCollectionManager.proposals.noAccess');
         }
 
-        return $this->listProposals($request);
+        return $this->listProposals($request, $bookIds);
     }
 
     public function accept($args, $request)
@@ -125,7 +133,10 @@ class ProposalHandler extends Handler
         return $request->redirect(null, OmpCollectionManagerPlugin::PAGE, self::OP_INDEX);
     }
 
-    protected function listProposals($request)
+    /**
+     * @param ?int[] $bookIds only these books; null for all (press managers)
+     */
+    protected function listProposals($request, ?array $bookIds)
     {
         $context = $request->getContext();
         $locale = $context->getPrimaryLocale();
@@ -139,6 +150,7 @@ class ProposalHandler extends Handler
                     ->where('ps.locale', '=', $locale);
             })
             ->where('s.context_id', $context->getId())
+            ->when($bookIds !== null, fn ($q) => $q->whereIn('p.submission_id', $bookIds))
             ->select('p.proposal_id', 'p.submission_id', 'p.phase', 'p.deadline_default', 'ps.setting_value as title')
             ->orderBy('p.proposal_id')
             ->get();
@@ -151,7 +163,7 @@ class ProposalHandler extends Handler
                 'phase' => $row->phase,
                 'phaseLabel' => __('plugins.generic.ompCollectionManager.phase.' . $row->phase),
                 'chapterCount' => DB::table('ocm_proposed_chapters')->where('proposal_id', $row->proposal_id)->count(),
-                'canDecide' => Phase::isUndecided($row->phase),
+                'canDecide' => $bookIds === null && Phase::isUndecided($row->phase),
                 'boardUrl' => Phase::isCollectionPhase($row->phase)
                     ? $request->url(null, OmpCollectionManagerPlugin::PAGE, VolumeHandler::OP_BOARD, [(int) $row->submission_id])
                     : null,
@@ -173,15 +185,17 @@ class ProposalHandler extends Handler
         if (!$request->isPost() || !$request->checkCSRF()) {
             return $this->message($request, 'plugins.generic.ompCollectionManager.proposals.error');
         }
-        if (!$this->isPressManager($request)) {
-            return $this->message($request, 'plugins.generic.ompCollectionManager.proposals.noAccess');
-        }
-
         $context = $request->getContext();
         $repository = new ProposalRepository();
         $proposal = $repository->getById((int) $request->getUserVar('proposalId'));
         if (!$proposal || $proposal->phase !== Phase::COLLECTION) {
             return $this->message($request, 'plugins.generic.ompCollectionManager.proposals.error');
+        }
+        // Inviting chapter authors belongs to the volume; press managers keep
+        // it because they accept the proposal and see the links first.
+        if (!$this->isPressManager($request)
+            && !(new VolumeEditors())->isVolumeEditor((int) $request->getUser()?->getId(), $proposal->submissionId)) {
+            return $this->message($request, 'plugins.generic.ompCollectionManager.proposals.noAccess');
         }
 
         $states = new ChapterStateRepository();
