@@ -30,6 +30,7 @@ namespace APP\plugins\generic\ompCollectionManager\classes;
 use APP\facades\Repo;
 use APP\submission\Submission;
 use PKP\db\DAORegistry;
+use PKP\facades\Locale;
 use PKP\security\Role;
 use PKP\stageAssignment\StageAssignment;
 use PKP\userGroup\relationships\UserGroupStage;
@@ -172,16 +173,13 @@ class VolumeEditors
         /** @var \PKP\plugins\PluginSettingsDAO $settings */
         $settings = DAORegistry::getDAO('PluginSettingsDAO');
         $groupId = (int) $settings->getSetting($contextId, OcmSchemaMigration::PLUGIN_NAME, self::SETTING_GROUP);
-        if ($groupId && UserGroup::withContextIds([$contextId])->withUserGroupIds([$groupId])->exists()) {
+        $existing = $groupId ? UserGroup::withContextIds([$contextId])->withUserGroupIds([$groupId])->first() : null;
+        if ($existing) {
+            $this->repairNames($existing, $contextId);
             return $groupId;
         }
 
-        $context = \APP\core\Application::getContextDAO()->getById($contextId);
-        $names = $abbrevs = [];
-        foreach ($context->getSupportedLocales() as $locale) {
-            $names[$locale] = __('plugins.generic.ompCollectionManager.volumeEditor.group', [], $locale);
-            $abbrevs[$locale] = __('plugins.generic.ompCollectionManager.volumeEditor.abbrev', [], $locale);
-        }
+        [$names, $abbrevs] = $this->names($contextId);
         $group = new UserGroup([
             'roleId' => Role::ROLE_ID_SUB_EDITOR,
             'contextId' => $contextId,
@@ -202,5 +200,67 @@ class VolumeEditors
         $settings->updateSetting($contextId, OcmSchemaMigration::PLUGIN_NAME, self::SETTING_GROUP, $groupId, 'int');
 
         return $groupId;
+    }
+
+    /**
+     * The group's name and abbreviation in every locale of the press.
+     *
+     * @return array{0: array<string,string>, 1: array<string,string>}
+     */
+    protected function names(int $contextId): array
+    {
+        // The group can be created where the plugin has not registered its
+        // locale files (a CLI tool, an API request), and a missing key would
+        // be stored as "##key##". Registering the path again is harmless.
+        Locale::registerPath(dirname(__DIR__) . '/locale');
+
+        $context = \APP\core\Application::getContextDAO()->getById($contextId);
+        $names = $abbrevs = [];
+        foreach ($context->getSupportedLocales() as $locale) {
+            $names[$locale] = __('plugins.generic.ompCollectionManager.volumeEditor.group', [], $locale);
+            $abbrevs[$locale] = __('plugins.generic.ompCollectionManager.volumeEditor.abbrev', [], $locale);
+        }
+
+        return [$names, $abbrevs];
+    }
+
+    /**
+     * Rewrite names that were stored untranslated: missing, a "##key##"
+     * placeholder, or the English text in another locale (the group was
+     * created before that locale had a translation). Names a press manager
+     * changed are kept.
+     */
+    protected function repairNames(UserGroup $group, int $contextId): void
+    {
+        $stored = ['name' => (array) $group->name, 'abbrev' => (array) $group->abbrev];
+        $isUntranslated = function (string $field, string $locale) use ($stored): bool {
+            $value = (string) ($stored[$field][$locale] ?? '');
+            $english = (string) ($stored[$field]['en'] ?? '');
+            return $value === ''
+                || str_starts_with($value, '##')
+                || (!str_starts_with($locale, 'en') && $value === $english);
+        };
+        $needsRepair = false;
+        $context = \APP\core\Application::getContextDAO()->getById($contextId);
+        foreach ($context->getSupportedLocales() as $locale) {
+            if ($isUntranslated('name', $locale) || $isUntranslated('abbrev', $locale)) {
+                $needsRepair = true;
+                break;
+            }
+        }
+        if (!$needsRepair) {
+            return;
+        }
+
+        [$names, $abbrevs] = $this->names($contextId);
+        foreach ([['name', $names], ['abbrev', $abbrevs]] as [$field, $fresh]) {
+            foreach ($fresh as $locale => $value) {
+                if ($isUntranslated($field, $locale) && !str_starts_with($value, '##')) {
+                    $stored[$field][$locale] = $value;
+                }
+            }
+        }
+        $group->fill($stored);
+        $group->save();
     }
 }
