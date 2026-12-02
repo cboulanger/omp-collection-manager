@@ -50,6 +50,9 @@ class ChapterHandler extends Handler
     public const OP_UPLOAD = 'chapterUpload';
     public const OP_RESPOND = 'chapterRespond';
 
+    /** Ops an invited author without an account reaches through the link. */
+    public const LOGIN_EXEMPT_OPS = [self::OP_CHAPTER, self::OP_RESPOND];
+
     /** Extensions accepted for chapter uploads. */
     public const EXTENSIONS = ['pdf', 'doc', 'docx', 'odt', 'rtf', 'txt', 'tex', 'md', 'zip'];
 

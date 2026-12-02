@@ -91,6 +91,24 @@ php /path/to/omp/lib/pkp/tools/installPluginVersion.php \
 
 Then enable **Collection Manager** under *Settings → Website → Plugins*.
 
+### Adopting an existing edited volume
+
+A volume whose chapters and chapter authors were entered in OMP before the
+plugin was installed can be brought into the chapter collection. Run from
+the OMP root, as the web server user:
+
+```sh
+php plugins/generic/ompCollectionManager/tools/adoptVolume.php \
+  <submissionId> <username> [--deadline=YYYY-MM-DD] [--dry-run]
+```
+
+`<username>` is recorded as the person who accepted the volume. The tool puts
+the volume in the collection phase, every chapter in the state "invited", and
+creates one link per chapter author. It doesn't change chapters, authors or
+files and sends no email: the volume editors send the invitations from the
+chapters board. It lists contributors who are on no chapter and therefore get
+no link. Running it again only adds what is missing.
+
 ## Translations
 
 The plugin comes in English and German. OMP's main branch still lacks
