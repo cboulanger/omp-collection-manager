@@ -4,23 +4,9 @@
  * Chapters board of a volume: every chapter, placed by its contribution and
  * review tracks, with the next step for the editors.
  *}
-{include file="frontend/components/header.tpl" pageTitleTranslated=$bookTitle}
-{include file=$ocmStyles}
-<style>{literal}
-.ocm-volume .ocm-head{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:flex-end;border-bottom:2px solid var(--ocm-navy);padding-bottom:12px;margin-bottom:16px}
-.ocm-volume .ocm-board{display:grid;grid-template-columns:repeat(5,minmax(180px,1fr));gap:10px;overflow-x:auto;padding-bottom:6px;width:min(1240px,calc(100vw - 32px));position:relative;z-index:1;left:50%;transform:translateX(-50%)}
-.ocm-volume .ocm-card .ocm-pill{white-space:normal}
-.ocm-volume .ocm-col{background:var(--ocm-soft);border-radius:6px;padding:8px;display:flex;flex-direction:column;gap:8px;min-width:0}
-.ocm-volume .ocm-col>h2{font-size:13px;margin:2px 2px 0;display:flex;justify-content:space-between;color:#3b4554}
-.ocm-volume .ocm-card{background:#fff;border:1px solid #d6dbe2;border-radius:5px;padding:9px;font-size:13px;line-height:1.35}
-.ocm-volume .ocm-card.late{border-left:4px solid #b3261e}
-.ocm-volume .ocm-card .t{font-weight:600;margin-bottom:3px;overflow-wrap:anywhere}
-.ocm-volume .ocm-card .m{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:7px}
-.ocm-volume .ocm-dots{display:inline-flex;gap:3px}.ocm-volume .ocm-dots i{width:9px;height:9px;border-radius:50%;background:#c9ced6}.ocm-volume .ocm-dots i.d{background:#2f6b45}.ocm-volume .ocm-dots i.a{background:#e0b04c}
-.ocm-volume .ocm-card a{font-weight:600}
-.ocm-volume .ocm-empty{color:var(--ocm-mute);font-size:13px;padding:4px}
-.ocm-volume .ocm-link{font-size:12px;overflow-wrap:anywhere;color:var(--ocm-mute)}
-{/literal}</style>
+{extends file="layouts/backend.tpl"}
+
+{block name="page"}
 
 <div class="page ocm ocm-volume">
 	<div class="ocm-head">
@@ -75,4 +61,4 @@
 	</div>
 </div>
 
-{include file="frontend/components/footer.tpl"}
+{/block}

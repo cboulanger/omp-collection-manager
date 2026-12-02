@@ -71,14 +71,19 @@ flowchart LR
 
 The chapter submissions are hidden from the press-wide lists of the
 editorial dashboard, so that they don't mix with the press's books. You
-reach them from the chapters board or under **Assigned to me**.
+reach them from the chapters board (menu **Edited volumes**) or under
+**Assigned to me**.
 
 ## Your volumes
 
-Open `/{press}/ompCollectionManager/proposals`, for example
+In the dashboard's menu, open **Edited volumes**. It lists **Proposals** and,
+below it, every volume you edit that is collecting chapters or is complete.
+Each volume opens its chapters board.
+
+**Proposals** shows all the volumes you edit, with their phase. Volumes that
+are collecting chapters, or that are complete, have a **Chapters board** link.
+The page's address is `/{press}/ompCollectionManager/proposals`, for example
 `https://press.example.org/index.php/mypress/en/ompCollectionManager/proposals`.
-You see the volumes you edit. Volumes that are collecting chapters, or that
-are complete, have a **Chapters board** link.
 
 ![The proposals page lists the volume editor's volumes](images/volume-editors/01-proposals.png)
 

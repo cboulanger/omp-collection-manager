@@ -1,0 +1,41 @@
+/**
+ * Styles of the Collection Manager pages in the dashboard (proposals, chapters board).
+ * The dashboard renders its pages through Vue, which drops inline <style>
+ * elements, so these styles are loaded as a stylesheet.
+ */
+.ocm{--ocm-ink:#1d2430;--ocm-mute:#5d6675;--ocm-line:#dde2e8;--ocm-soft:#f4f6f8;--ocm-blue:#1e5a8c;--ocm-navy:#0f2a3d;--ocm-red:#a1301a;color:var(--ocm-ink);font-size:15px;line-height:1.5}
+.ocm *{box-sizing:border-box}
+.ocm h1{font-size:28px;line-height:1.15;margin:0 0 4px}
+.ocm h2{font-size:19px;margin:24px 0 10px}
+.ocm .ocm-sub{color:var(--ocm-mute);margin:0 0 16px}
+.ocm .ocm-pill{display:inline-block;padding:2px 9px;border-radius:12px;font-size:12px;font-weight:600;white-space:nowrap;background:#e8eef6;color:#244a7a}
+.ocm .tone-writing{background:#fff3d6;color:#7a5200}.ocm .tone-review{background:#e6e0f7;color:#4b2f8f}.ocm .tone-late{background:#fde4de;color:var(--ocm-red)}.ocm .tone-done{background:#dcefe2;color:#235c3a}.ocm .tone-closed{background:#eceff2;color:var(--ocm-mute)}
+.ocm .ocm-btn{display:inline-block;border:1px solid var(--ocm-blue);color:var(--ocm-blue);border-radius:4px;padding:6px 12px;font-size:14px;font-weight:600;background:#fff;cursor:pointer;text-decoration:none;white-space:nowrap}
+.ocm .ocm-btn.pri{background:var(--ocm-blue);color:#fff}
+.ocm .ocm-btn.red{border-color:#b3261e;color:#b3261e}
+.ocm .ocm-note{color:var(--ocm-mute);font-size:13px}
+.ocm .ocm-notice{border-left:4px solid var(--ocm-blue);background:var(--ocm-soft);padding:10px 14px;margin:12px 0}
+.ocm .ocm-notice.err{border-color:#b3261e;background:#fdf1ef}
+.ocm table.ocm-table{width:100%;border-collapse:collapse;font-size:14px}
+.ocm .ocm-table th,.ocm .ocm-table td{text-align:left;padding:8px;border-bottom:1px solid var(--ocm-line);vertical-align:top}
+.ocm .ocm-table th{color:var(--ocm-mute);font-weight:600;font-size:13px}
+.ocm form.ocm-inline{display:inline}
+
+/* Chapters board */
+.ocm-volume .ocm-head{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:flex-end;border-bottom:2px solid var(--ocm-navy);padding-bottom:12px;margin-bottom:16px}
+.ocm-volume .ocm-board{display:grid;grid-template-columns:repeat(5,minmax(180px,1fr));gap:10px;overflow-x:auto;padding-bottom:6px}
+.ocm-volume .ocm-card .ocm-pill{white-space:normal}
+.ocm-volume .ocm-col{background:var(--ocm-soft);border-radius:6px;padding:8px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.ocm-volume .ocm-col>h2{font-size:13px;margin:2px 2px 0;display:flex;justify-content:space-between;color:#3b4554}
+.ocm-volume .ocm-card{background:#fff;border:1px solid #d6dbe2;border-radius:5px;padding:9px;font-size:13px;line-height:1.35}
+.ocm-volume .ocm-card.late{border-left:4px solid #b3261e}
+.ocm-volume .ocm-card .t{font-weight:600;margin-bottom:3px;overflow-wrap:anywhere}
+.ocm-volume .ocm-card .m{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:7px}
+.ocm-volume .ocm-dots{display:inline-flex;gap:3px}.ocm-volume .ocm-dots i{width:9px;height:9px;border-radius:50%;background:#c9ced6}.ocm-volume .ocm-dots i.d{background:#2f6b45}.ocm-volume .ocm-dots i.a{background:#e0b04c}
+.ocm-volume .ocm-card a{font-weight:600}
+.ocm-volume .ocm-empty{color:var(--ocm-mute);font-size:13px;padding:4px}
+.ocm-volume .ocm-link{font-size:12px;overflow-wrap:anywhere;color:var(--ocm-mute)}
+
+/* Proposal pages */
+.ocm .ocm-link{overflow-wrap:anywhere}
+.ocm form{margin:16px 0}

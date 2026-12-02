@@ -4,8 +4,9 @@
  * Press managers: every proposal with its phase; decide on open proposals,
  * open the chapters board of accepted ones.
  *}
-{include file="frontend/components/header.tpl" pageTitle="plugins.generic.ompCollectionManager.proposals.title"}
-{include file=$ocmStyles}
+{extends file="layouts/backend.tpl"}
+
+{block name="page"}
 
 <div class="page ocm">
 	<h1>{translate key="plugins.generic.ompCollectionManager.proposals.title"}</h1>
@@ -48,4 +49,4 @@
 	{/if}
 </div>
 
-{include file="frontend/components/footer.tpl"}
+{/block}

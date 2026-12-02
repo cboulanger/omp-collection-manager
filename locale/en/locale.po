@@ -89,7 +89,7 @@ msgid "plugins.generic.ompCollectionManager.proposals.back"
 msgstr "Back to proposals"
 
 msgid "plugins.generic.ompCollectionManager.proposals.noAccess"
-msgstr "Only press managers can view and decide on proposals."
+msgstr "Only press managers and volume editors can view proposals."
 
 msgid "plugins.generic.ompCollectionManager.proposals.error"
 msgstr "The request could not be processed. Please reload the page and try again."
@@ -388,3 +388,9 @@ msgstr "Volume Editor"
 
 msgid "plugins.generic.ompCollectionManager.volumeEditor.abbrev"
 msgstr "VolEd"
+
+msgid "plugins.generic.ompCollectionManager.menu.volumes"
+msgstr "Edited volumes"
+
+msgid "plugins.generic.ompCollectionManager.menu.proposals"
+msgstr "Proposals"

@@ -109,7 +109,7 @@ class ProposalHandler extends Handler
             'pressPath' => $context->getPath(),
         ]);
 
-        return $templateMgr->display($this->plugin->getTemplateResource('proposalAccepted.tpl'));
+        return $this->show($request, 'proposalAccepted.tpl', __('plugins.generic.ompCollectionManager.proposals.title'));
     }
 
     public function decline($args, $request)
@@ -172,12 +172,11 @@ class ProposalHandler extends Handler
 
         $templateMgr = TemplateManager::getManager($request);
         $templateMgr->assign([
-            'ocmStyles' => $this->plugin->getTemplateResource('ocmStyles.tpl'),
             'proposals' => $proposals,
             'pressPath' => $context->getPath(),
         ]);
 
-        return $templateMgr->display($this->plugin->getTemplateResource('proposals.tpl'));
+        return $this->show($request, 'proposals.tpl', __('plugins.generic.ompCollectionManager.proposals.title'));
     }
 
     public function send($args, $request)
@@ -241,7 +240,7 @@ class ProposalHandler extends Handler
             'suppressed' => Mailer::emailsSuppressed($context->getId()),
             'pressPath' => $context->getPath(),
         ]);
-        return $templateMgr->display($this->plugin->getTemplateResource('proposalSent.tpl'));
+        return $this->show($request, 'proposalSent.tpl', __('plugins.generic.ompCollectionManager.proposals.title'));
     }
 
     protected function isPressManager($request): bool
@@ -260,6 +259,24 @@ class ProposalHandler extends Handler
         $templateMgr = TemplateManager::getManager($request);
         $templateMgr->assign(['message' => __($localeKey)]);
 
-        return $templateMgr->display($this->plugin->getTemplateResource('chapterMessage.tpl'));
+        return $this->show($request, 'editorMessage.tpl', __('plugins.generic.ompCollectionManager.menu.volumes'));
+    }
+
+    /**
+     * Show a template inside the dashboard (backend) layout, with its menu.
+     */
+    protected function show($request, string $template, string $title)
+    {
+        $this->_isBackendPage = true;
+        $this->setupTemplate($request);
+        $templateMgr = TemplateManager::getManager($request);
+        $templateMgr->assign('pageTitle', $title);
+        $templateMgr->addStyleSheet(
+            'ompCollectionManagerEditor',
+            $request->getBaseUrl() . '/' . $this->plugin->getPluginPath() . '/css/editor.css',
+            ['contexts' => 'backend']
+        );
+
+        return $templateMgr->display($this->plugin->getTemplateResource($template));
     }
 }

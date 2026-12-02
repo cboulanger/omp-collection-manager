@@ -1,0 +1,395 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: \n"
+"Report-Msgid-Bugs-To: \n"
+"Last-Translator: \n"
+"PO-Revision-Date: 2026-12-01 00:00+0000\n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Language: de\n"
+
+msgid "plugins.generic.ompCollectionManager.displayName"
+msgstr "Collection Manager"
+
+msgid "plugins.generic.ompCollectionManager.name"
+msgstr "Collection Manager"
+
+msgid "plugins.generic.ompCollectionManager.description"
+msgstr "Sammelbände veröffentlichen: ein Buchkonzept mit geplanten Kapiteln einreichen, die Gliederung begutachten, Kapitelautor/innen einladen und Kapitel einzeln einreichen und begutachten lassen."
+
+msgid "plugins.generic.ompCollectionManager.chapter.deadline"
+msgstr "Abgabetermin"
+
+msgid "plugins.generic.ompCollectionManager.chapter.link.invalid"
+msgstr "Dieser Link ist ungültig. Bitte prüfen Sie die Adresse oder wenden Sie sich an die Herausgeber/innen."
+
+msgid "plugins.generic.ompCollectionManager.chapter.loginRequired"
+msgstr "Ihr Konto besteht bereits. Bitte melden Sie sich an, um Ihre Kapitelseite zu öffnen."
+
+msgid "plugins.generic.ompCollectionManager.chapter.wrongUser"
+msgstr "Dieser Link gehört zu einer anderen Person. Bitte melden Sie sich mit dem Konto an, an das die Einladung ging."
+
+msgid "plugins.generic.ompCollectionManager.chapter.error"
+msgstr "Die Anfrage konnte nicht verarbeitet werden. Bitte versuchen Sie es erneut."
+
+msgid "plugins.generic.ompCollectionManager.chapter.setup.intro"
+msgstr "Wählen Sie einen Benutzernamen und ein Passwort für Ihr Konto. Damit melden Sie sich künftig auf Ihrer Kapitelseite an."
+
+msgid "plugins.generic.ompCollectionManager.chapter.setup.submit"
+msgstr "Konto anlegen und weiter"
+
+msgid "plugins.generic.ompCollectionManager.chapter.setup.incomplete"
+msgstr "Bitte füllen Sie alle Felder aus."
+
+msgid "plugins.generic.ompCollectionManager.chapter.setup.usernameTaken"
+msgstr "Dieser Benutzername ist bereits vergeben. Bitte wählen Sie einen anderen."
+
+msgid "plugins.generic.ompCollectionManager.chapter.existingAccount"
+msgstr "Zu Ihrer E-Mail-Adresse gibt es bereits ein Konto. Bitte melden Sie sich damit an, um Ihre Kapitelseite zu öffnen."
+
+msgid "mailable.ocmChapterInvitation.name"
+msgstr "Einladung zu einem Kapitel"
+
+msgid "mailable.ocmChapterInvitation.description"
+msgstr "Lädt eine Kapitelautorin oder einen Kapitelautor ein, ein Kapitel einzureichen, mit einem persönlichen Link zur Kapitelseite."
+
+msgid "plugins.generic.ompCollectionManager.proposals.title"
+msgstr "Exposés"
+
+msgid "plugins.generic.ompCollectionManager.proposals.empty"
+msgstr "In diesem Verlag gibt es noch keine Exposés."
+
+msgid "plugins.generic.ompCollectionManager.proposals.columnTitle"
+msgstr "Band"
+
+msgid "plugins.generic.ompCollectionManager.proposals.columnPhase"
+msgstr "Phase"
+
+msgid "plugins.generic.ompCollectionManager.proposals.columnChapters"
+msgstr "Geplante Kapitel"
+
+msgid "plugins.generic.ompCollectionManager.proposals.notePlaceholder"
+msgstr "Optionale Anmerkung zur Entscheidung"
+
+msgid "plugins.generic.ompCollectionManager.proposals.accept"
+msgstr "Exposé annehmen"
+
+msgid "plugins.generic.ompCollectionManager.proposals.acceptedTitle"
+msgstr "Exposé angenommen"
+
+msgid "plugins.generic.ompCollectionManager.proposals.acceptedIntro"
+msgstr "{$chapterCount} Kapitel wurden angelegt. Diese persönlichen Links können an die Kapitelautor/innen geschickt werden:"
+
+msgid "plugins.generic.ompCollectionManager.proposals.noNewLinks"
+msgstr "Alle Kapitelautor/innen dieses Bandes haben bereits ein Konto, daher wurden keine neuen Links erzeugt."
+
+msgid "plugins.generic.ompCollectionManager.proposals.back"
+msgstr "Zurück zu den Exposés"
+
+msgid "plugins.generic.ompCollectionManager.proposals.noAccess"
+msgstr "Nur Verlagsleitung und Bandherausgeber/innen können Exposés einsehen."
+
+msgid "plugins.generic.ompCollectionManager.proposals.error"
+msgstr "Die Anfrage konnte nicht verarbeitet werden. Bitte laden Sie die Seite neu und versuchen Sie es erneut."
+
+msgid "plugins.generic.ompCollectionManager.proposals.sendIntro"
+msgstr "Jede Autorin und jeder Autor erhält eine eigene Nachricht. Den Text können Sie unter Einstellungen &rarr; E-Mails bearbeiten."
+
+msgid "plugins.generic.ompCollectionManager.proposals.send"
+msgstr "Einladungen versenden"
+
+msgid "plugins.generic.ompCollectionManager.proposals.sentTitle"
+msgstr "Einladungen versandt"
+
+msgid "plugins.generic.ompCollectionManager.proposals.sentIntro"
+msgstr "{$sentCount} Einladung(en) wurden versandt."
+
+msgid "plugins.generic.ompCollectionManager.proposals.suppressed"
+msgstr "Der E-Mail-Versand ist für diesen Verlag derzeit ausgeschaltet, daher wurde nichts zugestellt."
+
+msgid "plugins.generic.ompCollectionManager.chapterSubmission.subtitle"
+msgstr "Kapitel {$number} von {$bookTitle}"
+
+msgid "plugins.generic.ompCollectionManager.chapter.inBook"
+msgstr "Kapitel {$number} von {$bookTitle}"
+
+msgid "plugins.generic.ompCollectionManager.chapter.progress"
+msgstr "Stand Ihres Kapitels"
+
+msgid "plugins.generic.ompCollectionManager.chapter.closed"
+msgstr "Dieses Kapitel ist abgeschlossen. Bitte wenden Sie sich an die Herausgeber/innen, falls das ein Irrtum ist."
+
+msgid "plugins.generic.ompCollectionManager.chapter.step.invited"
+msgstr "Eingeladen"
+
+msgid "plugins.generic.ompCollectionManager.chapter.step.writing"
+msgstr "Schreiben"
+
+msgid "plugins.generic.ompCollectionManager.chapter.step.review"
+msgstr "Begutachtung"
+
+msgid "plugins.generic.ompCollectionManager.chapter.step.revisions"
+msgstr "Überarbeitung"
+
+msgid "plugins.generic.ompCollectionManager.chapter.step.accepted"
+msgstr "Angenommen"
+
+msgid "plugins.generic.ompCollectionManager.chapter.task.write.title"
+msgstr "Laden Sie Ihre erste Fassung bis zum {$deadline} hoch"
+
+msgid "plugins.generic.ompCollectionManager.chapter.task.write.text"
+msgstr "Sobald Sie sie hochladen, werden die Herausgeber/innen benachrichtigt und leiten die Begutachtung ein. Bis zum Abgabetermin können Sie weiterarbeiten."
+
+msgid "plugins.generic.ompCollectionManager.chapter.task.delivered.title"
+msgstr "Ihr Kapitel liegt bei den Herausgeber/innen"
+
+msgid "plugins.generic.ompCollectionManager.chapter.task.delivered.text"
+msgstr "Die Herausgeber/innen lesen Ihre erste Fassung und entscheiden über die Begutachtung. Im Moment ist nichts zu tun."
+
+msgid "plugins.generic.ompCollectionManager.chapter.task.review.title"
+msgstr "Ihr Kapitel wird begutachtet"
+
+msgid "plugins.generic.ompCollectionManager.chapter.task.review.text"
+msgstr "Runde {$round} läuft. Sie hören von den Herausgeber/innen, sobald die Gutachten vorliegen."
+
+msgid "plugins.generic.ompCollectionManager.chapter.task.revise.title"
+msgstr "Laden Sie Ihr überarbeitetes Kapitel bis zum {$deadline} hoch"
+
+msgid "plugins.generic.ompCollectionManager.chapter.task.revise.text"
+msgstr "Die Herausgeber/innen haben nach Runde {$round} um eine Überarbeitung gebeten. Die Gutachten, die sie mit Ihnen teilen, finden Sie unten."
+
+msgid "plugins.generic.ompCollectionManager.chapter.task.revised.title"
+msgstr "Ihre Überarbeitung ist angekommen"
+
+msgid "plugins.generic.ompCollectionManager.chapter.task.revised.text"
+msgstr "Die Herausgeber/innen sehen sich Ihre Überarbeitung an. Sie können sie durch eine neuere Fassung ersetzen."
+
+msgid "plugins.generic.ompCollectionManager.chapter.task.accepted.title"
+msgstr "Ihr Kapitel wurde angenommen"
+
+msgid "plugins.generic.ompCollectionManager.chapter.task.accepted.text"
+msgstr "Vielen Dank. Die Herausgeber/innen nehmen es in den Band auf und melden sich wegen des Lektorats."
+
+msgid "plugins.generic.ompCollectionManager.chapter.task.declined.title"
+msgstr "Die Herausgeber/innen haben dieses Kapitel abgelehnt"
+
+msgid "plugins.generic.ompCollectionManager.chapter.task.declined.text"
+msgstr "Die Gründe finden Sie in der Nachricht der Herausgeber/innen."
+
+msgid "plugins.generic.ompCollectionManager.chapter.task.withdrawn.title"
+msgstr "Sie haben dieses Kapitel zurückgezogen"
+
+msgid "plugins.generic.ompCollectionManager.chapter.task.withdrawn.text"
+msgstr "Die Herausgeber/innen sehen das auf ihrer Kapitelübersicht."
+
+msgid "plugins.generic.ompCollectionManager.chapter.upload.first"
+msgstr "Erste Fassung hochladen"
+
+msgid "plugins.generic.ompCollectionManager.chapter.upload.revision"
+msgstr "Überarbeitung hochladen"
+
+msgid "plugins.generic.ompCollectionManager.chapter.upload.done"
+msgstr "Ihre Datei wurde hochgeladen."
+
+msgid "plugins.generic.ompCollectionManager.chapter.upload.missing"
+msgstr "Bitte wählen Sie eine Datei aus."
+
+msgid "plugins.generic.ompCollectionManager.chapter.upload.type"
+msgstr "Bitte laden Sie eine Datei in einem dieser Formate hoch: {$types}."
+
+msgid "plugins.generic.ompCollectionManager.chapter.reviews"
+msgstr "Mit Ihnen geteilte Gutachten"
+
+msgid "plugins.generic.ompCollectionManager.chapter.reviewer"
+msgstr "Gutachter/in {$letter}"
+
+msgid "plugins.generic.ompCollectionManager.chapter.round"
+msgstr "Runde {$round}"
+
+msgid "plugins.generic.ompCollectionManager.chapter.files"
+msgstr "Ihre Dateien"
+
+msgid "plugins.generic.ompCollectionManager.chapter.file.first"
+msgstr "Erste Fassung"
+
+msgid "plugins.generic.ompCollectionManager.chapter.file.revision"
+msgstr "Überarbeitung"
+
+msgid "plugins.generic.ompCollectionManager.chapter.openWorkflow"
+msgstr "Diskussionen mit den Herausgeber/innen"
+
+msgid "plugins.generic.ompCollectionManager.chapter.decline"
+msgstr "Ich kann nicht beitragen"
+
+msgid "plugins.generic.ompCollectionManager.chapter.declineIntro"
+msgstr "Wenn Sie dieses Kapitel nicht schreiben können, geben Sie den Herausgeber/innen bitte Bescheid:"
+
+msgid "plugins.generic.ompCollectionManager.chapter.withdraw"
+msgstr "Kapitel zurückziehen"
+
+msgid "plugins.generic.ompCollectionManager.chapter.response.decline"
+msgstr "Danke für Ihre Rückmeldung. Die Herausgeber/innen sehen, dass Sie abgesagt haben."
+
+msgid "plugins.generic.ompCollectionManager.chapter.response.withdraw"
+msgstr "Ihr Kapitel wurde zurückgezogen. Die Herausgeber/innen sehen das auf ihrer Kapitelübersicht."
+
+msgid "plugins.generic.ompCollectionManager.phase.proposal"
+msgstr "Exposé eingereicht"
+
+msgid "plugins.generic.ompCollectionManager.phase.review"
+msgstr "Exposé in Begutachtung"
+
+msgid "plugins.generic.ompCollectionManager.phase.decision"
+msgstr "Entscheidung ausstehend"
+
+msgid "plugins.generic.ompCollectionManager.phase.declined"
+msgstr "Abgelehnt"
+
+msgid "plugins.generic.ompCollectionManager.phase.collection"
+msgstr "Kapitel werden gesammelt"
+
+msgid "plugins.generic.ompCollectionManager.phase.complete"
+msgstr "Kapitel im Buch"
+
+msgid "plugins.generic.ompCollectionManager.stage.internal"
+msgstr "Interne Begutachtung"
+
+msgid "plugins.generic.ompCollectionManager.stage.external"
+msgstr "Externe Begutachtung"
+
+msgid "plugins.generic.ompCollectionManager.status.contribution.invited"
+msgstr "Eingeladen"
+
+msgid "plugins.generic.ompCollectionManager.status.contribution.opened"
+msgstr "Link geöffnet"
+
+msgid "plugins.generic.ompCollectionManager.status.contribution.committed"
+msgstr "Konto angelegt"
+
+msgid "plugins.generic.ompCollectionManager.status.contribution.writing"
+msgstr "Schreibt"
+
+msgid "plugins.generic.ompCollectionManager.status.contribution.delivered"
+msgstr "Abgegeben"
+
+msgid "plugins.generic.ompCollectionManager.status.contribution.declined"
+msgstr "Einladung abgelehnt"
+
+msgid "plugins.generic.ompCollectionManager.status.contribution.withdrawn"
+msgstr "Zurückgezogen"
+
+msgid "plugins.generic.ompCollectionManager.status.review.none"
+msgstr "Schreibt"
+
+msgid "plugins.generic.ompCollectionManager.status.review.awaiting_editor"
+msgstr "Wartet auf Herausgeber/innen"
+
+msgid "plugins.generic.ompCollectionManager.status.review.pending_reviewers"
+msgstr "{$stage}: Gutachter/innen zuweisen"
+
+msgid "plugins.generic.ompCollectionManager.status.review.pending_reviews"
+msgstr "{$stage}, Runde {$round}"
+
+msgid "plugins.generic.ompCollectionManager.status.review.reviews_overdue"
+msgstr "{$stage}, Runde {$round}: Gutachten überfällig"
+
+msgid "plugins.generic.ompCollectionManager.status.review.reviews_ready"
+msgstr "{$stage}, Runde {$round}: Gutachten liegen vor"
+
+msgid "plugins.generic.ompCollectionManager.status.review.awaiting_decision"
+msgstr "{$stage}, Runde {$round}: Entscheidung fällig"
+
+msgid "plugins.generic.ompCollectionManager.status.review.revisions_requested"
+msgstr "Überarbeitung erbeten"
+
+msgid "plugins.generic.ompCollectionManager.status.review.revisions_submitted"
+msgstr "Überarbeitung eingereicht"
+
+msgid "plugins.generic.ompCollectionManager.status.review.resubmit"
+msgstr "Neu zur Begutachtung einreichen"
+
+msgid "plugins.generic.ompCollectionManager.status.review.resubmit_submitted"
+msgstr "Neu eingereicht"
+
+msgid "plugins.generic.ompCollectionManager.status.review.accepted"
+msgstr "Angenommen"
+
+msgid "plugins.generic.ompCollectionManager.status.review.declined"
+msgstr "Von den Herausgeber/innen abgelehnt"
+
+msgid "plugins.generic.ompCollectionManager.board.column.invitation"
+msgstr "Einladung"
+
+msgid "plugins.generic.ompCollectionManager.board.column.writing"
+msgstr "Schreiben"
+
+msgid "plugins.generic.ompCollectionManager.board.column.review"
+msgstr "Begutachtung"
+
+msgid "plugins.generic.ompCollectionManager.board.column.accepted"
+msgstr "Angenommen"
+
+msgid "plugins.generic.ompCollectionManager.board.column.closed"
+msgstr "Abgeschlossen"
+
+msgid "plugins.generic.ompCollectionManager.board.summary"
+msgstr "{$chapters} Kapitel, {$open} noch offen"
+
+msgid "plugins.generic.ompCollectionManager.board.deadline"
+msgstr "Abgabetermin {$deadline}"
+
+msgid "plugins.generic.ompCollectionManager.board.dueIn"
+msgstr "fällig in {$days} T."
+
+msgid "plugins.generic.ompCollectionManager.board.overdue"
+msgstr "{$days} T. überfällig"
+
+msgid "plugins.generic.ompCollectionManager.board.reviews"
+msgstr "{$done} von {$total} Gutachten liegen vor"
+
+msgid "plugins.generic.ompCollectionManager.board.link"
+msgstr "Persönlicher Link (für die Autorin/den Autor kopieren)"
+
+msgid "plugins.generic.ompCollectionManager.board.inBook"
+msgstr "ins Buch übernommen"
+
+msgid "plugins.generic.ompCollectionManager.board.bookWorkflow"
+msgstr "Workflow des Buches"
+
+msgid "plugins.generic.ompCollectionManager.board.invite"
+msgstr "{$number} Einladung(en) versenden"
+
+msgid "plugins.generic.ompCollectionManager.board.rollUp"
+msgstr "Angenommene Kapitel ins Buch übernehmen"
+
+msgid "plugins.generic.ompCollectionManager.board.rolledUp"
+msgstr "{$number} angenommene Kapiteldatei(en) wurden ins Buch übernommen. Fahren Sie im Workflow des Buches fort, zum Beispiel mit \"Annehmen und Begutachtung überspringen\"."
+
+msgid "plugins.generic.ompCollectionManager.board.complete"
+msgstr "Alle angenommenen Kapitel sind im Buch."
+
+msgid "plugins.generic.ompCollectionManager.volume.noAccess"
+msgstr "Sie haben keinen Zugriff auf diesen Band, oder er sammelt keine Kapitel."
+
+msgid "plugins.generic.ompCollectionManager.volume.rollUp.blocked"
+msgstr "Einige Kapitel sind weder angenommen noch abgeschlossen."
+
+msgid "plugins.generic.ompCollectionManager.proposals.decline"
+msgstr "Ablehnen"
+
+msgid "plugins.generic.ompCollectionManager.proposals.board"
+msgstr "Kapitelübersicht"
+
+msgid "plugins.generic.ompCollectionManager.volumeEditor.group"
+msgstr "Bandherausgeber/in"
+
+msgid "plugins.generic.ompCollectionManager.volumeEditor.abbrev"
+msgstr "BHg"
+
+msgid "plugins.generic.ompCollectionManager.menu.volumes"
+msgstr "Sammelbände"
+
+msgid "plugins.generic.ompCollectionManager.menu.proposals"
+msgstr "Exposés"

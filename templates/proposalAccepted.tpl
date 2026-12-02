@@ -1,4 +1,7 @@
-{include file="frontend/components/header.tpl" pageTitle="plugins.generic.ompCollectionManager.proposals.acceptedTitle"}
+{extends file="layouts/backend.tpl"}
+
+{block name="page"}
+<div class="page ocm">
 
 <h1>{translate key="plugins.generic.ompCollectionManager.proposals.acceptedTitle"}</h1>
 <p>{translate key="plugins.generic.ompCollectionManager.proposals.acceptedIntro" chapterCount=$chapterCount}</p>
@@ -8,7 +11,7 @@
 {else}
 	<ul>
 		{foreach from=$links item=link}
-			<li><a href="{$link.url|escape}">{$link.url|escape}</a></li>
+			<li class="ocm-link"><a href="{$link.url|escape}">{$link.url|escape}</a></li>
 		{/foreach}
 	</ul>
 {/if}
@@ -17,9 +20,10 @@
 	{csrf}
 	<input type="hidden" name="proposalId" value="{$proposalId|escape}">
 	<p>{translate key="plugins.generic.ompCollectionManager.proposals.sendIntro"}</p>
-	<button type="submit">{translate key="plugins.generic.ompCollectionManager.proposals.send"}</button>
+	<button type="submit" class="ocm-btn pri">{translate key="plugins.generic.ompCollectionManager.proposals.send"}</button>
 </form>
 
 <p><a href="{url page="ompCollectionManager" op="proposals"}">{translate key="plugins.generic.ompCollectionManager.proposals.back"}</a></p>
 
-{include file="frontend/components/footer.tpl"}
+</div>
+{/block}

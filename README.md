@@ -54,11 +54,11 @@ asks them to sign in first.
 
 | Try it as … | Username | Where to go after signing in |
 | --- | --- | --- |
-| Volume editor | `fxvoled` | <http://localhost:8080/index.php/test/en/ompCollectionManager/proposals>, then **Chapters board**. Open a chapter from its card to review it and decide on it. |
+| Volume editor | `fxvoled` | In the dashboard menu, **Edited volumes**, then the volume *Rivers, Rights and Rules*. This opens its chapters board. Open a chapter from its card to review it and decide on it. |
 | Chapter author, still writing | `fxch05` | Chapter 5's one-click link from the table printed in step 2. Uploading a file on the chapter page sends the chapter to the volume editor. |
 | Chapter author, asked for revisions | `fxch10` | Chapter 10's one-click link. The chapter page shows the shared reviews and the upload for the revised version. |
 | New chapter author without an account | — | Open the one-click link of chapter 1 or 2 from the table in step 2, in a private browser window. |
-| Press manager | `admin` (password `ompadmin`) | The proposals page above: accept or decline the proposals that are waiting. |
+| Press manager | `admin` (password `ompadmin`) | In the dashboard menu, **Edited volumes**, then **Proposals**: accept or decline the proposals that are waiting. |
 
 [The guide for volume editors](docs/volume-editors.md) explains each step
 with screenshots. Emails are not sent: they are written to the log, which
@@ -90,6 +90,15 @@ php /path/to/omp/lib/pkp/tools/installPluginVersion.php \
 ```
 
 Then enable **Collection Manager** under *Settings → Website → Plugins*.
+
+## Translations
+
+The plugin comes in English and German. OMP's main branch still lacks
+translations for many of its own strings (several hundred in German), which
+OMP would show as `##key##`. While the plugin is enabled, it shows the
+English text instead. After installing or updating the plugin, clear the
+data cache once (*Administration → Clear Data Caches*), because OMP caches
+the texts of its editorial screens.
 
 ## Development
 
@@ -134,7 +143,10 @@ assigns them through it to each chapter submission of their volume, and to
 nothing else. Press managers and series editors are not assigned to chapter
 submissions (press managers can still open them, as they can any submission).
 
-**Editor pages**: `/{press}/ompCollectionManager/proposals` lists proposals;
+**Editor pages** run inside the dashboard. `BackendMenu` adds an "Edited
+volumes" group to the dashboard menu, with the proposals page and the board of
+every volume the user may open (press managers: all; volume editors: their
+own). `/{press}/ompCollectionManager/proposals` lists proposals;
 press managers accept or decline them, volume editors see their own volumes.
 `/{press}/ompCollectionManager/volume/{bookId}` is the chapters board: one card
 per chapter in five columns, links into each chapter submission's core

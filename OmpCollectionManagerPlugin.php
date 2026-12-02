@@ -16,6 +16,7 @@
 namespace APP\plugins\generic\ompCollectionManager;
 
 use APP\core\Application;
+use APP\plugins\generic\ompCollectionManager\classes\BackendMenu;
 use APP\plugins\generic\ompCollectionManager\classes\ChapterEmailPolicy;
 use APP\plugins\generic\ompCollectionManager\classes\ChapterSubmissionRepository;
 use APP\plugins\generic\ompCollectionManager\mailables\ChapterInvitation;
@@ -24,6 +25,7 @@ use APP\plugins\generic\ompCollectionManager\pages\ProposalHandler;
 use APP\plugins\generic\ompCollectionManager\pages\VolumeHandler;
 use Illuminate\Support\Facades\Event;
 use PKP\config\Config;
+use PKP\facades\Locale;
 use PKP\observers\events\MessageSendingFromContext;
 use PKP\plugins\GenericPlugin;
 use PKP\plugins\Hook;
@@ -44,6 +46,8 @@ class OmpCollectionManagerPlugin extends GenericPlugin
             Hook::add('LoadHandler', $this->loadPageHandler(...));
             Hook::add('Mailer::Mailables', $this->registerMailable(...));
             Hook::add('Submission::Collector', $this->hideChapterSubmissions(...));
+            Hook::add('Locale::translate', $this->fallBackToEnglish(...));
+            Hook::add('TemplateManager::setupBackendPage', [new BackendMenu(), 'handle']);
             Event::listen(MessageSendingFromContext::class, [new ChapterEmailPolicy(), 'handle']);
         }
         return $success;
@@ -81,6 +85,31 @@ class OmpCollectionManagerPlugin extends GenericPlugin
         }
 
         return false;
+    }
+
+    /**
+     * Show the English text instead of "##key##" when a translation is
+     * missing. OMP's main branch has many strings that are not translated
+     * yet (several hundred in German), which otherwise break the editorial
+     * screens that volume editors and chapter authors use.
+     */
+    public function fallBackToEnglish(string $hookName, array $args): bool
+    {
+        $value = &$args[0];
+        [, $key, $params, $number, $locale] = $args;
+        if (!$locale || str_starts_with((string) $locale, 'en')) {
+            return false;
+        }
+        $bundle = Locale::getBundle('en');
+        $english = $number === null
+            ? $bundle->translateSingular($key, $params)
+            : $bundle->translatePlural($key, $number, $params);
+        if ($english === null) {
+            return false;
+        }
+        $value = $english;
+
+        return true;
     }
 
     public function getInstallEmailTemplatesFile()
