@@ -786,17 +786,19 @@ class LifecycleFixture
         DB::table('ocm_email_log')->where('log_id', $id)->update(['date_sent' => $this->date($daysAgo)]);
     }
 
+    /**
+     * Sign-in details and the chapter's one-click link: authors with an
+     * account sign in first, then open the link to reach their chapter page.
+     */
     protected function loginHint(int $chapterId, int $index, array $definition): string
     {
-        if ($definition['account']) {
-            return $this->authorUsername($index) . ' / ' . self::PASSWORD;
-        }
         $chapterUser = $this->chapterUsers->getForChapter($chapterId)[0] ?? null;
+        $login = $definition['account'] ? $this->authorUsername($index) . ' / ' . self::PASSWORD . '  ' : '';
         if (!$chapterUser) {
-            return '—';
+            return $login ?: '—';
         }
         $request = Application::get()->getRequest();
-        return $request->getDispatcher()->url(
+        return $login . $request->getDispatcher()->url(
             $request,
             PKPApplication::ROUTE_PAGE,
             $this->context->getPath(),

@@ -88,8 +88,8 @@ its Editor contributor and therefore the volume editor of every chapter
 submission: sign in as `fxvoled` to work on the board and take chapter
 decisions. `editor` is the series editor of the books only, and `reviewer` has
 review assignments in chapters 8, 9 and the proposal reviews. The command
-prints the same table with the one-click links of the chapters whose authors
-have no account yet.
+prints the same table with every chapter's one-click link (authors with an
+account sign in, then open it).
 
 The fixture runs the plugin's own code where it exists (`ProposalWorkflow::accept()`,
 `ChapterMaterializer`, `ChapterSubmissionSpawner` for every first upload and

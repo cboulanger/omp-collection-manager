@@ -14,6 +14,57 @@ Design and requirements: see
 [issue #1](https://github.com/cboulanger/omp-collection-manager/issues/1) and,
 for chapter review, [issue #3](https://github.com/cboulanger/omp-collection-manager/issues/3).
 
+## Quickstart: try it out
+
+You can run a complete test press with the plugin on your own computer. You
+need [Git](https://git-scm.com/) and either [Podman](https://podman.io/) or
+[Docker](https://www.docker.com/). The setup script runs on macOS and Linux,
+and on Windows inside WSL.
+
+**1. Get the plugin and start the test press**
+
+```sh
+git clone https://github.com/cboulanger/omp-collection-manager.git
+cd omp-collection-manager
+dev/omp-dev.sh up
+```
+
+With Docker instead of Podman, run `PODMAN=docker dev/omp-dev.sh up`, and put
+`PODMAN=docker` in front of the other commands below too. The first start
+downloads and builds OMP and takes several minutes. Later starts are quick.
+
+**2. Load the demo data**
+
+```sh
+dev/omp-dev.sh fixtures
+```
+
+This creates five demo volumes in different phases. One of them, *Rivers,
+Rights and Rules*, has thirteen chapters, one in each stage of the chapter
+lifecycle. The command ends with a table of the chapters and their sign-in
+details. Run `dev/omp-dev.sh fixtures --reset` to start again from fresh
+demo data.
+
+**3. Sign in**
+
+Open <http://localhost:8080/index.php/test/login>. All demo accounts use the
+password `ompfixture`. Chapter authors work on a chapter page that they reach
+through their personal one-click link. If they aren't signed in yet, the link
+asks them to sign in first.
+
+| Try it as … | Username | Where to go after signing in |
+| --- | --- | --- |
+| Volume editor | `fxvoled` | <http://localhost:8080/index.php/test/en/ompCollectionManager/proposals>, then **Chapters board**. Open a chapter from its card to review it and decide on it. |
+| Chapter author, still writing | `fxch05` | Chapter 5's one-click link from the table printed in step 2. Uploading a file on the chapter page sends the chapter to the volume editor. |
+| Chapter author, asked for revisions | `fxch10` | Chapter 10's one-click link. The chapter page shows the shared reviews and the upload for the revised version. |
+| New chapter author without an account | — | Open the one-click link of chapter 1 or 2 from the table in step 2, in a private browser window. |
+| Press manager | `admin` (password `ompadmin`) | The proposals page above: accept or decline the proposals that are waiting. |
+
+[The guide for volume editors](docs/volume-editors.md) explains each step
+with screenshots. Emails are not sent: they are written to the log, which
+`dev/omp-dev.sh logs` shows. `dev/omp-dev.sh down` stops the test press.
+[dev/README.md](dev/README.md) has the technical details.
+
 ## Documentation
 
 - [Guide for volume editors](docs/volume-editors.md): managing the chapter
