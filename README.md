@@ -91,6 +91,15 @@ php /path/to/omp/lib/pkp/tools/installPluginVersion.php \
 
 Then enable **Collection Manager** under *Settings → Website → Plugins*.
 
+## Translations
+
+The plugin comes in English and German. OMP's main branch still lacks
+translations for many of its own strings (several hundred in German), which
+OMP would show as `##key##`. While the plugin is enabled, it shows the
+English text instead. After installing or updating the plugin, clear the
+data cache once (*Administration → Clear Data Caches*), because OMP caches
+the texts of its editorial screens.
+
 ## Development
 
 `dev/` contains a self-contained Podman/Docker environment (Apache, PHP 8.2,
