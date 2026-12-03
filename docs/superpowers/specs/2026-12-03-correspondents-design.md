@@ -1,6 +1,6 @@
 # Correspondence list and sender signature — design
 
-Status: draft for approval, 2026-12-03. Branch `correspondents` (worktree
+Status: for approval, 2026-12-03. Branch `correspondents` (worktree
 `.claude/worktrees/correspondents`), based on `main` at af35ebf (PR #12
 merged).
 
@@ -27,8 +27,10 @@ They should end with the person who actually writes.
     reminders;
   - OMP's own emails to a chapter author from a chapter submission's
     workflow: decisions, revision requests, discussion messages.
-- **Reminders** get the Reply-To but no Cc. They have no sender, and each
-  reminder would otherwise send a copy to everyone.
+- **Only individual emails get the Cc** (decided by the user). Individual
+  emails are those sent from the chapter page and OMP's own emails to an
+  author. Bulk sends get the Reply-To but no Cc: invitations from the board,
+  volume announcements, and reminders.
 - **Signature.** The plugin's templates end with the sender: their OMP
   profile signature, or their full name if they have none. The text box on
   the chapter page shows it already filled in for the logged-in editor.
@@ -72,9 +74,10 @@ They should end with the person who actually writes.
   may run this a second time in `sendSymfonyMessage`, after our listener has
   set Reply-To. From is then already the press address, so the press address
   could be added to Reply-To.
-  - Whether production has the setting on is unknown: the config file isn't
-    readable without root.
-  - The dev-container checks therefore run with the setting both off and on.
+  - Production has `force_dmarc_compliant_from = On` (confirmed by the
+    user).
+  - The dev-container checks therefore run with the setting on, and also
+    off.
   - If the press address shows up in Reply-To when it is on, remove it again
     at the last point before sending (the `Mail::send::before` hook or
     equivalent). The test that shows it comes first.
@@ -138,11 +141,12 @@ fragile.
 - `dispatch()` already receives the book (`$submissionId` is the book's
   submission ID in all three callers) and the sender (`sentBy`). Before
   `Mail::send`, it adds:
-  - **Cc** for editor-approved sends;
+  - **Cc**, only when the caller asks for it;
   - **Reply-To** for all sends, including `sendAutomaticReminder`.
-- **Bulk sends** (invitations from the board, announcements) are one email
-  per author. Each person on the list then gets one copy per author: 14
-  for book 1. See Calls.
+- `sendEditorApproved()` gets a `bool $withCc = false` parameter.
+  - `ChapterAdminHandler::chapterAdminSend` passes `true`.
+  - The board's bulk invitations (`ProposalHandler`) and
+    `AnnouncementSender` keep the default, `false`.
 - **Existing bug in reminders.** For a send without a sender
   (`sendAutomaticReminder`), `Mailer` calls `$mailable->from(...)`. The
   plugin's mailables use PKP's `Sender` trait, which throws on `from()`.
@@ -236,6 +240,7 @@ fragile.
 - **In the dev container:**
   - a message from the chapter page has Cc = the other list members and
     Reply-To = list plus sender (mail log);
+  - a board invitation and an announcement have Reply-To but no Cc;
   - an OMP decision email to a chapter author gets the same, and a
     reviewer email doesn't;
   - an email from a press manager who isn't on the list puts them in
@@ -250,9 +255,6 @@ fragile.
 
 - **The sender is always in Reply-To**, even when not on the list, so
   replies to a press manager's email also reach that manager.
-- **Bulk sends Cc the list too.** For book 1 that's 14 copies per
-  announcement or bulk invitation for each person on the list. The
-  alternative is no Cc on bulk sends (Reply-To only), like the reminders.
 - **Not set means all volume editors**, and it follows the book's volume
   editors as they change. Once you save the section, the list is exactly
   what you ticked.
