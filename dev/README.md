@@ -25,6 +25,11 @@ dev/omp-dev.sh fixtures # load demo data: chapters in every lifecycle stage
 dev/omp-dev.sh test    # run the unit tests (tests/Unit) in a throwaway container
 ```
 
+CI (`.github/workflows/tests.yml`) builds the same image and runs
+`dev/omp-dev.sh test` on every pull request and push to `main`. `main` is
+protected: changes go through a pull request, and it can only be merged once
+the "Unit tests (container)" check has passed.
+
 To run a second press next to the first, for example from a git worktree,
 give it its own name and port: `OMP_CONTAINER=omp-cm-wt OMP_PORT=8081 dev/omp-dev.sh up`
 (and the same variables for every other command).
