@@ -24,6 +24,7 @@ use APP\plugins\generic\ompCollectionManager\mailables\ChapterInvitation;
 use APP\plugins\generic\ompCollectionManager\pages\ChapterHandler;
 use APP\plugins\generic\ompCollectionManager\pages\ProposalHandler;
 use APP\plugins\generic\ompCollectionManager\pages\VolumeHandler;
+use APP\plugins\generic\ompCollectionManager\pages\VolumePageHandler;
 use APP\template\TemplateManager;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
@@ -186,8 +187,8 @@ class OmpCollectionManagerPlugin extends GenericPlugin
     /**
      * A press can require a login for the whole site ("restrict site
      * access"). Invited chapter authors have no account yet, so the
-     * one-click link (account setup) and declining from it must stay
-     * reachable. Both are gated by the secret link key; every other
+     * one-click link (account setup), declining from it and the volume
+     * page with its downloads must stay reachable. Both are gated by the secret link key; every other
      * plugin page still requires a login.
      */
     public function exemptChapterLinks(string $hookName, array $args): bool
@@ -196,7 +197,7 @@ class OmpCollectionManagerPlugin extends GenericPlugin
         $router = $request->getRouter();
         if ($router instanceof \PKP\core\PKPPageRouter
             && $router->getRequestedPage($request) === self::PAGE
-            && in_array($router->getRequestedOp($request), ChapterHandler::LOGIN_EXEMPT_OPS, true)) {
+            && in_array($router->getRequestedOp($request), [...ChapterHandler::LOGIN_EXEMPT_OPS, ...VolumePageHandler::LOGIN_EXEMPT_OPS], true)) {
             // Called as Hook::call(..., [[&$exemptions]]): the list is $args[0][0].
             $args[0][0][] = self::PAGE;
         }
@@ -213,6 +214,7 @@ class OmpCollectionManagerPlugin extends GenericPlugin
         $args[3] = match (true) {
             in_array($op, ProposalHandler::OPS, true) => new ProposalHandler($this),
             in_array($op, VolumeHandler::OPS, true) => new VolumeHandler($this),
+            in_array($op, VolumePageHandler::OPS, true) => new VolumePageHandler($this),
             default => new ChapterHandler($this),
         };
 

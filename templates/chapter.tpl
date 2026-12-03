@@ -20,7 +20,7 @@
 {/literal}</style>
 
 <div class="page ocm ocm-chapter">
-	<p class="ocm-note">{translate key="plugins.generic.ompCollectionManager.chapter.inBook" number=$chapterNumber bookTitle=$bookTitle}</p>
+	<p class="ocm-note">{translate key="plugins.generic.ompCollectionManager.chapter.inBook" number=$chapterNumber bookTitle=$bookTitle}{if $volumePageUrl} · <a href="{$volumePageUrl|escape}">{translate key="plugins.generic.ompCollectionManager.volumePage.link"}</a>{/if}</p>
 	<h1>{$chapterTitle|escape}</h1>
 	<p class="ocm-sub">
 		<span class="ocm-pill">{$statusLabel|escape}</span>

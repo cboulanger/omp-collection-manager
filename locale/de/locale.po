@@ -393,3 +393,126 @@ msgstr "Sammelbände"
 
 msgid "plugins.generic.ompCollectionManager.menu.proposals"
 msgstr "Exposés"
+
+msgid "plugins.generic.ompCollectionManager.volumePage.link"
+msgstr "Über diesen Band"
+
+msgid "plugins.generic.ompCollectionManager.volumePage.linkBeforeSetup"
+msgstr "Lesen Sie mehr über den Band, bevor Sie sich entscheiden: Hinweise, Zeitplan und Herausgeber/innen"
+
+msgid "plugins.generic.ompCollectionManager.volumePage.series"
+msgstr "Sammelband · Reihe: {$series}"
+
+msgid "plugins.generic.ompCollectionManager.volumePage.editedBy"
+msgstr "Herausgegeben von"
+
+msgid "plugins.generic.ompCollectionManager.volumePage.yourChapter"
+msgstr "Ihr Kapitel"
+
+msgid "plugins.generic.ompCollectionManager.volumePage.daysLeft"
+msgstr "noch {$days} Tage"
+
+msgid "plugins.generic.ompCollectionManager.volumePage.openChapter"
+msgstr "Zu meiner Kapitelseite"
+
+msgid "plugins.generic.ompCollectionManager.volumePage.fromEditors"
+msgstr "Von den Herausgeber/innen"
+
+msgid "plugins.generic.ompCollectionManager.volumePage.olderAnnouncements"
+msgstr "Frühere Mitteilungen ({$number})"
+
+msgid "plugins.generic.ompCollectionManager.volumePage.progress"
+msgstr "Stand des Bandes"
+
+msgid "plugins.generic.ompCollectionManager.volumePage.progress.total"
+msgstr "{$number} Kapitel"
+
+msgid "plugins.generic.ompCollectionManager.volumePage.progress.notStarted"
+msgstr "{$number} noch nicht begonnen"
+
+msgid "plugins.generic.ompCollectionManager.volumePage.progress.writing"
+msgstr "{$number} in Arbeit oder Überarbeitung"
+
+msgid "plugins.generic.ompCollectionManager.volumePage.progress.review"
+msgstr "{$number} in Begutachtung"
+
+msgid "plugins.generic.ompCollectionManager.volumePage.progress.accepted"
+msgstr "{$number} angenommen"
+
+msgid "plugins.generic.ompCollectionManager.volumePage.timeline"
+msgstr "Zeitplan"
+
+msgid "plugins.generic.ompCollectionManager.volumePage.youAreHere"
+msgstr "Sie sind hier"
+
+msgid "plugins.generic.ompCollectionManager.volumePage.guidelines"
+msgstr "Hinweise für Autor/innen"
+
+msgid "plugins.generic.ompCollectionManager.volumePage.guidelines.length"
+msgstr "Umfang"
+
+msgid "plugins.generic.ompCollectionManager.volumePage.guidelines.language"
+msgstr "Sprache"
+
+msgid "plugins.generic.ompCollectionManager.volumePage.guidelines.citationStyle"
+msgstr "Zitierstil"
+
+msgid "plugins.generic.ompCollectionManager.volumePage.guidelines.abstract"
+msgstr "Abstract & Schlagwörter"
+
+msgid "plugins.generic.ompCollectionManager.volumePage.guidelines.fileFormat"
+msgstr "Dateiformat"
+
+msgid "plugins.generic.ompCollectionManager.volumePage.guidelines.figures"
+msgstr "Abbildungen"
+
+msgid "plugins.generic.ompCollectionManager.volumePage.guidelines.licence"
+msgstr "Lizenz"
+
+msgid "plugins.generic.ompCollectionManager.volumePage.guidelines.review"
+msgstr "Begutachtung"
+
+msgid "plugins.generic.ompCollectionManager.volumePage.cslLink"
+msgstr "Zitierstil für Zotero und andere Literaturverwaltungen (CSL)"
+
+msgid "plugins.generic.ompCollectionManager.volumePage.houseStyle"
+msgstr "Hinweise zum Hausstil"
+
+msgid "plugins.generic.ompCollectionManager.volumePage.about"
+msgstr "Über den Band"
+
+msgid "plugins.generic.ompCollectionManager.volumePage.abstract"
+msgstr "Abstract"
+
+msgid "plugins.generic.ompCollectionManager.volumePage.concept"
+msgstr "Konzept"
+
+msgid "plugins.generic.ompCollectionManager.volumePage.toc"
+msgstr "Inhaltsverzeichnis"
+
+msgid "plugins.generic.ompCollectionManager.volumePage.editors"
+msgstr "Herausgeber/innen"
+
+msgid "plugins.generic.ompCollectionManager.volumePage.message"
+msgstr "Nachricht an die Herausgeber/innen"
+
+msgid "plugins.generic.ompCollectionManager.volumePage.next"
+msgstr "Nächster Termin"
+
+msgid "plugins.generic.ompCollectionManager.volumePage.inDays"
+msgstr "in {$days} Tagen"
+
+msgid "plugins.generic.ompCollectionManager.volumePage.today"
+msgstr "heute"
+
+msgid "plugins.generic.ompCollectionManager.volumePage.calendar"
+msgstr "Zeitplan in den Kalender übernehmen (.ics)"
+
+msgid "plugins.generic.ompCollectionManager.volumePage.downloads"
+msgstr "Downloads"
+
+msgid "plugins.generic.ompCollectionManager.volumePage.contact"
+msgstr "Fragen?"
+
+msgid "plugins.generic.ompCollectionManager.volumePage.fileNotFound"
+msgstr "Diese Datei ist nicht verfügbar."

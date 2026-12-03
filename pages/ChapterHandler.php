@@ -241,6 +241,7 @@ class ChapterHandler extends Handler
             'uploaded' => (bool) $request->getUserVar('uploaded'),
             'error' => $error,
             'pressName' => $context->getLocalizedName(),
+            'volumePageUrl' => $request->url(null, OmpCollectionManagerPlugin::PAGE, VolumePageHandler::OP_ABOUT, [$key]),
         ];
 
         return $this->display($request, 'chapter.tpl', $vars);
@@ -430,6 +431,7 @@ class ChapterHandler extends Handler
             'bookTitle' => $book?->getCurrentPublication()->getLocalizedFullTitle() ?? '',
             'deadline' => $row->state?->deadline,
             'error' => $error,
+            'volumePageUrl' => $request->url(null, OmpCollectionManagerPlugin::PAGE, VolumePageHandler::OP_ABOUT, [$key]),
         ];
     }
 

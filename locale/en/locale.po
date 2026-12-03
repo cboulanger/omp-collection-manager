@@ -394,3 +394,126 @@ msgstr "Edited volumes"
 
 msgid "plugins.generic.ompCollectionManager.menu.proposals"
 msgstr "Proposals"
+
+msgid "plugins.generic.ompCollectionManager.volumePage.link"
+msgstr "About this volume"
+
+msgid "plugins.generic.ompCollectionManager.volumePage.linkBeforeSetup"
+msgstr "Read about the volume before you decide: guidelines, timeline and editors"
+
+msgid "plugins.generic.ompCollectionManager.volumePage.series"
+msgstr "Edited volume · Series: {$series}"
+
+msgid "plugins.generic.ompCollectionManager.volumePage.editedBy"
+msgstr "Edited by"
+
+msgid "plugins.generic.ompCollectionManager.volumePage.yourChapter"
+msgstr "Your chapter"
+
+msgid "plugins.generic.ompCollectionManager.volumePage.daysLeft"
+msgstr "{$days} days left"
+
+msgid "plugins.generic.ompCollectionManager.volumePage.openChapter"
+msgstr "Open my chapter page"
+
+msgid "plugins.generic.ompCollectionManager.volumePage.fromEditors"
+msgstr "From the editors"
+
+msgid "plugins.generic.ompCollectionManager.volumePage.olderAnnouncements"
+msgstr "Earlier announcements ({$number})"
+
+msgid "plugins.generic.ompCollectionManager.volumePage.progress"
+msgstr "Where the volume stands"
+
+msgid "plugins.generic.ompCollectionManager.volumePage.progress.total"
+msgstr "{$number} chapters"
+
+msgid "plugins.generic.ompCollectionManager.volumePage.progress.notStarted"
+msgstr "{$number} not started"
+
+msgid "plugins.generic.ompCollectionManager.volumePage.progress.writing"
+msgstr "{$number} being written or revised"
+
+msgid "plugins.generic.ompCollectionManager.volumePage.progress.review"
+msgstr "{$number} in review"
+
+msgid "plugins.generic.ompCollectionManager.volumePage.progress.accepted"
+msgstr "{$number} accepted"
+
+msgid "plugins.generic.ompCollectionManager.volumePage.timeline"
+msgstr "Timeline"
+
+msgid "plugins.generic.ompCollectionManager.volumePage.youAreHere"
+msgstr "you are here"
+
+msgid "plugins.generic.ompCollectionManager.volumePage.guidelines"
+msgstr "Author guidelines"
+
+msgid "plugins.generic.ompCollectionManager.volumePage.guidelines.length"
+msgstr "Length"
+
+msgid "plugins.generic.ompCollectionManager.volumePage.guidelines.language"
+msgstr "Language"
+
+msgid "plugins.generic.ompCollectionManager.volumePage.guidelines.citationStyle"
+msgstr "Citation style"
+
+msgid "plugins.generic.ompCollectionManager.volumePage.guidelines.abstract"
+msgstr "Abstract & keywords"
+
+msgid "plugins.generic.ompCollectionManager.volumePage.guidelines.fileFormat"
+msgstr "File format"
+
+msgid "plugins.generic.ompCollectionManager.volumePage.guidelines.figures"
+msgstr "Figures"
+
+msgid "plugins.generic.ompCollectionManager.volumePage.guidelines.licence"
+msgstr "Licence"
+
+msgid "plugins.generic.ompCollectionManager.volumePage.guidelines.review"
+msgstr "Review"
+
+msgid "plugins.generic.ompCollectionManager.volumePage.cslLink"
+msgstr "Citation style for Zotero and other reference managers (CSL)"
+
+msgid "plugins.generic.ompCollectionManager.volumePage.houseStyle"
+msgstr "House style notes"
+
+msgid "plugins.generic.ompCollectionManager.volumePage.about"
+msgstr "About the volume"
+
+msgid "plugins.generic.ompCollectionManager.volumePage.abstract"
+msgstr "Abstract"
+
+msgid "plugins.generic.ompCollectionManager.volumePage.concept"
+msgstr "Concept"
+
+msgid "plugins.generic.ompCollectionManager.volumePage.toc"
+msgstr "Table of contents"
+
+msgid "plugins.generic.ompCollectionManager.volumePage.editors"
+msgstr "Volume editors"
+
+msgid "plugins.generic.ompCollectionManager.volumePage.message"
+msgstr "Message the editors"
+
+msgid "plugins.generic.ompCollectionManager.volumePage.next"
+msgstr "Next deadline"
+
+msgid "plugins.generic.ompCollectionManager.volumePage.inDays"
+msgstr "in {$days} days"
+
+msgid "plugins.generic.ompCollectionManager.volumePage.today"
+msgstr "today"
+
+msgid "plugins.generic.ompCollectionManager.volumePage.calendar"
+msgstr "Add the timeline to your calendar (.ics)"
+
+msgid "plugins.generic.ompCollectionManager.volumePage.downloads"
+msgstr "Downloads"
+
+msgid "plugins.generic.ompCollectionManager.volumePage.contact"
+msgstr "Questions?"
+
+msgid "plugins.generic.ompCollectionManager.volumePage.fileNotFound"
+msgstr "This file is not available."
