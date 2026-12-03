@@ -142,8 +142,10 @@ Right column, **invitation composer**:
   further variable substitution.
 - The send is logged as `EVENT_INVITATION`, so the bulk button counts this
   author as invited and won't send a second, generic invitation.
-- If `ocm_chapter_users.date_invited` is empty, set it. If the chapter state
-  is before `invited`, it stays as it is (already `invited` after adoption).
+- `ocm_chapter_users.date_invited` is set when the chapter link is created
+  (also at adoption), not when an email goes out. It is left alone and shown
+  in the history as "chapter link created". "Invitation sent" comes only from
+  the email log. The chapter state is not changed.
 
 ### Shared note (decision B)
 
@@ -162,7 +164,9 @@ The invitation template itself is unchanged, because the other branch edits it.
 ### Tests
 
 - Unit: the text-to-HTML conversion; inserting the note after the salutation;
-  that `Mailer` with an override uses the given subject/body and still logs.
+  the history list; the effective deadline. `Mailer` needs OMP and a
+  database, so the override is checked in the dev container: the edited text
+  arrives, and the send is logged.
 - Fixture: the existing dev fixture already has chapters in every state; check
   the page for an uninvited, an opened, a registered and an uploaded chapter
   in the dev container, and that every card links.
