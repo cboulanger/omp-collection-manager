@@ -723,3 +723,171 @@ msgstr "Ihr Konto besteht bereits. Bitte melden Sie sich an, um die Seite des Ba
 
 msgid "plugins.generic.ompCollectionManager.settings.files.tooLarge"
 msgstr "Die Datei ist zu groß. Dateien dürfen höchstens {$size} groß sein."
+
+msgid "plugins.generic.ompCollectionManager.chapterAdmin.previous"
+msgstr "Vorheriges Kapitel"
+
+msgid "plugins.generic.ompCollectionManager.chapterAdmin.next"
+msgstr "Nächstes Kapitel"
+
+msgid "plugins.generic.ompCollectionManager.chapterAdmin.workflow"
+msgstr "Workflow des Kapitels öffnen"
+
+msgid "plugins.generic.ompCollectionManager.chapterAdmin.sent"
+msgstr "Einladung an {$name} gesendet."
+
+msgid "plugins.generic.ompCollectionManager.chapterAdmin.sentSuppressed"
+msgstr "E-Mails sind für diesen Verlag abgeschaltet: Die Einladung an {$name} wurde nur protokolliert, nicht gesendet."
+
+msgid "plugins.generic.ompCollectionManager.chapterAdmin.saved.deadline"
+msgstr "Frist gespeichert."
+
+msgid "plugins.generic.ompCollectionManager.chapterAdmin.error.deadline"
+msgstr "Das ist kein gültiges Datum."
+
+msgid "plugins.generic.ompCollectionManager.chapterAdmin.error.noDeadline"
+msgstr "Das Kapitel hat noch keine Frist, deshalb wurde die Einladung nicht gesendet."
+
+msgid "plugins.generic.ompCollectionManager.chapterAdmin.error.closed"
+msgstr "Das Kapitel ist abgeschlossen, deshalb wurde die Einladung nicht gesendet."
+
+msgid "plugins.generic.ompCollectionManager.chapterAdmin.error.noEmail"
+msgstr "Die Autorin oder der Autor hat keine E-Mail-Adresse, deshalb wurde die Einladung nicht gesendet."
+
+msgid "plugins.generic.ompCollectionManager.chapterAdmin.error.empty"
+msgstr "Betreff und Text dürfen nicht leer sein. Es wurde nichts gesendet."
+
+msgid "plugins.generic.ompCollectionManager.chapterAdmin.error.recipient"
+msgstr "Diese Person gehört nicht zu diesem Kapitel. Es wurde nichts gesendet."
+
+msgid "plugins.generic.ompCollectionManager.chapterAdmin.error.noTemplate"
+msgstr "Der Verlag hat keine E-Mail-Vorlage „Kapiteleinladung“. Es wurde nichts gesendet."
+
+msgid "plugins.generic.ompCollectionManager.chapterAdmin.authors"
+msgstr "Autor*in"
+
+msgid "plugins.generic.ompCollectionManager.chapterAdmin.registered"
+msgstr "Konto seit {$date}"
+
+msgid "plugins.generic.ompCollectionManager.chapterAdmin.noAccount"
+msgstr "Noch kein Konto"
+
+msgid "plugins.generic.ompCollectionManager.chapterAdmin.noAuthors"
+msgstr "Mit diesem Kapitel ist keine Autorin und kein Autor verknüpft."
+
+msgid "plugins.generic.ompCollectionManager.chapterAdmin.deadline"
+msgstr "Frist (erste Fassung)"
+
+msgid "plugins.generic.ompCollectionManager.chapterAdmin.deadlineOwn"
+msgstr "eigene Frist dieses Kapitels"
+
+msgid "plugins.generic.ompCollectionManager.chapterAdmin.deadlineFollows"
+msgstr "folgt der Frist des Bandes"
+
+msgid "plugins.generic.ompCollectionManager.chapterAdmin.deadlineSet"
+msgstr "Eine andere Frist für dieses Kapitel festlegen"
+
+msgid "plugins.generic.ompCollectionManager.chapterAdmin.deadlineHint"
+msgstr "Leer lassen, um der Frist des Bandes zu folgen ({$deadline})."
+
+msgid "plugins.generic.ompCollectionManager.chapterAdmin.deadlineHintNone"
+msgstr "Der Band hat noch keine Frist. Legen Sie eine auf der Bandseite fest oder hier ein Datum für dieses Kapitel."
+
+msgid "plugins.generic.ompCollectionManager.chapterAdmin.link"
+msgstr "Ein-Klick-Link"
+
+msgid "plugins.generic.ompCollectionManager.chapterAdmin.copy"
+msgstr "Link kopieren"
+
+msgid "plugins.generic.ompCollectionManager.chapterAdmin.copied"
+msgstr "Kopiert"
+
+msgid "plugins.generic.ompCollectionManager.chapterAdmin.linkHint"
+msgstr "Bei Bedarf an die Autorin oder den Autor senden, aber nicht selbst öffnen: Das markiert die Einladung als geöffnet."
+
+msgid "plugins.generic.ompCollectionManager.chapterAdmin.history"
+msgstr "Verlauf"
+
+msgid "plugins.generic.ompCollectionManager.chapterAdmin.history.invitation"
+msgstr "Einladung"
+
+msgid "plugins.generic.ompCollectionManager.chapterAdmin.history.reminder"
+msgstr "Erinnerung"
+
+msgid "plugins.generic.ompCollectionManager.chapterAdmin.history.declined"
+msgstr "Bestätigung der Absage"
+
+msgid "plugins.generic.ompCollectionManager.chapterAdmin.history.cancelled"
+msgstr "Bestätigung des Rückzugs"
+
+msgid "plugins.generic.ompCollectionManager.chapterAdmin.history.announcement"
+msgstr "Mitteilung zum Band"
+
+msgid "plugins.generic.ompCollectionManager.chapterAdmin.history.linkCreated"
+msgstr "Kapitellink erstellt"
+
+msgid "plugins.generic.ompCollectionManager.chapterAdmin.history.opened"
+msgstr "Link geöffnet"
+
+msgid "plugins.generic.ompCollectionManager.chapterAdmin.history.registered"
+msgstr "Konto angelegt"
+
+msgid "plugins.generic.ompCollectionManager.chapterAdmin.history.declinedState"
+msgstr "Abgesagt"
+
+msgid "plugins.generic.ompCollectionManager.chapterAdmin.history.cancelledState"
+msgstr "Kapitel zurückgezogen"
+
+msgid "plugins.generic.ompCollectionManager.chapterAdmin.history.noDate"
+msgstr "nur protokolliert"
+
+msgid "plugins.generic.ompCollectionManager.chapterAdmin.history.by"
+msgstr "von {$name}"
+
+msgid "plugins.generic.ompCollectionManager.chapterAdmin.history.suppressed"
+msgstr "nicht gesendet: E-Mails abgeschaltet"
+
+msgid "plugins.generic.ompCollectionManager.chapterAdmin.history.empty"
+msgstr "Bisher ist nichts geschehen."
+
+msgid "plugins.generic.ompCollectionManager.chapterAdmin.invitation"
+msgstr "Einladungs-E-Mail"
+
+msgid "plugins.generic.ompCollectionManager.chapterAdmin.to"
+msgstr "An"
+
+msgid "plugins.generic.ompCollectionManager.chapterAdmin.subject"
+msgstr "Betreff"
+
+msgid "plugins.generic.ompCollectionManager.chapterAdmin.text"
+msgstr "Text"
+
+msgid "plugins.generic.ompCollectionManager.chapterAdmin.textHint"
+msgstr "Aus der Verlagsvorlage „Kapiteleinladung“ für diese Person ausgefüllt. Frei bearbeitbar: Der Text geht nur an diese Person. Webadressen werden zu Links."
+
+msgid "plugins.generic.ompCollectionManager.chapterAdmin.blocked.closed"
+msgstr "Das Kapitel ist abgeschlossen (abgesagt oder zurückgezogen)."
+
+msgid "plugins.generic.ompCollectionManager.chapterAdmin.blocked.noEmail"
+msgstr "Diese Person hat keine E-Mail-Adresse."
+
+msgid "plugins.generic.ompCollectionManager.chapterAdmin.blocked.noDeadline"
+msgstr "Noch keine Frist: Die Einladung nennt sie, und Erinnerungen richten sich nach ihr."
+
+msgid "plugins.generic.ompCollectionManager.chapterAdmin.send"
+msgstr "Einladung senden"
+
+msgid "plugins.generic.ompCollectionManager.chapterAdmin.sendAgain"
+msgstr "Erneut senden"
+
+msgid "plugins.generic.ompCollectionManager.chapterAdmin.thenNext"
+msgstr "danach das nächste Kapitel öffnen"
+
+msgid "plugins.generic.ompCollectionManager.board.note"
+msgstr "Notiz für Einladungen"
+
+msgid "plugins.generic.ompCollectionManager.board.noteHint"
+msgstr "Einmal für diesen Band geschrieben: Jede Einladung, die Sie auf einer Kapitelseite schreiben, beginnt nach der Anrede mit diesem Text, den Sie für jede Person anpassen können. Die Schaltfläche „… Einladung(en) versenden“ oben verwendet ihn nicht."
+
+msgid "plugins.generic.ompCollectionManager.board.noteSaved"
+msgstr "Notiz für Einladungen gespeichert."

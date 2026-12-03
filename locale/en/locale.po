@@ -724,3 +724,171 @@ msgstr "Your account already exists. Please log in to read the volume page."
 
 msgid "plugins.generic.ompCollectionManager.settings.files.tooLarge"
 msgstr "The file is too large. Files can have at most {$size}."
+
+msgid "plugins.generic.ompCollectionManager.chapterAdmin.previous"
+msgstr "Previous chapter"
+
+msgid "plugins.generic.ompCollectionManager.chapterAdmin.next"
+msgstr "Next chapter"
+
+msgid "plugins.generic.ompCollectionManager.chapterAdmin.workflow"
+msgstr "Open chapter workflow"
+
+msgid "plugins.generic.ompCollectionManager.chapterAdmin.sent"
+msgstr "Invitation sent to {$name}."
+
+msgid "plugins.generic.ompCollectionManager.chapterAdmin.sentSuppressed"
+msgstr "Emails are switched off for this press: the invitation to {$name} was only logged, not sent."
+
+msgid "plugins.generic.ompCollectionManager.chapterAdmin.saved.deadline"
+msgstr "Deadline saved."
+
+msgid "plugins.generic.ompCollectionManager.chapterAdmin.error.deadline"
+msgstr "That is not a valid date."
+
+msgid "plugins.generic.ompCollectionManager.chapterAdmin.error.noDeadline"
+msgstr "The chapter has no deadline yet, so the invitation was not sent."
+
+msgid "plugins.generic.ompCollectionManager.chapterAdmin.error.closed"
+msgstr "The chapter is closed, so the invitation was not sent."
+
+msgid "plugins.generic.ompCollectionManager.chapterAdmin.error.noEmail"
+msgstr "The author has no email address, so the invitation was not sent."
+
+msgid "plugins.generic.ompCollectionManager.chapterAdmin.error.empty"
+msgstr "Subject and text must not be empty. Nothing was sent."
+
+msgid "plugins.generic.ompCollectionManager.chapterAdmin.error.recipient"
+msgstr "That author does not belong to this chapter. Nothing was sent."
+
+msgid "plugins.generic.ompCollectionManager.chapterAdmin.error.noTemplate"
+msgstr "The press has no \"Chapter invitation\" email template. Nothing was sent."
+
+msgid "plugins.generic.ompCollectionManager.chapterAdmin.authors"
+msgstr "Author"
+
+msgid "plugins.generic.ompCollectionManager.chapterAdmin.registered"
+msgstr "Account since {$date}"
+
+msgid "plugins.generic.ompCollectionManager.chapterAdmin.noAccount"
+msgstr "No account yet"
+
+msgid "plugins.generic.ompCollectionManager.chapterAdmin.noAuthors"
+msgstr "This chapter has no author linked to it."
+
+msgid "plugins.generic.ompCollectionManager.chapterAdmin.deadline"
+msgstr "Deadline (first version)"
+
+msgid "plugins.generic.ompCollectionManager.chapterAdmin.deadlineOwn"
+msgstr "own deadline of this chapter"
+
+msgid "plugins.generic.ompCollectionManager.chapterAdmin.deadlineFollows"
+msgstr "follows the volume deadline"
+
+msgid "plugins.generic.ompCollectionManager.chapterAdmin.deadlineSet"
+msgstr "Set a different deadline for this chapter"
+
+msgid "plugins.generic.ompCollectionManager.chapterAdmin.deadlineHint"
+msgstr "Leave empty to follow the volume deadline ({$deadline})."
+
+msgid "plugins.generic.ompCollectionManager.chapterAdmin.deadlineHintNone"
+msgstr "The volume has no deadline yet. Set one on the volume page, or a date for this chapter here."
+
+msgid "plugins.generic.ompCollectionManager.chapterAdmin.link"
+msgstr "One-click link"
+
+msgid "plugins.generic.ompCollectionManager.chapterAdmin.copy"
+msgstr "Copy link"
+
+msgid "plugins.generic.ompCollectionManager.chapterAdmin.copied"
+msgstr "Copied"
+
+msgid "plugins.generic.ompCollectionManager.chapterAdmin.linkHint"
+msgstr "Send it to the author if needed, but do not open it yourself: that marks the invitation as opened."
+
+msgid "plugins.generic.ompCollectionManager.chapterAdmin.history"
+msgstr "History"
+
+msgid "plugins.generic.ompCollectionManager.chapterAdmin.history.invitation"
+msgstr "Invitation"
+
+msgid "plugins.generic.ompCollectionManager.chapterAdmin.history.reminder"
+msgstr "Reminder"
+
+msgid "plugins.generic.ompCollectionManager.chapterAdmin.history.declined"
+msgstr "Decline confirmation"
+
+msgid "plugins.generic.ompCollectionManager.chapterAdmin.history.cancelled"
+msgstr "Withdrawal confirmation"
+
+msgid "plugins.generic.ompCollectionManager.chapterAdmin.history.announcement"
+msgstr "Volume announcement"
+
+msgid "plugins.generic.ompCollectionManager.chapterAdmin.history.linkCreated"
+msgstr "Chapter link created"
+
+msgid "plugins.generic.ompCollectionManager.chapterAdmin.history.opened"
+msgstr "Link opened"
+
+msgid "plugins.generic.ompCollectionManager.chapterAdmin.history.registered"
+msgstr "Account created"
+
+msgid "plugins.generic.ompCollectionManager.chapterAdmin.history.declinedState"
+msgstr "Author declined"
+
+msgid "plugins.generic.ompCollectionManager.chapterAdmin.history.cancelledState"
+msgstr "Chapter withdrawn"
+
+msgid "plugins.generic.ompCollectionManager.chapterAdmin.history.noDate"
+msgstr "logged only"
+
+msgid "plugins.generic.ompCollectionManager.chapterAdmin.history.by"
+msgstr "by {$name}"
+
+msgid "plugins.generic.ompCollectionManager.chapterAdmin.history.suppressed"
+msgstr "not sent: emails switched off"
+
+msgid "plugins.generic.ompCollectionManager.chapterAdmin.history.empty"
+msgstr "Nothing has happened yet."
+
+msgid "plugins.generic.ompCollectionManager.chapterAdmin.invitation"
+msgstr "Invitation email"
+
+msgid "plugins.generic.ompCollectionManager.chapterAdmin.to"
+msgstr "To"
+
+msgid "plugins.generic.ompCollectionManager.chapterAdmin.subject"
+msgstr "Subject"
+
+msgid "plugins.generic.ompCollectionManager.chapterAdmin.text"
+msgstr "Text"
+
+msgid "plugins.generic.ompCollectionManager.chapterAdmin.textHint"
+msgstr "Filled in from the press template \"Chapter invitation\" for this author. Edit freely: the text goes only to this author. Web addresses become links."
+
+msgid "plugins.generic.ompCollectionManager.chapterAdmin.blocked.closed"
+msgstr "The chapter is closed (declined or withdrawn)."
+
+msgid "plugins.generic.ompCollectionManager.chapterAdmin.blocked.noEmail"
+msgstr "This author has no email address."
+
+msgid "plugins.generic.ompCollectionManager.chapterAdmin.blocked.noDeadline"
+msgstr "No deadline yet: the invitation names it and reminders are timed from it."
+
+msgid "plugins.generic.ompCollectionManager.chapterAdmin.send"
+msgstr "Send invitation"
+
+msgid "plugins.generic.ompCollectionManager.chapterAdmin.sendAgain"
+msgstr "Send again"
+
+msgid "plugins.generic.ompCollectionManager.chapterAdmin.thenNext"
+msgstr "then open the next chapter"
+
+msgid "plugins.generic.ompCollectionManager.board.note"
+msgstr "Note for invitations"
+
+msgid "plugins.generic.ompCollectionManager.board.noteHint"
+msgstr "Written once for this volume: every invitation you write on a chapter page starts with this text after the salutation, and you can adjust it for each author. The \"Send … invitation(s)\" button above does not use it."
+
+msgid "plugins.generic.ompCollectionManager.board.noteSaved"
+msgstr "Note for invitations saved."

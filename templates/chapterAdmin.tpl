@@ -1,0 +1,130 @@
+{**
+ * templates/chapterAdmin.tpl
+ *
+ * One chapter for the volume editors: authors, deadline, one-click links,
+ * history, and the individual invitation to each author.
+ *}
+{extends file="layouts/backend.tpl"}
+
+{block name="page"}
+
+<div class="page ocm ocm-chapter-admin">
+	<div class="ocm-head">
+		<div>
+			<p class="ocm-note"><a href="{url page="ompCollectionManager" op="proposals"}">{translate key="plugins.generic.ompCollectionManager.proposals.title"}</a> · <a href="{$boardUrl|escape}">{$bookTitle|escape}</a></p>
+			<h1>{$number}. {$chapterTitle|escape}</h1>
+			<span class="ocm-pill tone-{$statusTone|escape}">{$statusLabel|escape}</span>
+		</div>
+		<div class="ocm-nav">
+			{if $previous}<a class="ocm-btn" href="{$previous.url|escape}" title="{$previous.label|escape}">← {translate key="plugins.generic.ompCollectionManager.chapterAdmin.previous"}</a>{/if}
+			{if $next}<a class="ocm-btn" href="{$next.url|escape}" title="{$next.label|escape}">{translate key="plugins.generic.ompCollectionManager.chapterAdmin.next"} →</a>{/if}
+			{if $workflowUrl}<a class="ocm-btn" href="{$workflowUrl|escape}">{translate key="plugins.generic.ompCollectionManager.chapterAdmin.workflow"}</a>{/if}
+		</div>
+	</div>
+
+	{if $sent}
+		<div class="ocm-notice">{if $suppressed}{translate key="plugins.generic.ompCollectionManager.chapterAdmin.sentSuppressed" name=$sent|escape}{else}{translate key="plugins.generic.ompCollectionManager.chapterAdmin.sent" name=$sent|escape}{/if}</div>
+	{/if}
+	{if $saved}<div class="ocm-notice">{translate key="plugins.generic.ompCollectionManager.chapterAdmin.saved.$saved"}</div>{/if}
+	{if $error}<div class="ocm-notice err">{translate key="plugins.generic.ompCollectionManager.chapterAdmin.error.$error"}</div>{/if}
+
+	<div class="ocm-cols">
+		<div class="ocm-side">
+			<section class="ocm-box">
+				<h2>{translate key="plugins.generic.ompCollectionManager.chapterAdmin.authors"}</h2>
+				{foreach from=$authors item=author}
+					<div class="ocm-author">
+						<b>{$author.name|escape}</b><br>
+						{if $author.email}{$author.email|escape}{else}<span class="ocm-warn">{translate key="plugins.generic.ompCollectionManager.chapterAdmin.blocked.noEmail"}</span>{/if}<br>
+						<span class="ocm-note">{if $author.registered}{translate key="plugins.generic.ompCollectionManager.chapterAdmin.registered" date=$author.registered|escape}{else}{translate key="plugins.generic.ompCollectionManager.chapterAdmin.noAccount"}{/if}</span>
+					</div>
+				{foreachelse}
+					<p class="ocm-note">{translate key="plugins.generic.ompCollectionManager.chapterAdmin.noAuthors"}</p>
+				{/foreach}
+			</section>
+
+			<section class="ocm-box">
+				<h2>{translate key="plugins.generic.ompCollectionManager.chapterAdmin.deadline"}</h2>
+				{if $deadline}
+					<b>{$deadline|escape}</b>
+					<span class="ocm-note">· {if $deadlineOwn}{translate key="plugins.generic.ompCollectionManager.chapterAdmin.deadlineOwn"}{else}{translate key="plugins.generic.ompCollectionManager.chapterAdmin.deadlineFollows"}{/if}</span>
+				{else}
+					<p class="ocm-warn">{translate key="plugins.generic.ompCollectionManager.chapterAdmin.blocked.noDeadline"}</p>
+				{/if}
+				<details{if !$deadline || $deadlineOwn} open{/if}>
+					<summary>{translate key="plugins.generic.ompCollectionManager.chapterAdmin.deadlineSet"}</summary>
+					<form method="post" action="{url page="ompCollectionManager" op="chapterAdminDeadline"}">
+						{csrf}<input type="hidden" name="chapterId" value="{$chapterId|escape}">
+						<input type="date" name="deadline" value="{$deadlineValue|escape}">
+						<button type="submit" class="ocm-btn">{translate key="common.save"}</button>
+					</form>
+					<p class="ocm-note">{if $volumeDeadline}{translate key="plugins.generic.ompCollectionManager.chapterAdmin.deadlineHint" deadline=$volumeDeadline|escape}{else}{translate key="plugins.generic.ompCollectionManager.chapterAdmin.deadlineHintNone"}{/if}</p>
+				</details>
+			</section>
+
+			{foreach from=$authors item=author}
+				{if $author.linkUrl}
+					<section class="ocm-box">
+						<h2>{translate key="plugins.generic.ompCollectionManager.chapterAdmin.link"}{if $authors|@count > 1}: {$author.name|escape}{/if}</h2>
+						<input type="text" readonly class="ocm-linkfield" value="{$author.linkUrl|escape}" onfocus="this.select()">
+						<button type="button" class="ocm-btn" onclick="navigator.clipboard.writeText(this.previousElementSibling.value); this.textContent='{translate key="plugins.generic.ompCollectionManager.chapterAdmin.copied"|escape:"javascript"}';">{translate key="plugins.generic.ompCollectionManager.chapterAdmin.copy"}</button>
+						<p class="ocm-note">{translate key="plugins.generic.ompCollectionManager.chapterAdmin.linkHint"}</p>
+					</section>
+				{/if}
+			{/foreach}
+
+			<section class="ocm-box">
+				<h2>{translate key="plugins.generic.ompCollectionManager.chapterAdmin.history"}</h2>
+				<ul class="ocm-history">
+					{foreach from=$history item=entry}
+						<li>
+							<span class="ocm-note">{if $entry.date}{$entry.date|escape}{else}{translate key="plugins.generic.ompCollectionManager.chapterAdmin.history.noDate"}{/if}</span>
+							{$entry.label|escape}{if $entry.who} · {$entry.who|escape}{/if}{if $entry.sender} · {translate key="plugins.generic.ompCollectionManager.chapterAdmin.history.by" name=$entry.sender|escape}{/if}{if $entry.suppressed} · <i>{translate key="plugins.generic.ompCollectionManager.chapterAdmin.history.suppressed"}</i>{/if}
+						</li>
+					{foreachelse}
+						<li class="ocm-note">{translate key="plugins.generic.ompCollectionManager.chapterAdmin.history.empty"}</li>
+					{/foreach}
+				</ul>
+			</section>
+		</div>
+
+		<div class="ocm-main">
+			<section class="ocm-box">
+				<h2>{translate key="plugins.generic.ompCollectionManager.chapterAdmin.invitation"}</h2>
+				{if $authors|@count > 1}
+					<label>{translate key="plugins.generic.ompCollectionManager.chapterAdmin.to"}
+						<select onchange="document.querySelectorAll('.ocm-composer').forEach(function (f) { f.hidden = f.dataset.author !== this.value; }, this)">
+							{foreach from=$authors item=author}<option value="{$author.chapterUserId|escape}">{$author.name|escape}</option>{/foreach}
+						</select>
+					</label>
+				{/if}
+				{foreach from=$authors item=author name=composers}
+					<form class="ocm-composer" data-author="{$author.chapterUserId|escape}" method="post" action="{url page="ompCollectionManager" op="chapterAdminSend"}"{if !$smarty.foreach.composers.first} hidden{/if}>
+						{csrf}
+						<input type="hidden" name="chapterId" value="{$chapterId|escape}">
+						<input type="hidden" name="chapterUserId" value="{$author.chapterUserId|escape}">
+						<p><b>{translate key="plugins.generic.ompCollectionManager.chapterAdmin.to"}:</b> {$author.name|escape}{if $author.email} &lt;{$author.email|escape}&gt;{/if}</p>
+						<label class="ocm-field">{translate key="plugins.generic.ompCollectionManager.chapterAdmin.subject"}
+							<input type="text" name="subject" value="{$author.subject|escape}" maxlength="255">
+						</label>
+						<label class="ocm-field">{translate key="plugins.generic.ompCollectionManager.chapterAdmin.text"}
+							<textarea name="body" rows="22">{$author.text|escape}</textarea>
+						</label>
+						<p class="ocm-note">{translate key="plugins.generic.ompCollectionManager.chapterAdmin.textHint"}</p>
+						{if $author.blocked}
+							<p class="ocm-warn">{translate key="plugins.generic.ompCollectionManager.chapterAdmin.blocked.`$author.blocked`"}</p>
+						{/if}
+						<div class="ocm-actions">
+							<button type="submit" class="ocm-btn pri"{if $author.blocked} disabled{/if}>{if $author.invitedBefore}{translate key="plugins.generic.ompCollectionManager.chapterAdmin.sendAgain"}{else}{translate key="plugins.generic.ompCollectionManager.chapterAdmin.send"}{/if}</button>
+							{if $next}<label><input type="checkbox" name="next" value="1" checked> {translate key="plugins.generic.ompCollectionManager.chapterAdmin.thenNext"}</label>{/if}
+						</div>
+					</form>
+				{foreachelse}
+					<p class="ocm-note">{translate key="plugins.generic.ompCollectionManager.chapterAdmin.noAuthors"}</p>
+				{/foreach}
+			</section>
+		</div>
+	</div>
+</div>
+
+{/block}

@@ -26,7 +26,9 @@ use APP\plugins\generic\ompCollectionManager\classes\VolumeEditors;
 use APP\plugins\generic\ompCollectionManager\classes\VolumeOverview;
 use APP\plugins\generic\ompCollectionManager\classes\volume\VolumeAccess;
 use APP\plugins\generic\ompCollectionManager\OmpCollectionManagerPlugin;
+use APP\plugins\generic\ompCollectionManager\OcmSchemaMigration;
 use APP\template\TemplateManager;
+use PKP\db\DAORegistry;
 use PKP\security\authorization\ContextRequiredPolicy;
 
 class VolumeHandler extends Handler
@@ -102,6 +104,11 @@ class VolumeHandler extends Handler
             'canRollUp' => $isVolumeEditor && $rollUp->canRollUp($proposal),
             'uninvitedCount' => $isVolumeEditor && $proposal->phase === Phase::COLLECTION ? $uninvited : 0,
             'isVolumeEditor' => $isVolumeEditor,
+            // The shared note that starts every individual invitation.
+            'invitationNote' => $proposal->phase === Phase::COLLECTION
+                ? (string) DAORegistry::getDAO('PluginSettingsDAO')->getSetting((int) $request->getContext()->getId(), OcmSchemaMigration::PLUGIN_NAME, ChapterAdminHandler::noteSettingName($proposal->id))
+                : null,
+            'noteSaved' => (bool) $request->getUserVar('noteSaved'),
             'rolledUp' => (int) $request->getUserVar('rolledUp'),
             'isRolledUp' => $proposal->phase === Phase::COMPLETE,
             'volumeTabs' => $this->plugin->getTemplateResource('volumeTabs.tpl'),
@@ -154,9 +161,8 @@ class VolumeHandler extends Handler
             'reviewsAssigned' => $row->review->reviewsAssigned,
             'reviewsCompleted' => $row->review->reviewsCompleted,
             'reviewsAccepted' => $row->review->reviewsAccepted,
-            'workflowUrl' => $row->chapterSubmissionId && ($chapterSubmission = Repo::submission()->get($row->chapterSubmissionId))
-                ? Repo::submission()->getWorkflowUrlByUserRoles($chapterSubmission, (int) $request->getUser()->getId())
-                : null,
+            // The chapter page links on to the chapter's workflow once it has one.
+            'adminUrl' => $request->url(null, OmpCollectionManagerPlugin::PAGE, ChapterAdminHandler::OP_PAGE, [$row->chapterId]),
             'linkUrl' => $row->chapterUser && !$row->chapterUser->isRegistered() && !$row->isSettled()
                 ? $request->url(null, OmpCollectionManagerPlugin::PAGE, 'chapter', [$row->chapterUser->linkKey])
                 : null,

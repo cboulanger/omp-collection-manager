@@ -22,6 +22,7 @@ use APP\plugins\generic\ompCollectionManager\classes\ChapterEmailPolicy;
 use APP\plugins\generic\ompCollectionManager\classes\ChapterSubmissionRepository;
 use APP\plugins\generic\ompCollectionManager\mailables\ChapterInvitation;
 use APP\plugins\generic\ompCollectionManager\mailables\VolumeAnnouncement;
+use APP\plugins\generic\ompCollectionManager\pages\ChapterAdminHandler;
 use APP\plugins\generic\ompCollectionManager\pages\ChapterHandler;
 use APP\plugins\generic\ompCollectionManager\pages\ProposalHandler;
 use APP\plugins\generic\ompCollectionManager\pages\VolumeHandler;
@@ -219,6 +220,7 @@ class OmpCollectionManagerPlugin extends GenericPlugin
         $op = $args[1] ?? '';
         $args[3] = match (true) {
             in_array($op, ProposalHandler::OPS, true) => new ProposalHandler($this),
+            in_array($op, ChapterAdminHandler::OPS, true) => new ChapterAdminHandler($this),
             in_array($op, VolumeHandler::OPS, true) => new VolumeHandler($this),
             in_array($op, VolumePageHandler::OPS, true) => new VolumePageHandler($this),
             in_array($op, VolumeSettingsHandler::OPS, true) => new VolumeSettingsHandler($this),
