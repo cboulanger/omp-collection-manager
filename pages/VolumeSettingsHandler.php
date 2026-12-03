@@ -16,13 +16,17 @@ namespace APP\plugins\generic\ompCollectionManager\pages;
 
 use APP\facades\Repo;
 use APP\handler\Handler;
+use APP\plugins\generic\ompCollectionManager\classes\Mailer;
 use APP\plugins\generic\ompCollectionManager\classes\Proposal;
+use APP\plugins\generic\ompCollectionManager\classes\volume\AnnouncementRepository;
+use APP\plugins\generic\ompCollectionManager\classes\volume\AnnouncementSender;
 use APP\plugins\generic\ompCollectionManager\classes\volume\CitationStyles;
 use APP\plugins\generic\ompCollectionManager\classes\volume\DeadlineMover;
 use APP\plugins\generic\ompCollectionManager\classes\volume\Milestone;
 use APP\plugins\generic\ompCollectionManager\classes\volume\MilestoneRepository;
 use APP\plugins\generic\ompCollectionManager\classes\volume\Timeline;
 use APP\plugins\generic\ompCollectionManager\classes\volume\VolumeAccess;
+use APP\plugins\generic\ompCollectionManager\classes\volume\VolumeFileRepository;
 use APP\plugins\generic\ompCollectionManager\classes\volume\VolumePage;
 use APP\plugins\generic\ompCollectionManager\classes\volume\VolumeSettingsRepository;
 use APP\plugins\generic\ompCollectionManager\OmpCollectionManagerPlugin;
@@ -37,6 +41,9 @@ class VolumeSettingsHandler extends Handler
     public const OPS = [self::OP_PAGE, self::OP_SETTINGS, self::OP_SAVE];
 
     public const SECTIONS = ['book', 'timeline', 'guidelines', 'files', 'announcement', 'visibility'];
+
+    /** Extensions accepted for downloads: those of chapter uploads, plus citation styles and templates. */
+    public const FILE_EXTENSIONS = [...ChapterHandler::EXTENSIONS, 'csl', 'dotx', 'ott'];
 
     private const KEY = 'plugins.generic.ompCollectionManager.';
 
@@ -75,6 +82,7 @@ class VolumeSettingsHandler extends Handler
         return $this->settingsPage($request, $proposal, $section, [
             'saved' => (bool) $request->getUserVar('saved'),
             'moved' => $request->getUserVar('moved') !== null ? (int) $request->getUserVar('moved') : null,
+            'sent' => $request->getUserVar('sent') !== null ? (int) $request->getUserVar('sent') : null,
         ]);
     }
 
@@ -89,6 +97,8 @@ class VolumeSettingsHandler extends Handler
         return match ($section) {
             'timeline' => $this->saveTimeline($request, $proposal),
             'guidelines', 'visibility' => $this->saveSettings($request, $proposal, $section),
+            'files' => $this->saveFiles($request, $proposal),
+            'announcement' => $this->saveAnnouncement($request, $proposal),
             default => $this->refuse($request),
         };
     }
@@ -181,6 +191,112 @@ class VolumeSettingsHandler extends Handler
         return $this->redirectTo($request, $proposal, $section);
     }
 
+    protected function saveFiles($request, Proposal $proposal)
+    {
+        $files = new VolumeFileRepository();
+        $bookId = $proposal->submissionId;
+        $action = (string) $request->getUserVar('action');
+        $ids = array_map(fn ($row) => (int) $row->volume_file_id, $files->forBook($bookId));
+
+        if ($action === 'upload') {
+            $label = trim((string) $request->getUserVar('label'));
+            if ($label === '') {
+                return $this->settingsPage($request, $proposal, 'files', ['error' => __(self::KEY . 'settings.files.labelMissing')]);
+            }
+            [$fileId, $name, $error] = $this->storeUpload($request, 'volumeFile', $bookId);
+            if ($error) {
+                return $this->settingsPage($request, $proposal, 'files', ['error' => $error]);
+            }
+            $files->add($bookId, $fileId, $label, $name, (int) $request->getUser()->getId());
+        } elseif ($action === 'labels') {
+            foreach ((array) $request->getUserVar('labels') as $id => $label) {
+                if (in_array((int) $id, $ids, true) && trim((string) $label) !== '') {
+                    $files->update((int) $id, ['label' => trim((string) $label)]);
+                }
+            }
+        } elseif (preg_match('/^(replace|delete|up|down)-(\d+)$/', $action, $m) && in_array((int) $m[2], $ids, true)) {
+            $id = (int) $m[2];
+            if ($m[1] === 'delete') {
+                $files->delete($id);
+            } elseif ($m[1] === 'replace') {
+                [$fileId, $name, $error] = $this->storeUpload($request, 'replace' . $id, $bookId);
+                if ($error) {
+                    return $this->settingsPage($request, $proposal, 'files', ['error' => $error]);
+                }
+                $old = $files->get($id);
+                $files->update($id, [
+                    'file_id' => $fileId,
+                    'original_name' => $name,
+                    'date_uploaded' => \PKP\core\Core::getCurrentDate(),
+                    'uploaded_by' => (int) $request->getUser()->getId(),
+                ]);
+                app()->get('file')->delete((int) $old->file_id);
+            } else {
+                $i = array_search($id, $ids, true);
+                $j = $m[1] === 'up' ? $i - 1 : $i + 1;
+                if (isset($ids[$j])) {
+                    [$ids[$i], $ids[$j]] = [$ids[$j], $ids[$i]];
+                    foreach ($ids as $seq => $fileRowId) {
+                        $files->update($fileRowId, ['seq' => $seq]);
+                    }
+                }
+            }
+        } else {
+            return $this->refuse($request);
+        }
+
+        return $this->redirectTo($request, $proposal, 'files');
+    }
+
+    /**
+     * Store an uploaded file in the press's files directory.
+     *
+     * @return array{0: ?int, 1: string, 2: ?string} [core file id, original name, error message]
+     */
+    protected function storeUpload($request, string $field, int $bookId): array
+    {
+        $upload = $_FILES[$field] ?? null;
+        $name = $upload ? basename((string) $upload['name']) : '';
+        if (!$upload || ($upload['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK || !is_uploaded_file($upload['tmp_name'])) {
+            return [null, $name, __(self::KEY . 'chapter.upload.missing')];
+        }
+        $extension = strtolower(pathinfo($name, PATHINFO_EXTENSION));
+        if (!in_array($extension, self::FILE_EXTENSIONS, true)) {
+            return [null, $name, __(self::KEY . 'chapter.upload.type', ['types' => implode(', ', self::FILE_EXTENSIONS)])];
+        }
+        $path = 'contexts/' . (int) $request->getContext()->getId() . '/ocm/volumes/' . $bookId . '/' . uniqid() . '.' . $extension;
+
+        return [(int) app()->get('file')->add($upload['tmp_name'], $path), $name, null];
+    }
+
+    protected function saveAnnouncement($request, Proposal $proposal)
+    {
+        $body = trim((string) $request->getUserVar('body'));
+        if ($body === '') {
+            return $this->settingsPage($request, $proposal, 'announcement', ['error' => __(self::KEY . 'settings.announcement.empty')]);
+        }
+        $announcements = new AnnouncementRepository();
+        $id = $announcements->post($proposal->submissionId, $body, (int) $request->getUser()->getId());
+        $sent = null;
+        if ($request->getUserVar('email')) {
+            $context = $request->getContext();
+            $book = Repo::submission()->get($proposal->submissionId);
+            $sent = (new AnnouncementSender())->send(
+                $context,
+                (int) $request->getUser()->getId(),
+                $proposal,
+                (string) $book->getCurrentPublication()->getLocalizedFullTitle(),
+                $body,
+                fn (string $key) => $request->url($context->getPath(), OmpCollectionManagerPlugin::PAGE, VolumePageHandler::OP_ABOUT, [$key])
+            );
+            if ($sent) {
+                $announcements->markEmailed($id);
+            }
+        }
+
+        return $this->redirectTo($request, $proposal, 'announcement', $sent === null ? [] : ['sent' => $sent]);
+    }
+
     protected function redirectTo($request, Proposal $proposal, string $section, array $extra = [])
     {
         return $request->redirect(null, OmpCollectionManagerPlugin::PAGE, self::OP_SETTINGS, [$proposal->submissionId], ['section' => $section, 'saved' => 1] + $extra);
@@ -223,6 +339,19 @@ class VolumeSettingsHandler extends Handler
             'saved' => $extra['saved'] ?? false,
             'moved' => $extra['moved'] ?? null,
             'error' => $extra['error'] ?? null,
+            'sent' => $extra['sent'] ?? null,
+            'fileRows' => array_map(fn ($row) => [
+                'id' => (int) $row->volume_file_id,
+                'label' => (string) $row->label,
+                'name' => (string) $row->original_name,
+                'date' => substr((string) $row->date_uploaded, 0, 10),
+                'url' => $request->url(null, OmpCollectionManagerPlugin::PAGE, VolumePageHandler::OP_FILE, [VolumePageHandler::FILE_BY_BOOK, $bookId, (int) $row->volume_file_id]),
+            ], (new VolumeFileRepository())->forBook($bookId)),
+            'fileExtensions' => '.' . implode(',.', self::FILE_EXTENSIONS),
+            'recipientCount' => $section === 'announcement' ? count((new AnnouncementSender())->recipients($proposal)) : 0,
+            'emailsSuppressed' => Mailer::emailsSuppressed((int) $request->getContext()->getId()),
+            'volumeFilesSection' => $this->plugin->getTemplateResource('volumeFilesSection.tpl'),
+            'volumeAnnouncementSection' => $this->plugin->getTemplateResource('volumeAnnouncementSection.tpl'),
         ]);
 
         return $this->show($request, 'volumeSettings.tpl', $proposal, self::OP_SETTINGS, $vars);

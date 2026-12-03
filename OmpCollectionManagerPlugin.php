@@ -21,6 +21,7 @@ use APP\plugins\generic\ompCollectionManager\classes\BackendMenu;
 use APP\plugins\generic\ompCollectionManager\classes\ChapterEmailPolicy;
 use APP\plugins\generic\ompCollectionManager\classes\ChapterSubmissionRepository;
 use APP\plugins\generic\ompCollectionManager\mailables\ChapterInvitation;
+use APP\plugins\generic\ompCollectionManager\mailables\VolumeAnnouncement;
 use APP\plugins\generic\ompCollectionManager\pages\ChapterHandler;
 use APP\plugins\generic\ompCollectionManager\pages\ProposalHandler;
 use APP\plugins\generic\ompCollectionManager\pages\VolumeHandler;
@@ -63,6 +64,7 @@ class OmpCollectionManagerPlugin extends GenericPlugin
     public function registerMailable(string $hookName, array $args): bool
     {
         $args[0]->push(ChapterInvitation::class);
+        $args[0]->push(VolumeAnnouncement::class);
 
         return false;
     }

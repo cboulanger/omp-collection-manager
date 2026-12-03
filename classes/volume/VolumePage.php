@@ -128,6 +128,7 @@ class VolumePage
             },
             'deadline' => $row->state?->deadline,
             'daysLeft' => $row->daysLeft(),
+            'daysOverdue' => $row->daysLeft() !== null && $row->daysLeft() < 0 ? -$row->daysLeft() : 0,
             'overdue' => $row->isOverdue(),
             'url' => $chapterUrl,
         ];

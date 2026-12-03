@@ -39,13 +39,15 @@ class ChapterInvitation extends Mailable
     protected string $chapterTitle;
     protected string $chapterDeadline;
     protected string $invitationUrl;
+    protected string $volumePageUrl;
 
     public function __construct(
         Context $context,
         string $authorName,
         string $chapterTitle,
         string $chapterDeadline,
-        string $invitationUrl
+        string $invitationUrl,
+        string $volumePageUrl = ''
     ) {
         parent::__construct([$context]);
 
@@ -54,6 +56,7 @@ class ChapterInvitation extends Mailable
         $this->chapterTitle = $chapterTitle;
         $this->chapterDeadline = $chapterDeadline;
         $this->invitationUrl = $invitationUrl;
+        $this->volumePageUrl = $volumePageUrl;
     }
 
     public function setData(?string $locale = null): void
@@ -65,6 +68,7 @@ class ChapterInvitation extends Mailable
             'chapterTitle' => $this->chapterTitle,
             'chapterDeadline' => $this->chapterDeadline,
             'chapterInvitationUrl' => $this->invitationUrl,
+            'volumePageUrl' => $this->volumePageUrl,
         ]);
     }
 }

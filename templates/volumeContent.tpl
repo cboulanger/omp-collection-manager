@@ -19,7 +19,7 @@
 				<span class="ocm-pill tone-{if $ownChapter.overdue}late{else}{$ownChapter.tone}{/if}">{$ownChapter.statusLabel|escape}</span>
 				{if $ownChapter.deadline}
 					<span class="ocm-note">{translate key="plugins.generic.ompCollectionManager.chapter.deadline"}: <strong>{$ownChapter.deadline|escape}</strong>
-					{if $ownChapter.daysLeft !== null}· {if $ownChapter.daysLeft < 0}{translate key="plugins.generic.ompCollectionManager.board.overdue" days=$ownChapter.daysLeft|abs}{else}{translate key="plugins.generic.ompCollectionManager.volumePage.daysLeft" days=$ownChapter.daysLeft}{/if}{/if}</span>
+					{if $ownChapter.daysLeft !== null}· {if $ownChapter.daysLeft < 0}{translate key="plugins.generic.ompCollectionManager.board.overdue" days=$ownChapter.daysOverdue}{else}{translate key="plugins.generic.ompCollectionManager.volumePage.daysLeft" days=$ownChapter.daysLeft}{/if}{/if}</span>
 				{/if}
 			</div>
 			{if $ownChapter.url}<a class="ocm-btn pri" href="{$ownChapter.url|escape}">{translate key="plugins.generic.ompCollectionManager.volumePage.openChapter"}</a>{/if}

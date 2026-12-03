@@ -222,7 +222,8 @@ class ProposalHandler extends Handler
                     (string) $author->getFullName(),
                     $title,
                     (string) $state->deadline,
-                    $request->url($context->getPath(), OmpCollectionManagerPlugin::PAGE, 'chapter', [$chapterUser->linkKey])
+                    $request->url($context->getPath(), OmpCollectionManagerPlugin::PAGE, 'chapter', [$chapterUser->linkKey]),
+                    $request->url($context->getPath(), OmpCollectionManagerPlugin::PAGE, VolumePageHandler::OP_ABOUT, [$chapterUser->linkKey])
                 );
                 $sentCount += $mailer->sendEditorApproved(
                     $mailable,

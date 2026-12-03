@@ -55,6 +55,12 @@ msgstr "Chapter invitation"
 msgid "mailable.ocmChapterInvitation.description"
 msgstr "Invites a chapter author to submit a chapter, with a one-click link to their chapter page."
 
+msgid "mailable.ocmVolumeAnnouncement.name"
+msgstr "Volume announcement"
+
+msgid "mailable.ocmVolumeAnnouncement.description"
+msgstr "Sends an announcement of the volume editors to the chapter authors who have already been invited, with a link to the volume page."
+
 msgid "plugins.generic.ompCollectionManager.proposals.title"
 msgstr "Proposals"
 
@@ -643,3 +649,57 @@ msgstr "Show the author names in the table of contents"
 
 msgid "plugins.generic.ompCollectionManager.settings.visibility.invited"
 msgstr "Invited authors can always open the volume page through their personal link, also before they create an account."
+
+msgid "plugins.generic.ompCollectionManager.settings.files.intro"
+msgstr "Files the authors can download from the volume page, such as the Word template, the style sheet or a citation style (.csl)."
+
+msgid "plugins.generic.ompCollectionManager.settings.files.label"
+msgstr "Name shown to authors"
+
+msgid "plugins.generic.ompCollectionManager.settings.files.labelExample"
+msgstr "e.g. Word template"
+
+msgid "plugins.generic.ompCollectionManager.settings.files.file"
+msgstr "File"
+
+msgid "plugins.generic.ompCollectionManager.settings.files.replace"
+msgstr "Replace"
+
+msgid "plugins.generic.ompCollectionManager.settings.files.saveLabels"
+msgstr "Save names"
+
+msgid "plugins.generic.ompCollectionManager.settings.files.add"
+msgstr "Add a file"
+
+msgid "plugins.generic.ompCollectionManager.settings.files.upload"
+msgstr "Upload"
+
+msgid "plugins.generic.ompCollectionManager.settings.files.labelMissing"
+msgstr "Please give the file a name."
+
+msgid "plugins.generic.ompCollectionManager.settings.announcement.body"
+msgstr "Message at the top of the volume page"
+
+msgid "plugins.generic.ompCollectionManager.settings.announcement.help"
+msgstr "Publishing replaces the current announcement; earlier ones stay visible in a collapsed list."
+
+msgid "plugins.generic.ompCollectionManager.settings.announcement.email"
+msgstr "Also email it to the chapter authors ({$number} recipients)"
+
+msgid "plugins.generic.ompCollectionManager.settings.announcement.emailHelp"
+msgstr "Only authors who have already been invited get the email, one message each and without copies to others."
+
+msgid "plugins.generic.ompCollectionManager.settings.announcement.publish"
+msgstr "Publish"
+
+msgid "plugins.generic.ompCollectionManager.settings.announcement.current"
+msgstr "Current announcement"
+
+msgid "plugins.generic.ompCollectionManager.settings.announcement.empty"
+msgstr "The announcement is empty."
+
+msgid "plugins.generic.ompCollectionManager.settings.announcement.sent"
+msgstr "{$number} emails were sent."
+
+msgid "plugins.generic.ompCollectionManager.settings.announcement.suppressed"
+msgstr "Email delivery is switched off for this press: the messages were logged, not sent."

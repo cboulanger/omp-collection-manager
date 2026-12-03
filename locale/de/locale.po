@@ -55,6 +55,12 @@ msgstr "Einladung zu einem Kapitel"
 msgid "mailable.ocmChapterInvitation.description"
 msgstr "Lädt eine Kapitelautorin oder einen Kapitelautor ein, ein Kapitel einzureichen, mit einem persönlichen Link zur Kapitelseite."
 
+msgid "mailable.ocmVolumeAnnouncement.name"
+msgstr "Mitteilung zum Sammelband"
+
+msgid "mailable.ocmVolumeAnnouncement.description"
+msgstr "Schickt eine Mitteilung der Herausgeber/innen an die bereits eingeladenen Kapitelautor/innen, mit einem Link zur Seite des Bandes."
+
 msgid "plugins.generic.ompCollectionManager.proposals.title"
 msgstr "Exposés"
 
@@ -642,3 +648,57 @@ msgstr "Im Inhaltsverzeichnis die Namen der Autor/innen zeigen"
 
 msgid "plugins.generic.ompCollectionManager.settings.visibility.invited"
 msgstr "Eingeladene Autor/innen können die Seite des Bandes immer über ihren persönlichen Link öffnen, auch bevor sie ein Konto anlegen."
+
+msgid "plugins.generic.ompCollectionManager.settings.files.intro"
+msgstr "Dateien, die die Autor/innen auf der Seite des Bandes herunterladen können, etwa die Word-Vorlage, das Stylesheet oder ein Zitierstil (.csl)."
+
+msgid "plugins.generic.ompCollectionManager.settings.files.label"
+msgstr "Bezeichnung für die Autor/innen"
+
+msgid "plugins.generic.ompCollectionManager.settings.files.labelExample"
+msgstr "z. B. Word-Vorlage"
+
+msgid "plugins.generic.ompCollectionManager.settings.files.file"
+msgstr "Datei"
+
+msgid "plugins.generic.ompCollectionManager.settings.files.replace"
+msgstr "Ersetzen"
+
+msgid "plugins.generic.ompCollectionManager.settings.files.saveLabels"
+msgstr "Bezeichnungen speichern"
+
+msgid "plugins.generic.ompCollectionManager.settings.files.add"
+msgstr "Datei hinzufügen"
+
+msgid "plugins.generic.ompCollectionManager.settings.files.upload"
+msgstr "Hochladen"
+
+msgid "plugins.generic.ompCollectionManager.settings.files.labelMissing"
+msgstr "Bitte geben Sie der Datei eine Bezeichnung."
+
+msgid "plugins.generic.ompCollectionManager.settings.announcement.body"
+msgstr "Mitteilung oben auf der Seite des Bandes"
+
+msgid "plugins.generic.ompCollectionManager.settings.announcement.help"
+msgstr "Eine neue Mitteilung ersetzt die aktuelle; frühere bleiben in einer eingeklappten Liste sichtbar."
+
+msgid "plugins.generic.ompCollectionManager.settings.announcement.email"
+msgstr "Auch per E-Mail an die Kapitelautor/innen schicken ({$number} Empfänger/innen)"
+
+msgid "plugins.generic.ompCollectionManager.settings.announcement.emailHelp"
+msgstr "Die E-Mail erhalten nur bereits eingeladene Autor/innen, jede/r eine eigene Nachricht ohne Kopie an andere."
+
+msgid "plugins.generic.ompCollectionManager.settings.announcement.publish"
+msgstr "Veröffentlichen"
+
+msgid "plugins.generic.ompCollectionManager.settings.announcement.current"
+msgstr "Aktuelle Mitteilung"
+
+msgid "plugins.generic.ompCollectionManager.settings.announcement.empty"
+msgstr "Die Mitteilung ist leer."
+
+msgid "plugins.generic.ompCollectionManager.settings.announcement.sent"
+msgstr "{$number} E-Mails wurden verschickt."
+
+msgid "plugins.generic.ompCollectionManager.settings.announcement.suppressed"
+msgstr "Der E-Mail-Versand ist für diesen Verlag abgeschaltet: Die Nachrichten wurden protokolliert, aber nicht verschickt."
