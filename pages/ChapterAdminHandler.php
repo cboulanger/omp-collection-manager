@@ -114,7 +114,7 @@ class ChapterAdminHandler extends VolumeHandler
             'workflowUrl' => $chapterSubmission
                 ? Repo::submission()->getWorkflowUrlByUserRoles($chapterSubmission, (int) $request->getUser()->getId())
                 : null,
-            'sent' => (string) $request->getUserVar('sent'),
+            'sent' => $this->sentName($authors, (int) $request->getUserVar('sentTo')),
             'suppressed' => (bool) $request->getUserVar('suppressed'),
             'saved' => (string) $request->getUserVar('saved'),
             'error' => preg_replace('/\W/', '', (string) $request->getUserVar('error')),
@@ -197,12 +197,12 @@ class ChapterAdminHandler extends VolumeHandler
             InvitationText::toHtml($body)
         );
 
-        $params = ['sent' => (string) $author->getFullName()];
+        $params = ['sentTo' => $chapterUser->id];
         if (Mailer::emailsSuppressed((int) $context->getId())) {
             $params['suppressed'] = 1;
         }
         $target = $chapterId;
-        if ($request->getUserVar('next')) {
+        if ($request->getUserVar('next') && $this->allInvited($chapterId)) {
             $index = array_search($row, $rows, true);
             $target = $index !== false && isset($rows[$index + 1]) ? $rows[$index + 1]->chapterId : $chapterId;
         }
@@ -313,6 +313,36 @@ class ChapterAdminHandler extends VolumeHandler
         }
 
         return $authors;
+    }
+
+    /**
+     * Whether every author of the chapter who has an email address has been
+     * sent an invitation. Until then, "then open the next chapter" stays on
+     * this chapter, so a co-author is not skipped.
+     */
+    protected function allInvited(int $chapterId): bool
+    {
+        $log = new EmailLogRepository();
+        foreach ((new ChapterUserRepository())->getForChapter($chapterId) as $chapterUser) {
+            $email = trim((string) Repo::author()->get($chapterUser->authorId)?->getEmail());
+            if ($email !== '' && !$log->wasSent(EmailLogRepository::EVENT_INVITATION, $chapterId, $email)) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    /** The name of the author an invitation was just sent to, for the notice. */
+    protected function sentName(array $authors, int $chapterUserId): string
+    {
+        foreach ($authors as $author) {
+            if ($author['chapterUserId'] === $chapterUserId) {
+                return $author['name'];
+            }
+        }
+
+        return '';
     }
 
     /** Why an invitation can't be sent now, as a locale key suffix, or null. */

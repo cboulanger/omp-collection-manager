@@ -65,7 +65,8 @@ class InvitationText
         $html = '';
         foreach ($paragraphs as $paragraph) {
             $escaped = htmlspecialchars(trim($paragraph), ENT_QUOTES, 'UTF-8');
-            $linked = preg_replace('#https?://[^\s<]+#', '<a href="$0">$0</a>', $escaped);
+            // Punctuation that ends a sentence is not part of the address.
+            $linked = preg_replace('#https?://[^\s<]*[^\s<.,;:!?)\]]#', '<a href="$0">$0</a>', $escaped);
             $html .= '<p>' . str_replace("\n", '<br>', $linked) . '</p>';
         }
 

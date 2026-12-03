@@ -23,7 +23,7 @@
 	</div>
 
 	{if $sent}
-		<div class="ocm-notice">{if $suppressed}{translate key="plugins.generic.ompCollectionManager.chapterAdmin.sentSuppressed" name=$sent}{else}{translate key="plugins.generic.ompCollectionManager.chapterAdmin.sent" name=$sent}{/if}</div>
+		<div class="ocm-notice">{if $suppressed}{translate key="plugins.generic.ompCollectionManager.chapterAdmin.sentSuppressed" name=$sent|escape}{else}{translate key="plugins.generic.ompCollectionManager.chapterAdmin.sent" name=$sent|escape}{/if}</div>
 	{/if}
 	{if $saved}<div class="ocm-notice">{translate key="plugins.generic.ompCollectionManager.chapterAdmin.saved.$saved"}</div>{/if}
 	{if $error}<div class="ocm-notice err">{translate key="plugins.generic.ompCollectionManager.chapterAdmin.error.$error"}</div>{/if}
@@ -36,7 +36,7 @@
 					<div class="ocm-author">
 						<b>{$author.name|escape}</b><br>
 						{if $author.email}{$author.email|escape}{else}<span class="ocm-warn">{translate key="plugins.generic.ompCollectionManager.chapterAdmin.blocked.noEmail"}</span>{/if}<br>
-						<span class="ocm-note">{if $author.registered}{translate key="plugins.generic.ompCollectionManager.chapterAdmin.registered" date=$author.registered}{else}{translate key="plugins.generic.ompCollectionManager.chapterAdmin.noAccount"}{/if}</span>
+						<span class="ocm-note">{if $author.registered}{translate key="plugins.generic.ompCollectionManager.chapterAdmin.registered" date=$author.registered|escape}{else}{translate key="plugins.generic.ompCollectionManager.chapterAdmin.noAccount"}{/if}</span>
 					</div>
 				{foreachelse}
 					<p class="ocm-note">{translate key="plugins.generic.ompCollectionManager.chapterAdmin.noAuthors"}</p>
@@ -58,7 +58,7 @@
 						<input type="date" name="deadline" value="{$deadlineValue|escape}">
 						<button type="submit" class="ocm-btn">{translate key="common.save"}</button>
 					</form>
-					<p class="ocm-note">{if $volumeDeadline}{translate key="plugins.generic.ompCollectionManager.chapterAdmin.deadlineHint" deadline=$volumeDeadline}{else}{translate key="plugins.generic.ompCollectionManager.chapterAdmin.deadlineHintNone"}{/if}</p>
+					<p class="ocm-note">{if $volumeDeadline}{translate key="plugins.generic.ompCollectionManager.chapterAdmin.deadlineHint" deadline=$volumeDeadline|escape}{else}{translate key="plugins.generic.ompCollectionManager.chapterAdmin.deadlineHintNone"}{/if}</p>
 				</details>
 			</section>
 
@@ -79,7 +79,7 @@
 					{foreach from=$history item=entry}
 						<li>
 							<span class="ocm-note">{if $entry.date}{$entry.date|escape}{else}{translate key="plugins.generic.ompCollectionManager.chapterAdmin.history.noDate"}{/if}</span>
-							{$entry.label|escape}{if $entry.who} · {$entry.who|escape}{/if}{if $entry.sender} · {translate key="plugins.generic.ompCollectionManager.chapterAdmin.history.by" name=$entry.sender}{/if}{if $entry.suppressed} · <i>{translate key="plugins.generic.ompCollectionManager.chapterAdmin.history.suppressed"}</i>{/if}
+							{$entry.label|escape}{if $entry.who} · {$entry.who|escape}{/if}{if $entry.sender} · {translate key="plugins.generic.ompCollectionManager.chapterAdmin.history.by" name=$entry.sender|escape}{/if}{if $entry.suppressed} · <i>{translate key="plugins.generic.ompCollectionManager.chapterAdmin.history.suppressed"}</i>{/if}
 						</li>
 					{foreachelse}
 						<li class="ocm-note">{translate key="plugins.generic.ompCollectionManager.chapterAdmin.history.empty"}</li>

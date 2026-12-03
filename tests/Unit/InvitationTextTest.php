@@ -51,6 +51,14 @@ class InvitationTextTest extends TestCase
         $this->assertSame('<p>&lt;script&gt;&amp;</p>', InvitationText::toHtml('<script>&'));
     }
 
+    public function testToHtmlLeavesTrailingPunctuationOutOfLinks(): void
+    {
+        $this->assertSame(
+            '<p>See <a href="https://e.org/a">https://e.org/a</a>. Or (<a href="https://e.org/b">https://e.org/b</a>), <a href="https://e.org/c?x=1">https://e.org/c?x=1</a>!</p>',
+            InvitationText::toHtml('See https://e.org/a. Or (https://e.org/b), https://e.org/c?x=1!')
+        );
+    }
+
     public function testToHtmlHandlesWindowsNewlines(): void
     {
         $this->assertSame('<p>A</p><p>B</p>', InvitationText::toHtml("A\r\n\r\nB"));
