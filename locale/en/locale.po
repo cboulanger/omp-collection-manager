@@ -979,3 +979,18 @@ msgstr "Record"
 
 msgid "plugins.generic.ompCollectionManager.chapterAdmin.history.message"
 msgstr "Message"
+
+msgid "plugins.generic.ompCollectionManager.chapterAdmin.history.overdue"
+msgstr "Overdue reminder"
+
+msgid "mailable.ocmChapterReminder.name"
+msgstr "Chapter deadline reminder"
+
+msgid "mailable.ocmChapterReminder.description"
+msgstr "Sent automatically to a chapter author 14 days before the chapter deadline."
+
+msgid "mailable.ocmChapterOverdue.name"
+msgstr "Chapter overdue reminder"
+
+msgid "mailable.ocmChapterOverdue.description"
+msgstr "Sent automatically to a chapter author the day after a missed chapter deadline, then every 14 days, at most three times."

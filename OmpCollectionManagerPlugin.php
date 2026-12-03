@@ -22,6 +22,8 @@ use APP\plugins\generic\ompCollectionManager\classes\ChapterEmailPolicy;
 use APP\plugins\generic\ompCollectionManager\classes\ChapterSubmissionRepository;
 use APP\plugins\generic\ompCollectionManager\mailables\ChapterInvitation;
 use APP\plugins\generic\ompCollectionManager\mailables\ChapterMessage;
+use APP\plugins\generic\ompCollectionManager\mailables\ChapterOverdueReminder;
+use APP\plugins\generic\ompCollectionManager\mailables\ChapterReminder;
 use APP\plugins\generic\ompCollectionManager\mailables\VolumeAnnouncement;
 use APP\plugins\generic\ompCollectionManager\pages\ChapterAdminHandler;
 use APP\plugins\generic\ompCollectionManager\pages\ChapterHandler;
@@ -68,6 +70,8 @@ class OmpCollectionManagerPlugin extends GenericPlugin
         $args[0]->push(ChapterInvitation::class);
         $args[0]->push(VolumeAnnouncement::class);
         $args[0]->push(ChapterMessage::class);
+        $args[0]->push(ChapterReminder::class);
+        $args[0]->push(ChapterOverdueReminder::class);
 
         return false;
     }
@@ -203,6 +207,14 @@ class OmpCollectionManagerPlugin extends GenericPlugin
             $file = $this->getInstallEmailTemplatesFile();
             foreach (['OCM_CHAPTER_INVITATION', 'OCM_CHAPTER_MESSAGE', 'OCM_VOLUME_ANNOUNCEMENT'] as $key) {
                 $dao->installEmailTemplates($file, [], $key, false);
+            }
+        }
+        if ($installed < 6) {
+            // The deadline reminders.
+            $dao = Repo::emailTemplate()->dao;
+            $file = $this->getInstallEmailTemplatesFile();
+            foreach (['OCM_CHAPTER_REMINDER', 'OCM_CHAPTER_OVERDUE'] as $key) {
+                $dao->installEmailTemplates($file, [], $key, true);
             }
         }
         (new OcmSchemaMigration())->up();

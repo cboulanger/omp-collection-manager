@@ -20,6 +20,7 @@ class EmailLogRepository
 {
     public const EVENT_INVITATION = 'chapter_invitation';
     public const EVENT_REMINDER = 'chapter_reminder';
+    public const EVENT_OVERDUE = 'chapter_overdue';
     public const EVENT_DECLINE = 'chapter_declined';
     public const EVENT_CANCEL = 'chapter_cancelled';
     public const EVENT_ANNOUNCEMENT = 'volume_announcement';

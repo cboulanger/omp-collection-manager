@@ -24,6 +24,7 @@ class ChapterHistory
     public const LOG_EVENTS = [
         'chapter_invitation' => 'invitation',
         'chapter_reminder' => 'reminder',
+        'chapter_overdue' => 'overdue',
         'chapter_declined' => 'declined',
         'chapter_cancelled' => 'cancelled',
         'volume_announcement' => 'announcement',

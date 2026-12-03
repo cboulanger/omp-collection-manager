@@ -59,3 +59,33 @@ msgstr ""
 "<p><a href=\"{$chapterUrl}\">Open your chapter page</a></p>"
 "<p>Kind regards,</p>"
 "{$signature}"
+
+msgid "emails.ocmChapterReminder.name"
+msgstr "Chapter deadline reminder"
+
+msgid "emails.ocmChapterReminder.subject"
+msgstr "Reminder: your chapter \"{$chapterTitle}\" is due on {$chapterDeadline}"
+
+msgid "emails.ocmChapterReminder.body"
+msgstr ""
+"<p>Dear {$authorName},</p>"
+"<p>This is a friendly reminder that the first version of your chapter “{$chapterTitle}” for “{$bookTitle}” is due on {$chapterDeadline}.</p>"
+"<p>You can upload it on your chapter page:<br>"
+"<a href=\"{$chapterUrl}\">Open your chapter page</a></p>"
+"<p>If you need more time or have a question, please reply to this email.</p>"
+"<p>Kind regards,<br>The editors of “{$bookTitle}”<br>{$contextName}</p>"
+
+msgid "emails.ocmChapterOverdue.name"
+msgstr "Chapter overdue reminder"
+
+msgid "emails.ocmChapterOverdue.subject"
+msgstr "Your chapter \"{$chapterTitle}\" was due on {$chapterDeadline}"
+
+msgid "emails.ocmChapterOverdue.body"
+msgstr ""
+"<p>Dear {$authorName},</p>"
+"<p>The first version of your chapter “{$chapterTitle}” for “{$bookTitle}” was due on {$chapterDeadline}, and we have not received it yet.</p>"
+"<p>You can upload it on your chapter page:<br>"
+"<a href=\"{$chapterUrl}\">Open your chapter page</a></p>"
+"<p>Please reply to this email to let us know when we can expect it, or whether anything is in the way.</p>"
+"<p>Kind regards,<br>The editors of “{$bookTitle}”<br>{$contextName}</p>"

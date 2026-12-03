@@ -59,3 +59,33 @@ msgstr ""
 "<p><a href=\"{$chapterUrl}\">Ihre Kapitelseite öffnen</a></p>"
 "<p>Mit freundlichen Grüßen</p>"
 "{$signature}"
+
+msgid "emails.ocmChapterReminder.name"
+msgstr "Erinnerung an die Kapitelfrist"
+
+msgid "emails.ocmChapterReminder.subject"
+msgstr "Erinnerung: Ihr Kapitel „{$chapterTitle}“ ist am {$chapterDeadline} fällig"
+
+msgid "emails.ocmChapterReminder.body"
+msgstr ""
+"<p>Liebe/r {$authorName},</p>"
+"<p>wir möchten Sie freundlich daran erinnern, dass die erste Fassung Ihres Kapitels „{$chapterTitle}“ für „{$bookTitle}“ am {$chapterDeadline} fällig ist.</p>"
+"<p>Sie können sie auf Ihrer Kapitelseite hochladen:<br>"
+"<a href=\"{$chapterUrl}\">Ihre Kapitelseite öffnen</a></p>"
+"<p>Wenn Sie mehr Zeit brauchen oder eine Frage haben, antworten Sie bitte einfach auf diese E-Mail.</p>"
+"<p>Mit freundlichen Grüßen<br>Die Herausgeber*innen von „{$bookTitle}“<br>{$contextName}</p>"
+
+msgid "emails.ocmChapterOverdue.name"
+msgstr "Erinnerung an ein überfälliges Kapitel"
+
+msgid "emails.ocmChapterOverdue.subject"
+msgstr "Ihr Kapitel „{$chapterTitle}“ war am {$chapterDeadline} fällig"
+
+msgid "emails.ocmChapterOverdue.body"
+msgstr ""
+"<p>Liebe/r {$authorName},</p>"
+"<p>die erste Fassung Ihres Kapitels „{$chapterTitle}“ für „{$bookTitle}“ war am {$chapterDeadline} fällig, und sie ist bei uns noch nicht eingegangen.</p>"
+"<p>Sie können sie auf Ihrer Kapitelseite hochladen:<br>"
+"<a href=\"{$chapterUrl}\">Ihre Kapitelseite öffnen</a></p>"
+"<p>Bitte antworten Sie auf diese E-Mail und lassen Sie uns wissen, wann wir mit dem Kapitel rechnen können oder ob etwas im Weg steht.</p>"
+"<p>Mit freundlichen Grüßen<br>Die Herausgeber*innen von „{$bookTitle}“<br>{$contextName}</p>"

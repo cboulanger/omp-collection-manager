@@ -21,7 +21,7 @@ use Illuminate\Support\Facades\Schema;
 
 class OcmSchemaMigration extends Migration
 {
-    public const SCHEMA_VERSION = 5;
+    public const SCHEMA_VERSION = 6;
 
     public const PLUGIN_NAME = 'ompcollectionmanagerplugin';
 

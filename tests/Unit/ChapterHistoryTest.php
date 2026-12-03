@@ -81,4 +81,13 @@ class ChapterHistoryTest extends TestCase
         $history = ChapterHistory::build([], [], '2026-12-05 10:00:00', null);
         $this->assertSame(['declinedState'], array_column($history, 'event'));
     }
+
+    public function testOverdueReminder(): void
+    {
+        $row = $this->log('chapter_overdue', '2027-04-01 06:00:00');
+        $row->sent_by = null;
+        $history = ChapterHistory::build([$row], [], null, null);
+        $this->assertSame('overdue', $history[0]['event']);
+        $this->assertNull($history[0]['sentBy']);
+    }
 }

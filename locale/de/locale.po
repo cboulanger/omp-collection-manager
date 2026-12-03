@@ -978,3 +978,18 @@ msgstr "Eintrag"
 
 msgid "plugins.generic.ompCollectionManager.chapterAdmin.history.message"
 msgstr "Nachricht"
+
+msgid "plugins.generic.ompCollectionManager.chapterAdmin.history.overdue"
+msgstr "Erinnerung (überfällig)"
+
+msgid "mailable.ocmChapterReminder.name"
+msgstr "Erinnerung an die Kapitelfrist"
+
+msgid "mailable.ocmChapterReminder.description"
+msgstr "Geht automatisch 14 Tage vor der Kapitelfrist an eine Kapitelautorin oder einen Kapitelautor."
+
+msgid "mailable.ocmChapterOverdue.name"
+msgstr "Erinnerung an ein überfälliges Kapitel"
+
+msgid "mailable.ocmChapterOverdue.description"
+msgstr "Geht automatisch am Tag nach einer verpassten Kapitelfrist an die Autorin oder den Autor, danach alle 14 Tage, höchstens dreimal."
