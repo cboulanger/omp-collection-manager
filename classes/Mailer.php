@@ -48,9 +48,12 @@ class Mailer
         array $recipients,
         string $event,
         ?int $submissionId = null,
-        ?int $chapterId = null
+        ?int $chapterId = null,
+        ?string $subject = null,
+        ?string $bodyHtml = null
     ): int {
-        return $this->dispatch(true, false, $mailable, $recipients, $event, $submissionId, $chapterId);
+        // An editor may send an edited text; it replaces the template's.
+        return $this->dispatch(true, false, $mailable, $recipients, $event, $submissionId, $chapterId, $subject, $bodyHtml);
     }
 
     public function sendAutomaticReminder(
@@ -70,7 +73,9 @@ class Mailer
         array $recipients,
         string $event,
         ?int $submissionId,
-        ?int $chapterId
+        ?int $chapterId,
+        ?string $subject = null,
+        ?string $bodyHtml = null
     ): int {
         $suppressed = self::emailsSuppressed($this->contextId);
         $recipients = array_values(array_filter(
@@ -104,8 +109,8 @@ class Mailer
                 $this->log->log($event, $email, true, $mailable::class, $this->sentBy, $submissionId, $chapterId);
                 continue;
             }
-            $mailable->subject((string) $template->getLocalizedData('subject'));
-            $mailable->body((string) $template->getLocalizedData('body'));
+            $mailable->subject($subject ?? (string) $template->getLocalizedData('subject'));
+            $mailable->body($bodyHtml ?? (string) $template->getLocalizedData('body'));
             $sender = $this->sentBy ? Repo::user()->get($this->sentBy) : null;
             if ($sender) {
                 $mailable->sender($sender);

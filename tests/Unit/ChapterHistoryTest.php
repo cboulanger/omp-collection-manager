@@ -40,6 +40,12 @@ class ChapterHistoryTest extends TestCase
         $this->assertNull($history[1]['date']);
     }
 
+    public function testAnnouncementIsNamed(): void
+    {
+        $history = ChapterHistory::build([$this->log('volume_announcement', '2026-12-06 10:00:00')], [], null, null);
+        $this->assertSame('announcement', $history[0]['event']);
+    }
+
     public function testStateDates(): void
     {
         $history = ChapterHistory::build([], [], '2026-12-05 10:00:00', null);

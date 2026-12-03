@@ -26,6 +26,7 @@ class ChapterHistory
         'chapter_reminder' => 'reminder',
         'chapter_declined' => 'declined',
         'chapter_cancelled' => 'cancelled',
+        'volume_announcement' => 'announcement',
     ];
 
     /**
