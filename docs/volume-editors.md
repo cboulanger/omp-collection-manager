@@ -19,14 +19,15 @@ volume editor is the account `fxvoled`.
 3. [Your volumes](#your-volumes)
 4. [The chapters board](#the-chapters-board)
 5. [Inviting the chapter authors](#inviting-the-chapter-authors)
-6. [While the authors write](#while-the-authors-write)
-7. [A chapter arrives](#a-chapter-arrives)
-8. [Reviewing a chapter](#reviewing-a-chapter)
-9. [Deciding on a chapter](#deciding-on-a-chapter)
-10. [Revisions](#revisions)
-11. [Bringing the chapters into the book](#bringing-the-chapters-into-the-book)
-12. [What the chapter authors see](#what-the-chapter-authors-see)
-13. [Emails](#emails)
+6. [The volume page](#the-volume-page)
+7. [While the authors write](#while-the-authors-write)
+8. [A chapter arrives](#a-chapter-arrives)
+9. [Reviewing a chapter](#reviewing-a-chapter)
+10. [Deciding on a chapter](#deciding-on-a-chapter)
+11. [Revisions](#revisions)
+12. [Bringing the chapters into the book](#bringing-the-chapters-into-the-book)
+13. [What the chapter authors see](#what-the-chapter-authors-see)
+14. [Emails](#emails)
 
 ## Before you start
 
@@ -137,6 +138,51 @@ log in.
 
 An author who does not want to contribute can decline from the link. The
 chapter then moves to Closed.
+
+## The volume page
+
+The volume page collects everything a chapter author needs in one place:
+the timeline, the author guidelines, your announcements, the downloads, who
+the volume editors are, and how far the volume has come. Authors reach it
+through **About this volume** on their chapter page, or through the link in
+their invitation. Invited authors can read it before they create an account,
+so they can decide whether to accept. The page is not public: only the
+volume's chapter authors and its editors can open it.
+
+![The volume page as a chapter author sees it](images/volume-editors/13-volume-page.png)
+
+"Where the volume stands" shows how many chapters are not started yet, being
+written or revised, in review, and accepted. It names no chapter and no
+author, and it leaves out declined and withdrawn chapters.
+
+Your volume has three tabs: **Chapters** (the board), **Volume page** (the
+page as the authors see it) and **Settings**, where you edit what the page
+shows:
+
+| Section | What you set |
+| --- | --- |
+| From the book | Nothing: title, series, editors, abstract and keywords come from the book. **Edit in the book workflow** opens the book. |
+| Timeline | The milestones, each with a date (`YYYY-MM-DD`) or a text such as "Autumn 2027". Mark one milestone as the **chapter deadline**. |
+| Author guidelines | Length, language, citation style, abstract and keywords, file format, figures, licence, review, house style notes, a contact for questions. A citation style from the list adds a link to its file for Zotero and other reference managers. |
+| Downloads | Files for the authors, such as the Word template, a style sheet or a `.csl` citation style. |
+| Announcement | A message at the top of the page. It can also go to the authors by email. |
+| Visibility | Whether the authors see the progress counts and the table of contents, and whether it shows author names. |
+
+![The timeline in the volume settings](images/volume-editors/14-volume-settings.png)
+
+The milestone you mark as the chapter deadline becomes the deadline of the
+volume. When you change it, **Also move the deadline of chapters that follow
+the volume deadline** gives the new date to every chapter that has no
+deadline of its own and is not delivered yet. A chapter whose deadline you
+or the press set to a different date keeps it. Reminders then refer to the
+new date. You can also leave every milestone unmarked; the chapter deadlines
+then stay as they are.
+
+An announcement sent by email goes only to authors who have already
+received their invitation, one message each. Authors of declined or
+withdrawn chapters don't get it.
+
+Press managers can open and change these settings too.
 
 ## While the authors write
 
@@ -251,7 +297,8 @@ leads to a chapter page with:
 - the upload for the first version, and later for revisions;
 - the reviews you shared with them;
 - their files;
-- a link to the discussions with you, and buttons to decline or withdraw.
+- a link to the discussions with you, and buttons to decline or withdraw;
+- a link to the [volume page](#the-volume-page).
 
 ![The chapter page of an author asked for revisions](images/volume-editors/11-author-page.png)
 
@@ -261,7 +308,8 @@ Every email the plugin sends follows three rules:
 
 - Chapter authors get no email from the press before their chapter is part of
   an accepted proposal.
-- Every email is sent by an editor, except the deadline reminders.
+- Every email is sent by an editor, except the deadline reminders. This
+  includes announcements you choose to email from the volume settings.
 - An email to a chapter author never has other recipients in Cc or Bcc.
 
 The plugin enforces the third rule on the emails you send from the chapter

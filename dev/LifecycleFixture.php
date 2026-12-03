@@ -39,6 +39,11 @@ use APP\plugins\generic\ompCollectionManager\classes\EmailLogRepository;
 use APP\plugins\generic\ompCollectionManager\classes\Phase;
 use APP\plugins\generic\ompCollectionManager\classes\ProposalRepository;
 use APP\plugins\generic\ompCollectionManager\classes\ProposalWorkflow;
+use APP\plugins\generic\ompCollectionManager\classes\volume\AnnouncementRepository;
+use APP\plugins\generic\ompCollectionManager\classes\volume\Milestone;
+use APP\plugins\generic\ompCollectionManager\classes\volume\MilestoneRepository;
+use APP\plugins\generic\ompCollectionManager\classes\volume\VolumeFileRepository;
+use APP\plugins\generic\ompCollectionManager\classes\volume\VolumeSettingsRepository;
 use APP\plugins\generic\ompCollectionManager\classes\VolumeOverview;
 use APP\plugins\generic\ompCollectionManager\mailables\ChapterInvitation;
 use APP\plugins\generic\ompCollectionManager\OcmSchemaMigration;
@@ -287,6 +292,48 @@ class LifecycleFixture
                 $this->loginHint($chapterId, $index, $definition)
             );
         }
+
+        $this->createVolumePage($submissionId, $this->proposals->getById($proposal->id)->deadlineDefault);
+    }
+
+    /**
+     * What the volume editors keep on the volume page: timeline, guidelines,
+     * a download and an announcement.
+     */
+    protected function createVolumePage(int $submissionId, ?string $chapterDeadline): void
+    {
+        (new MilestoneRepository())->replace($submissionId, [
+            new Milestone(null, 0, 'Proposal accepted, invitations sent', $this->date(-40, 'Y-m-d'), null, false),
+            new Milestone(null, 1, 'First drafts due', $chapterDeadline, null, $chapterDeadline !== null),
+            new Milestone(null, 2, 'Reviews returned to the authors (approx.)', $this->date(100, 'Y-m-d'), null, false),
+            new Milestone(null, 3, 'Revised chapters due', $this->date(150, 'Y-m-d'), null, false),
+            new Milestone(null, 4, 'Final manuscripts, copyediting begins', $this->date(200, 'Y-m-d'), null, false),
+            new Milestone(null, 5, 'Planned publication', null, 'Autumn ' . $this->date(300, 'Y'), false),
+        ]);
+        (new VolumeSettingsRepository())->saveMany($submissionId, [
+            'guidelines.length' => '8,000–10,000 words including notes and references',
+            'guidelines.language' => 'English (British spelling)',
+            'guidelines.citationStyle' => 'chicago-notes',
+            'guidelines.citationNotes' => 'Full references in footnotes on first mention, short form afterwards. No separate bibliography.',
+            'guidelines.abstract' => 'Abstract of at most 150 words, 4–6 keywords',
+            'guidelines.fileFormat' => '.docx, using the volume template',
+            'guidelines.figures' => '300 dpi, as separate files; you clear the reproduction rights',
+            'guidelines.licence' => 'Open access, CC BY 4.0',
+            'guidelines.review' => 'Internal review by the volume editors, then double-blind external review',
+            'guidelines.houseStyle' => "Cite court decisions with their neutral citation where one exists.\nGive the original title of non-English sources, followed by an English translation in square brackets.\nUse gender-inclusive language.",
+            'contact' => 'Editorial assistant: Sam Doe, editorial@example.org',
+        ]);
+        $fileId = app()->get('file')->addFromString(
+            "Style sheet for Rivers, Rights and Rules\n\n1. Headings: at most three levels.\n2. Quotations over 40 words are set as block quotes.\n",
+            'contexts/' . $this->context->getId() . '/ocm/volumes/' . $submissionId . '/' . uniqid() . '.txt',
+            'text/plain'
+        );
+        (new VolumeFileRepository())->add($submissionId, $fileId, 'Style sheet', 'style-sheet.txt', $this->users[self::VOLUME_EDITOR]);
+        $announcements = new AnnouncementRepository();
+        $id = $announcements->post($submissionId, 'Welcome to the volume! All guidelines and dates are collected on this page.', $this->users[self::VOLUME_EDITOR]);
+        $this->backdate('ocm_volume_announcements', 'announcement_id', $id, ['date_posted' => -38]);
+        $id = $announcements->post($submissionId, "We will hold an online authors' workshop in about two months. Details follow by email.\nPlease use the style sheet below for headings and quotations.", $this->users[self::VOLUME_EDITOR]);
+        $this->backdate('ocm_volume_announcements', 'announcement_id', $id, ['date_posted' => -3]);
     }
 
     protected function createCompletedVolume(): void
