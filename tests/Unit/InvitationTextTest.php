@@ -70,4 +70,41 @@ class InvitationTextTest extends TestCase
     {
         $this->assertTrue(InvitationText::hasLink('<a href="https://x/?a=1&amp;k=abc123">x</a>', 'a=1&k=abc123'));
     }
+
+    public function testLinkifyBareUrl(): void
+    {
+        $this->assertSame(
+            '<p>here: <a href="https://x.org/c/abc">https://x.org/c/abc</a>.</p>',
+            InvitationText::linkify('<p>here: https://x.org/c/abc.</p>')
+        );
+    }
+
+    public function testLinkifyLeavesExistingLinks(): void
+    {
+        $html = '<p><a href="https://x.org/a">https://x.org/a</a> and <a href="https://x.org/b">page</a></p>';
+        $this->assertSame($html, InvitationText::linkify($html));
+    }
+
+    public function testBlocksToParagraphsDivs(): void
+    {
+        $this->assertSame(
+            'line one<p>line two</p><p>three</p>',
+            InvitationText::blocksToParagraphs('line one<div>line two</div><div dir="ltr">three</div>')
+        );
+    }
+
+    public function testBlocksToParagraphsHeadingsAndQuotes(): void
+    {
+        $this->assertSame(
+            '<p>Title</p><p>quoted</p>',
+            InvitationText::blocksToParagraphs('<h2 class="x">Title</h2><blockquote type="cite">quoted</blockquote>')
+        );
+    }
+
+    public function testBlocksToParagraphsSeparatesTableCells(): void
+    {
+        $out = InvitationText::blocksToParagraphs('<table><tr><td>a</td><td>b</td></tr></table>');
+        $this->assertStringContainsString('a </td>', $out);
+        $this->assertStringContainsString('<p><td>', $out);
+    }
 }

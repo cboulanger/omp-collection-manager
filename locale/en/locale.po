@@ -740,6 +740,12 @@ msgstr "Invitation sent to {$name}."
 msgid "plugins.generic.ompCollectionManager.chapterAdmin.sentSuppressed"
 msgstr "Emails are switched off for this press: the invitation to {$name} was only logged, not sent."
 
+msgid "plugins.generic.ompCollectionManager.chapterAdmin.sentMessage"
+msgstr "Message sent to {$name}."
+
+msgid "plugins.generic.ompCollectionManager.chapterAdmin.sentMessageSuppressed"
+msgstr "Emails are switched off for this press: the message to {$name} was only recorded, not sent."
+
 msgid "plugins.generic.ompCollectionManager.chapterAdmin.saved.deadline"
 msgstr "Deadline saved."
 

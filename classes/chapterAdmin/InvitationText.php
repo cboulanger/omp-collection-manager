@@ -77,6 +77,46 @@ class InvitationText
         return substr($html, 0, $pos + 4) . $paragraph . substr($html, $pos + 4);
     }
 
+    /**
+     * Turn bare web addresses in the text (not in tags, not inside a link)
+     * into links. Punctuation that ends a sentence is not part of the address.
+     */
+    public static function linkify(string $html): string
+    {
+        $parts = preg_split('/(<[^>]*>)/', $html, -1, PREG_SPLIT_DELIM_CAPTURE);
+        $inLink = 0;
+        foreach ($parts as $i => $part) {
+            if ($i % 2 === 1) {
+                if (preg_match('#^<a\b#i', $part)) {
+                    $inLink++;
+                } elseif (preg_match('#^</a\s*>#i', $part)) {
+                    $inLink = max(0, $inLink - 1);
+                }
+                continue;
+            }
+            if ($inLink === 0) {
+                $parts[$i] = preg_replace('#https?://[^\s<"]*[^\s<".,;:!?)\]]#', '<a href="$0">$0</a>', $part);
+            }
+        }
+
+        return implode('', $parts);
+    }
+
+    /**
+     * Turn block elements OMP's allowed HTML lacks (div, headings, quotes,
+     * table rows: what mail programs and the browser's Enter key produce)
+     * into paragraphs, and keep table cells apart, so that sanitizing does
+     * not run their lines together.
+     */
+    public static function blocksToParagraphs(string $html): string
+    {
+        $blocks = 'div|blockquote|h[1-6]|tr|section|article|header|footer|pre|address';
+        $html = preg_replace('#<(?:' . $blocks . ')\b[^>]*>#i', '<p>', $html);
+        $html = preg_replace('#</(?:' . $blocks . ')\s*>#i', '</p>', $html);
+
+        return preg_replace('#</t[dh]\s*>#i', ' $0', $html);
+    }
+
     /** Whether some link target in the HTML contains the needle. */
     public static function hasLink(string $html, string $needle): bool
     {

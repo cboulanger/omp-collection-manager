@@ -131,6 +131,7 @@ class ChapterAdminHandler extends VolumeHandler
                 : null,
             'sent' => $this->sentName($authors, (int) $request->getUserVar('sentTo')),
             'suppressed' => (bool) $request->getUserVar('suppressed'),
+            'sentKind' => str_ends_with((string) $request->getUserVar('kind'), ':' . EmailKind::MESSAGE) ? EmailKind::MESSAGE : EmailKind::INVITATION,
             'saved' => (string) $request->getUserVar('saved'),
             'error' => preg_replace('/\W/', '', (string) $request->getUserVar('error')),
             'now' => date('Y-m-d\TH:i'),
@@ -190,6 +191,8 @@ class ChapterAdminHandler extends VolumeHandler
             return $fail('recipient');
         }
         $kind = $request->getUserVar('kind') === EmailKind::MESSAGE ? EmailKind::MESSAGE : EmailKind::INVITATION;
+        // A refused email comes back to the same author's box of the same kind.
+        $fail = fn (string $error) => $request->redirectUrl($this->pageUrl($request, $chapterId, ['error' => $error, 'kind' => $chapterUser->id . ':' . $kind]));
         $author = Repo::author()->get($chapterUser->authorId);
         $email = $author ? trim((string) $author->getEmail()) : '';
         $deadline = $this->deadlineOf($row, $proposal);
@@ -197,7 +200,7 @@ class ChapterAdminHandler extends VolumeHandler
             return $fail($reason);
         }
         $subject = trim(str_replace(["\r", "\n"], ' ', (string) $request->getUserVar('subject')));
-        $html = PKPString::stripUnsafeHtml((string) $request->getUserVar('body'));
+        $html = PKPString::stripUnsafeHtml(InvitationText::blocksToParagraphs((string) $request->getUserVar('body')));
         if ($subject === '' || trim(strip_tags($html)) === '') {
             return $fail('empty');
         }
@@ -247,6 +250,10 @@ class ChapterAdminHandler extends VolumeHandler
             $target = $index !== false && isset($rows[$index + 1]) ? $rows[$index + 1]->chapterId : $chapterId;
         }
 
+        if ($target === $chapterId) {
+            $params['kind'] = $chapterUser->id . ':' . $kind;
+        }
+
         return $request->redirectUrl($this->pageUrl($request, $target, $params));
     }
 
@@ -270,7 +277,7 @@ class ChapterAdminHandler extends VolumeHandler
         if (!$date || $date->format('Y-m-d\TH:i') !== $value) {
             return $fail('recordDate');
         }
-        $html = PKPString::stripUnsafeHtml((string) $request->getUserVar('body'));
+        $html = PKPString::stripUnsafeHtml(InvitationText::blocksToParagraphs((string) $request->getUserVar('body')));
         if (trim(html_entity_decode(strip_tags($html), ENT_QUOTES | ENT_HTML5, 'UTF-8')) === '') {
             return $fail('recordEmpty');
         }
@@ -397,6 +404,7 @@ class ChapterAdminHandler extends VolumeHandler
             }
             $authors[] = [
                 'chapterUserId' => $chapterUser->id,
+                'linkKey' => $chapterUser->linkKey,
                 'name' => $author ? (string) $author->getFullName() : '',
                 'email' => $email,
                 'registered' => $chapterUser->dateRegistered ? $this->formatDate(substr($chapterUser->dateRegistered, 0, 10)) : null,
@@ -502,7 +510,7 @@ class ChapterAdminHandler extends VolumeHandler
         return [
             'subject' => InvitationText::toPlainText(InvitationText::fill((string) $template->getLocalizedData('subject'), $vars)),
             'html' => InvitationText::insertNoteHtml(
-                PKPString::stripUnsafeHtml(InvitationText::fill((string) $template->getLocalizedData('body'), $vars)),
+                PKPString::stripUnsafeHtml(InvitationText::linkify(InvitationText::fill((string) $template->getLocalizedData('body'), $vars))),
                 $note
             ),
         ];

@@ -739,6 +739,12 @@ msgstr "Einladung an {$name} gesendet."
 msgid "plugins.generic.ompCollectionManager.chapterAdmin.sentSuppressed"
 msgstr "E-Mails sind für diesen Verlag abgeschaltet: Die Einladung an {$name} wurde nur protokolliert, nicht gesendet."
 
+msgid "plugins.generic.ompCollectionManager.chapterAdmin.sentMessage"
+msgstr "Nachricht an {$name} gesendet."
+
+msgid "plugins.generic.ompCollectionManager.chapterAdmin.sentMessageSuppressed"
+msgstr "E-Mails sind für diesen Verlag abgeschaltet: Die Nachricht an {$name} wurde nur festgehalten, nicht gesendet."
+
 msgid "plugins.generic.ompCollectionManager.chapterAdmin.saved.deadline"
 msgstr "Frist gespeichert."
 

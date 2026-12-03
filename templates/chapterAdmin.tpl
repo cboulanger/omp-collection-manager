@@ -23,7 +23,7 @@
 	</div>
 
 	{if $sent}
-		<div class="ocm-notice">{if $suppressed}{translate key="plugins.generic.ompCollectionManager.chapterAdmin.sentSuppressed" name=$sent|escape}{else}{translate key="plugins.generic.ompCollectionManager.chapterAdmin.sent" name=$sent|escape}{/if}</div>
+		<div class="ocm-notice">{if $sentKind == 'message'}{if $suppressed}{translate key="plugins.generic.ompCollectionManager.chapterAdmin.sentMessageSuppressed" name=$sent|escape}{else}{translate key="plugins.generic.ompCollectionManager.chapterAdmin.sentMessage" name=$sent|escape}{/if}{elseif $suppressed}{translate key="plugins.generic.ompCollectionManager.chapterAdmin.sentSuppressed" name=$sent|escape}{else}{translate key="plugins.generic.ompCollectionManager.chapterAdmin.sent" name=$sent|escape}{/if}</div>
 	{/if}
 	{if $saved}<div class="ocm-notice">{translate key="plugins.generic.ompCollectionManager.chapterAdmin.saved.$saved"}</div>{/if}
 	{if $error}<div class="ocm-notice err">{translate key="plugins.generic.ompCollectionManager.chapterAdmin.error.$error"}</div>{/if}
@@ -132,7 +132,7 @@
 					</label>
 				{/if}
 				{foreach from=$authors item=author name=composers}
-					<form class="ocm-composer ocm-html-form" data-author="{$author.chapterUserId|escape}" method="post" action="{url page="ompCollectionManager" op="chapterAdminSend"}"{if ($selectedAuthor && $selectedAuthor != $author.chapterUserId) || (!$selectedAuthor && !$smarty.foreach.composers.first)} hidden{/if}>
+					<form class="ocm-composer ocm-html-form" data-author="{$author.chapterUserId|escape}"{if $author.kind != 'message'} data-link-key="{$author.linkKey|escape}"{/if} method="post" action="{url page="ompCollectionManager" op="chapterAdminSend"}"{if ($selectedAuthor && $selectedAuthor != $author.chapterUserId) || (!$selectedAuthor && !$smarty.foreach.composers.first)} hidden{/if}>
 						{csrf}
 						<input type="hidden" name="chapterId" value="{$chapterId|escape}">
 						<input type="hidden" name="chapterUserId" value="{$author.chapterUserId|escape}">
@@ -140,7 +140,7 @@
 						<h2>{if $author.kind == 'message'}{translate key="plugins.generic.ompCollectionManager.chapterAdmin.message"}{else}{translate key="plugins.generic.ompCollectionManager.chapterAdmin.invitation"}{/if}</h2>
 						<p><b>{translate key="plugins.generic.ompCollectionManager.chapterAdmin.to"}:</b> {$author.name|escape}{if $author.email} &lt;{$author.email|escape}&gt;{/if}</p>
 						<label class="ocm-field">{translate key="plugins.generic.ompCollectionManager.chapterAdmin.subject"}
-							<input type="text" name="subject" value="{$author.subject|escape}" maxlength="255">
+							<input type="text" name="subject" value="{$author.subject|escape}" maxlength="255" required>
 						</label>
 						<div class="ocm-field">{translate key="plugins.generic.ompCollectionManager.chapterAdmin.text"}
 							{* Sanitized template HTML, filled in for this author. *}
@@ -165,11 +165,23 @@
 	</div>
 </div>
 
+{capture assign="linkMissingText"}{translate key="plugins.generic.ompCollectionManager.chapterAdmin.error.linkMissing"}{/capture}
 <script>
-	// The formatted text boxes post their HTML through a hidden field.
+	// Enter starts a new paragraph rather than a <div>.
+	try { document.execCommand('defaultParagraphSeparator', false, 'p'); } catch (e) { }
+	// The formatted text boxes post their HTML through a hidden field. An
+	// invitation without the author's own link is stopped here, before the
+	// text could be lost to a refused send.
+	var ocmLinkMissing = '{$linkMissingText|escape:"javascript"}';
 	document.querySelectorAll('.ocm-chapter-admin .ocm-html-form').forEach(function (form) {
-		form.addEventListener('submit', function () {
+		form.addEventListener('submit', function (event) {
 			var editor = form.querySelector('.ocm-editor');
+			var key = form.dataset.linkKey;
+			if (editor && key && !Array.prototype.some.call(editor.querySelectorAll('a[href]'), function (a) { return a.getAttribute('href').indexOf(key) !== -1; })) {
+				event.preventDefault();
+				window.alert(ocmLinkMissing);
+				return;
+			}
 			form.querySelector('input[name="body"]').value = editor ? editor.innerHTML : '';
 		});
 	});
