@@ -43,6 +43,7 @@ class VolumeSettingsRepository
         'guidelines.citationNotes',
         'guidelines.houseStyle',
         'contact',
+        'correspondents',
         'visibility.progress',
         'visibility.toc',
         'visibility.tocAuthors',
