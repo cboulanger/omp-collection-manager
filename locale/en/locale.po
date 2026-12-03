@@ -551,6 +551,21 @@ msgstr "Downloads"
 msgid "plugins.generic.ompCollectionManager.settings.section.announcement"
 msgstr "Announcement"
 
+msgid "plugins.generic.ompCollectionManager.settings.section.correspondence"
+msgstr "Correspondence"
+
+msgid "plugins.generic.ompCollectionManager.settings.correspondence.explanation"
+msgstr "These people get a copy of every email to a chapter author, and the authors’ replies go to all of them. Emails to all authors at once (invitations from the board, announcements) send no copies, but replies still go to all of them."
+
+msgid "plugins.generic.ompCollectionManager.settings.correspondence.role.volumeEditor"
+msgstr "volume editor"
+
+msgid "plugins.generic.ompCollectionManager.settings.correspondence.role.manager"
+msgstr "press manager"
+
+msgid "plugins.generic.ompCollectionManager.settings.correspondence.none"
+msgstr "Nobody gets copies; replies go to the sender."
+
 msgid "plugins.generic.ompCollectionManager.settings.section.visibility"
 msgstr "Visibility"
 
@@ -642,7 +657,7 @@ msgid "plugins.generic.ompCollectionManager.settings.guidelines.contact"
 msgstr "Contact for questions"
 
 msgid "plugins.generic.ompCollectionManager.settings.guidelines.contactHelp"
-msgstr "If it contains an email address, \"Message the editors\" writes to it for chapters that have not been submitted yet."
+msgstr "Shown on the volume page. \"Message the editors\" writes to the people under Correspondence; this address is used only if nobody is listed there."
 
 msgid "plugins.generic.ompCollectionManager.settings.visibility.progress"
 msgstr "Show the authors how many chapters are in each stage (no names)"
@@ -921,7 +936,7 @@ msgid "plugins.generic.ompCollectionManager.chapterAdmin.record.add"
 msgstr "Add to record"
 
 msgid "plugins.generic.ompCollectionManager.chapterAdmin.record.title"
-msgstr "Title (for example “Email by author Feb 2nd”)"
+msgstr "Title"
 
 msgid "plugins.generic.ompCollectionManager.chapterAdmin.record.date"
 msgstr "Date (sorts the history)"
@@ -964,3 +979,54 @@ msgstr "Record"
 
 msgid "plugins.generic.ompCollectionManager.chapterAdmin.history.message"
 msgstr "Message"
+
+msgid "plugins.generic.ompCollectionManager.chapterAdmin.history.overdue"
+msgstr "Overdue reminder"
+
+msgid "mailable.ocmChapterReminder.name"
+msgstr "Chapter deadline reminder"
+
+msgid "mailable.ocmChapterReminder.description"
+msgstr "Sent automatically to a chapter author 14 days before the chapter deadline."
+
+msgid "mailable.ocmChapterOverdue.name"
+msgstr "Chapter overdue reminder"
+
+msgid "mailable.ocmChapterOverdue.description"
+msgstr "Sent automatically to a chapter author the day after a missed chapter deadline, then every 14 days, at most three times."
+
+msgid "plugins.generic.ompCollectionManager.reminders.taskName"
+msgstr "Chapter deadline reminders"
+
+msgid "plugins.generic.ompCollectionManager.chapterAdmin.reminders.next.reminder"
+msgstr "Next reminder: {$date}"
+
+msgid "plugins.generic.ompCollectionManager.chapterAdmin.reminders.next.overdue"
+msgstr "Next overdue reminder: {$date}"
+
+msgid "plugins.generic.ompCollectionManager.chapterAdmin.reminders.done"
+msgstr "All reminders have been sent."
+
+msgid "plugins.generic.ompCollectionManager.chapterAdmin.reminders.paused"
+msgstr "Reminders are paused."
+
+msgid "plugins.generic.ompCollectionManager.chapterAdmin.reminders.noDeadline"
+msgstr "No reminders without a deadline."
+
+msgid "plugins.generic.ompCollectionManager.chapterAdmin.reminders.pause"
+msgstr "Pause reminders"
+
+msgid "plugins.generic.ompCollectionManager.chapterAdmin.reminders.resume"
+msgstr "Resume reminders"
+
+msgid "plugins.generic.ompCollectionManager.chapterAdmin.reminders.help"
+msgstr "Reminders go out 14 days before the deadline, then the day after it and every 14 days, at most three times, to authors whose invitation was sent at least a week earlier."
+
+msgid "plugins.generic.ompCollectionManager.chapterAdmin.saved.remindersPaused"
+msgstr "Reminders paused."
+
+msgid "plugins.generic.ompCollectionManager.chapterAdmin.saved.remindersResumed"
+msgstr "Reminders resumed."
+
+msgid "plugins.generic.ompCollectionManager.chapterAdmin.reminders.notInvited"
+msgstr "No reminders until an author has been sent an invitation."

@@ -58,10 +58,12 @@ class Mailer
         ?int $submissionId = null,
         ?int $chapterId = null,
         ?string $subject = null,
-        ?string $bodyHtml = null
+        ?string $bodyHtml = null,
+        bool $withCc = false
     ): int {
         // An editor may send an edited text; it replaces the template's.
-        return $this->dispatch(true, false, $mailable, $recipients, $event, $submissionId, $chapterId, $subject, $bodyHtml);
+        // Only individually written emails copy the correspondence list.
+        return $this->dispatch(true, false, $mailable, $recipients, $event, $submissionId, $chapterId, $subject, $bodyHtml, $withCc);
     }
 
     public function sendAutomaticReminder(
@@ -69,9 +71,11 @@ class Mailer
         array $recipients,
         string $event,
         ?int $submissionId = null,
-        ?int $chapterId = null
+        ?int $chapterId = null,
+        ?string $locale = null
     ): int {
-        return $this->dispatch(false, true, $mailable, $recipients, $event, $submissionId, $chapterId);
+        // Without a request (the scheduled task), the locale must be given.
+        return $this->dispatch(false, true, $mailable, $recipients, $event, $submissionId, $chapterId, null, null, false, $locale);
     }
 
     protected function dispatch(
@@ -83,7 +87,9 @@ class Mailer
         ?int $submissionId,
         ?int $chapterId,
         ?string $subject = null,
-        ?string $bodyHtml = null
+        ?string $bodyHtml = null,
+        bool $withCc = false,
+        ?string $locale = null
     ): int {
         $suppressed = self::emailsSuppressed($this->contextId);
         $recipients = array_values(array_filter(
@@ -99,6 +105,8 @@ class Mailer
 
         $sent = 0;
         $this->lastLogId = null;
+        $sender = $this->sentBy ? Repo::user()->get($this->sentBy) : null;
+        $list = $submissionId ? (new Correspondents())->forBook($submissionId, $this->contextId) : [];
         foreach ($recipients as $recipient) {
             $email = (string) $recipient->getEmail();
             $this->lastLogId = $this->log->log(
@@ -118,16 +126,41 @@ class Mailer
                 $this->lastLogId = $this->log->log($event, $email, true, $mailable::class, $this->sentBy, $submissionId, $chapterId);
                 continue;
             }
-            $mailable->subject($subject ?? (string) $template->getLocalizedData('subject'));
-            $mailable->body($bodyHtml ?? (string) $template->getLocalizedData('body'));
-            $sender = $this->sentBy ? Repo::user()->get($this->sentBy) : null;
+            $mailable->subject($subject ?? (string) $template->getLocalizedData('subject', $locale));
+            $mailable->body($bodyHtml ?? (string) $template->getLocalizedData('body', $locale));
+            if ($locale) {
+                $mailable->setLocale($locale);
+            }
             if ($sender) {
                 $mailable->sender($sender);
             } else {
+                // The plugin's mailables use PKP's Sender trait, whose from() throws.
                 $context = Application::getContextDAO()->getById($this->contextId);
-                $mailable->from((string) $context->getData('contactEmail'), (string) $context->getData('contactName'));
+                $mailable->from = [['address' => (string) $context->getData('contactEmail'), 'name' => (string) $context->getData('contactName')]];
             }
-            Mail::send($mailable->recipients([$recipient]));
+            // Cc and Reply-To only; the From address stays as OMP sets it.
+            $addresses = Correspondents::addresses(
+                $list,
+                $sender ? ['email' => (string) $sender->getEmail(), 'name' => (string) $sender->getFullName()] : null,
+                [$email],
+                $withCc && $sender !== null
+            );
+            $mailable->cc = [];
+            $mailable->replyTo = [];
+            foreach ($addresses['cc'] as $person) {
+                $mailable->cc($person['email'], $person['name']);
+            }
+            foreach ($addresses['replyTo'] as $person) {
+                $mailable->replyTo($person['email'], $person['name']);
+            }
+            try {
+                Mail::send($mailable->recipients([$recipient]));
+            } catch (\Throwable $e) {
+                // Not sent: the log must not say it was.
+                $this->log->delete($this->lastLogId);
+                $this->lastLogId = null;
+                throw $e;
+            }
             $sent++;
         }
 

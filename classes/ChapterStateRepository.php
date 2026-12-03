@@ -119,19 +119,4 @@ class ChapterStateRepository
     {
         DB::table(self::TABLE)->where('chapter_id', $chapterId)->delete();
     }
-
-    /** @return ChapterState[] */
-    public function getDueReminders(string $today, int $daysBefore): array
-    {
-        $until = date('Y-m-d', strtotime($today . " +{$daysBefore} days"));
-        return DB::table(self::TABLE)
-            ->whereNull('reminder_sent')
-            ->where('reminders_paused', false)
-            ->whereIn('contribution', ChapterState::beforeDelivery())
-            ->whereNotNull('deadline')
-            ->where('deadline', '<=', $until)
-            ->get()
-            ->map(fn ($row) => ChapterState::fromRow($row))
-            ->all();
-    }
 }

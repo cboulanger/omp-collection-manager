@@ -14,6 +14,7 @@
 
 namespace APP\plugins\generic\ompCollectionManager\pages;
 
+use APP\plugins\generic\ompCollectionManager\classes\Correspondents;
 use Illuminate\Support\Facades\DB;
 use APP\facades\Repo;
 use APP\handler\Handler;
@@ -41,7 +42,7 @@ class VolumeSettingsHandler extends Handler
     public const OP_SAVE = 'saveVolumeSettings';
     public const OPS = [self::OP_PAGE, self::OP_SETTINGS, self::OP_SAVE];
 
-    public const SECTIONS = ['book', 'timeline', 'guidelines', 'files', 'announcement', 'visibility'];
+    public const SECTIONS = ['book', 'correspondence', 'timeline', 'guidelines', 'files', 'announcement', 'visibility'];
 
     /** Extensions accepted for downloads: those of chapter uploads, plus citation styles and templates. */
     public const FILE_EXTENSIONS = [...ChapterHandler::EXTENSIONS, 'csl', 'dotx', 'ott'];
@@ -103,6 +104,7 @@ class VolumeSettingsHandler extends Handler
         return match ($section) {
             'timeline' => $this->saveTimeline($request, $proposal),
             'guidelines', 'visibility' => $this->saveSettings($request, $proposal, $section),
+            'correspondence' => $this->saveCorrespondence($request, $proposal),
             'files' => $this->saveFiles($request, $proposal),
             'announcement' => $this->saveAnnouncement($request, $proposal),
             default => $this->refuse($request),
@@ -200,6 +202,21 @@ class VolumeSettingsHandler extends Handler
         (new VolumeSettingsRepository())->saveMany($proposal->submissionId, $values);
 
         return $this->redirectTo($request, $proposal, $section);
+    }
+
+    /** Store the ticked people; only the book's candidates can be listed. */
+    protected function saveCorrespondence($request, Proposal $proposal)
+    {
+        $candidateIds = (new Correspondents())->candidateIds($proposal->submissionId, (int) $request->getContext()->getId());
+        $ids = array_values(array_intersect(
+            $candidateIds,
+            array_map('intval', array_filter((array) $request->getUserVar('correspondents'), 'is_scalar'))
+        ));
+        (new VolumeSettingsRepository())->saveMany($proposal->submissionId, [
+            Correspondents::SETTING => $ids ? implode(',', $ids) : Correspondents::NONE,
+        ]);
+
+        return $this->redirectTo($request, $proposal, 'correspondence');
     }
 
     protected function saveFiles($request, Proposal $proposal)
@@ -372,6 +389,8 @@ class VolumeSettingsHandler extends Handler
             'fileExtensions' => '.' . implode(',.', self::FILE_EXTENSIONS),
             'recipientCount' => $section === 'announcement' ? count((new AnnouncementSender())->recipients($proposal)) : 0,
             'emailsSuppressed' => Mailer::emailsSuppressed((int) $request->getContext()->getId()),
+            'correspondents' => $section === 'correspondence' ? (new Correspondents())->candidates($bookId, (int) $request->getContext()->getId()) : [],
+            'correspondentsNone' => ($settings[Correspondents::SETTING] ?? '') === Correspondents::NONE,
             'volumeFilesSection' => $this->plugin->getTemplateResource('volumeFilesSection.tpl'),
             'volumeAnnouncementSection' => $this->plugin->getTemplateResource('volumeAnnouncementSection.tpl'),
         ]);

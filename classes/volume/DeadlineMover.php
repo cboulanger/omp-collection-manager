@@ -47,7 +47,7 @@ class DeadlineMover
             }
             $row->state->deadline = $newDeadline;
             // The reminder belongs to the old date; the new one gets its own.
-            $row->state->reminderSent = null;
+            $row->state->resetReminders();
             $states->save($row->state);
             $moved++;
         }

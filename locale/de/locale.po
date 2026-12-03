@@ -550,6 +550,21 @@ msgstr "Downloads"
 msgid "plugins.generic.ompCollectionManager.settings.section.announcement"
 msgstr "Mitteilung"
 
+msgid "plugins.generic.ompCollectionManager.settings.section.correspondence"
+msgstr "Korrespondenz"
+
+msgid "plugins.generic.ompCollectionManager.settings.correspondence.explanation"
+msgstr "Diese Personen erhalten eine Kopie jeder E-Mail an eine Kapitelautorin oder einen Kapitelautor, und die Antworten der Autorinnen und Autoren gehen an alle. E-Mails an alle Autorinnen und Autoren zugleich (Einladungen vom Board, Ankündigungen) verschicken keine Kopien, Antworten gehen aber trotzdem an alle."
+
+msgid "plugins.generic.ompCollectionManager.settings.correspondence.role.volumeEditor"
+msgstr "Bandherausgabe"
+
+msgid "plugins.generic.ompCollectionManager.settings.correspondence.role.manager"
+msgstr "Verlagsleitung"
+
+msgid "plugins.generic.ompCollectionManager.settings.correspondence.none"
+msgstr "Niemand erhält Kopien; Antworten gehen an die Absenderin oder den Absender."
+
 msgid "plugins.generic.ompCollectionManager.settings.section.visibility"
 msgstr "Sichtbarkeit"
 
@@ -641,7 +656,7 @@ msgid "plugins.generic.ompCollectionManager.settings.guidelines.contact"
 msgstr "Ansprechpartner/in bei Fragen"
 
 msgid "plugins.generic.ompCollectionManager.settings.guidelines.contactHelp"
-msgstr "Enthält das Feld eine E-Mail-Adresse, schreibt \"Nachricht an die Herausgeber/innen\" an diese Adresse, solange ein Kapitel noch nicht eingereicht ist."
+msgstr "Wird auf der Bandseite angezeigt. \"Nachricht an die Herausgeber/innen\" schreibt an die Personen unter Korrespondenz; diese Adresse wird nur verwendet, wenn dort niemand eingetragen ist."
 
 msgid "plugins.generic.ompCollectionManager.settings.visibility.progress"
 msgstr "Den Autor/innen zeigen, wie viele Kapitel in welchem Stadium sind (ohne Namen)"
@@ -920,7 +935,7 @@ msgid "plugins.generic.ompCollectionManager.chapterAdmin.record.add"
 msgstr "Zum Verlauf hinzufügen"
 
 msgid "plugins.generic.ompCollectionManager.chapterAdmin.record.title"
-msgstr "Titel (zum Beispiel „E-Mail der Autorin vom 2. Februar“)"
+msgstr "Titel"
 
 msgid "plugins.generic.ompCollectionManager.chapterAdmin.record.date"
 msgstr "Datum (bestimmt die Reihenfolge)"
@@ -963,3 +978,54 @@ msgstr "Eintrag"
 
 msgid "plugins.generic.ompCollectionManager.chapterAdmin.history.message"
 msgstr "Nachricht"
+
+msgid "plugins.generic.ompCollectionManager.chapterAdmin.history.overdue"
+msgstr "Erinnerung (überfällig)"
+
+msgid "mailable.ocmChapterReminder.name"
+msgstr "Erinnerung an die Kapitelfrist"
+
+msgid "mailable.ocmChapterReminder.description"
+msgstr "Geht automatisch 14 Tage vor der Kapitelfrist an eine Kapitelautorin oder einen Kapitelautor."
+
+msgid "mailable.ocmChapterOverdue.name"
+msgstr "Erinnerung an ein überfälliges Kapitel"
+
+msgid "mailable.ocmChapterOverdue.description"
+msgstr "Geht automatisch am Tag nach einer verpassten Kapitelfrist an die Autorin oder den Autor, danach alle 14 Tage, höchstens dreimal."
+
+msgid "plugins.generic.ompCollectionManager.reminders.taskName"
+msgstr "Erinnerungen an Kapitelfristen"
+
+msgid "plugins.generic.ompCollectionManager.chapterAdmin.reminders.next.reminder"
+msgstr "Nächste Erinnerung: {$date}"
+
+msgid "plugins.generic.ompCollectionManager.chapterAdmin.reminders.next.overdue"
+msgstr "Nächste Erinnerung (überfällig): {$date}"
+
+msgid "plugins.generic.ompCollectionManager.chapterAdmin.reminders.done"
+msgstr "Alle Erinnerungen sind verschickt."
+
+msgid "plugins.generic.ompCollectionManager.chapterAdmin.reminders.paused"
+msgstr "Erinnerungen sind pausiert."
+
+msgid "plugins.generic.ompCollectionManager.chapterAdmin.reminders.noDeadline"
+msgstr "Ohne Frist gibt es keine Erinnerungen."
+
+msgid "plugins.generic.ompCollectionManager.chapterAdmin.reminders.pause"
+msgstr "Erinnerungen pausieren"
+
+msgid "plugins.generic.ompCollectionManager.chapterAdmin.reminders.resume"
+msgstr "Erinnerungen fortsetzen"
+
+msgid "plugins.generic.ompCollectionManager.chapterAdmin.reminders.help"
+msgstr "Erinnerungen gehen 14 Tage vor der Frist hinaus, dann am Tag nach der Frist und alle 14 Tage, höchstens dreimal, an Autor*innen, deren Einladung mindestens eine Woche zurückliegt."
+
+msgid "plugins.generic.ompCollectionManager.chapterAdmin.saved.remindersPaused"
+msgstr "Erinnerungen pausiert."
+
+msgid "plugins.generic.ompCollectionManager.chapterAdmin.saved.remindersResumed"
+msgstr "Erinnerungen fortgesetzt."
+
+msgid "plugins.generic.ompCollectionManager.chapterAdmin.reminders.notInvited"
+msgstr "Erinnerungen erst, wenn eine Einladung verschickt wurde."

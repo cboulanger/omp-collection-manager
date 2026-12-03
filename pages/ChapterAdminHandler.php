@@ -21,6 +21,7 @@ namespace APP\plugins\generic\ompCollectionManager\pages;
 use APP\facades\Repo;
 use APP\plugins\generic\ompCollectionManager\classes\ChapterRecordRepository;
 use APP\plugins\generic\ompCollectionManager\classes\ChapterRow;
+use APP\plugins\generic\ompCollectionManager\classes\ChapterState;
 use APP\plugins\generic\ompCollectionManager\classes\ChapterStateRepository;
 use APP\plugins\generic\ompCollectionManager\classes\ChapterUser;
 use APP\plugins\generic\ompCollectionManager\classes\ChapterUserRepository;
@@ -32,6 +33,8 @@ use APP\plugins\generic\ompCollectionManager\classes\EmailLogRepository;
 use APP\plugins\generic\ompCollectionManager\classes\Mailer;
 use APP\plugins\generic\ompCollectionManager\classes\Proposal;
 use APP\plugins\generic\ompCollectionManager\classes\ProposalRepository;
+use APP\plugins\generic\ompCollectionManager\classes\ReminderSchedule;
+use APP\plugins\generic\ompCollectionManager\classes\task\ChapterRemindersTask;
 use APP\plugins\generic\ompCollectionManager\classes\VolumeOverview;
 use APP\plugins\generic\ompCollectionManager\mailables\ChapterInvitation;
 use APP\plugins\generic\ompCollectionManager\mailables\ChapterMessage;
@@ -53,7 +56,8 @@ class ChapterAdminHandler extends VolumeHandler
     public const OP_DEADLINE = 'chapterAdminDeadline';
     public const OP_NOTE = 'invitationNote';
     public const OP_RECORD = 'chapterAdminRecord';
-    public const OPS = [self::OP_PAGE, self::OP_SEND, self::OP_DEADLINE, self::OP_NOTE, self::OP_RECORD];
+    public const OP_REMINDERS = 'chapterAdminReminders';
+    public const OPS = [self::OP_PAGE, self::OP_SEND, self::OP_DEADLINE, self::OP_NOTE, self::OP_RECORD, self::OP_REMINDERS];
 
     /** Longest shared note, in characters. */
     public const NOTE_MAX = 5000;
@@ -138,6 +142,7 @@ class ChapterAdminHandler extends VolumeHandler
             // The author whose email box is shown: the one just switched or written to.
             'selectedAuthor' => (int) explode(':', (string) $request->getUserVar('kind'))[0] ?: (int) $request->getUserVar('sentTo'),
             'pressName' => $context->getLocalizedName(),
+            'reminders' => $this->reminderStatus($row, $deadline),
         ]);
 
         return $this->show($request, 'chapterAdmin.tpl', $row->number . '. ' . $row->title);
@@ -159,11 +164,78 @@ class ChapterAdminHandler extends VolumeHandler
         $state = $found['row']->state ?? $states->create($chapterId);
         // Following the volume stores the volume's date, as DeadlineMover does:
         // reminders and the board read the chapter's own column.
-        $state->deadline = $value === '' ? $found['proposal']->deadlineDefault : $value;
-        $state->reminderSent = null;
+        $newDeadline = $value === '' ? $found['proposal']->deadlineDefault : $value;
+        if ($newDeadline !== $state->deadline) {
+            // The reminders belong to the old date; the new one gets its own.
+            $state->resetReminders();
+        }
+        $state->deadline = $newDeadline;
         $states->save($state);
 
         return $request->redirectUrl($this->pageUrl($request, $chapterId, ['saved' => 'deadline']));
+    }
+
+    /** Pause or resume the chapter's deadline reminders. */
+    public function chapterAdminReminders($args, $request)
+    {
+        $chapterId = (int) $request->getUserVar('chapterId');
+        if (!$request->isPost() || !$request->checkCSRF() || !($found = $this->chapterContext($request, $chapterId))) {
+            return $this->message($request, 'plugins.generic.ompCollectionManager.volume.noAccess');
+        }
+        $states = new ChapterStateRepository();
+        $state = $found['row']->state ?? $states->create($chapterId);
+        $paused = (bool) $request->getUserVar('paused');
+        $states->pauseReminders($state, $paused);
+
+        return $request->redirectUrl($this->pageUrl($request, $chapterId, ['saved' => $paused ? 'remindersPaused' : 'remindersResumed']));
+    }
+
+    /**
+     * What the reminders will do next, for the line under the deadline;
+     * null when the chapter no longer waits for a first version.
+     *
+     * @return array{paused: bool, text: string}|null
+     */
+    protected function reminderStatus(ChapterRow $row, ?string $deadline): ?array
+    {
+        $state = $row->state;
+        if (!in_array($state?->contribution ?? ChapterState::INVITED, ChapterState::beforeDelivery(), true)) {
+            return null;
+        }
+        $key = 'plugins.generic.ompCollectionManager.chapterAdmin.reminders.';
+        if ($state?->remindersPaused) {
+            return ['paused' => true, 'text' => __($key . 'paused')];
+        }
+        if (!$deadline) {
+            return ['paused' => false, 'text' => __($key . 'noDeadline')];
+        }
+        $log = new EmailLogRepository();
+        $invitedAts = [];
+        foreach ((new ChapterUserRepository())->getForChapter($row->chapterId) as $chapterUser) {
+            $email = trim((string) Repo::author()->get($chapterUser->authorId)?->getEmail());
+            $invitedAt = $email === '' ? null : $log->firstSent(EmailLogRepository::EVENT_INVITATION, $row->chapterId, $email);
+            if ($invitedAt !== null) {
+                $invitedAts[] = $invitedAt;
+            }
+        }
+        $eligibleFrom = ReminderSchedule::firstEligibleDay($invitedAts);
+        if ($eligibleFrom === null) {
+            return ['paused' => false, 'text' => __($key . 'notInvited')];
+        }
+        $today = date('Y-m-d');
+        $next = ReminderSchedule::next($state ?? new ChapterState(), $deadline, $today);
+        if (!$next) {
+            return ['paused' => false, 'text' => __($key . 'done')];
+        }
+        /** @var \PKP\plugins\PluginSettingsDAO $settings */
+        $settings = DAORegistry::getDAO('PluginSettingsDAO');
+        $ranToday = $settings->getSetting(\APP\core\Application::SITE_CONTEXT_ID, OcmSchemaMigration::PLUGIN_NAME, ChapterRemindersTask::SETTING_LAST_RUN) === $today;
+        // Today's run is over: what is due now goes out with tomorrow's.
+        $date = $next['date'] <= $today && $ranToday ? date('Y-m-d', strtotime($today . ' +1 day')) : max($next['date'], $today);
+        // No author is reminded in the first week after their invitation.
+        $date = max($date, $eligibleFrom);
+
+        return ['paused' => false, 'text' => __($key . 'next.' . $next['kind'], ['date' => $this->formatDate($date)])];
     }
 
     /**
@@ -223,7 +295,8 @@ class ChapterAdminHandler extends VolumeHandler
             $proposal->submissionId,
             $chapterId,
             $subject,
-            $html
+            $html,
+            true
         );
         // Written after sending: if sending fails with an error, there is no
         // entry claiming it went out.
@@ -504,6 +577,9 @@ class ChapterAdminHandler extends VolumeHandler
         if (!$template) {
             return ['subject' => '', 'html' => ''];
         }
+        // Signed by the editor who writes: {$signature} is their profile
+        // signature, or their name.
+        $mailable->sender($request->getUser());
         $mailable->setData(Locale::getLocale());
         $vars = $mailable->viewData;
 

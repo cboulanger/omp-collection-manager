@@ -60,6 +60,17 @@
 					</form>
 					<p class="ocm-note">{if $volumeDeadline}{translate key="plugins.generic.ompCollectionManager.chapterAdmin.deadlineHint" deadline=$volumeDeadline|escape}{else}{translate key="plugins.generic.ompCollectionManager.chapterAdmin.deadlineHintNone"}{/if}</p>
 				</details>
+				{if $reminders}
+					<div class="ocm-reminders">
+						<form method="post" action="{url page="ompCollectionManager" op="chapterAdminReminders"}">
+							{csrf}<input type="hidden" name="chapterId" value="{$chapterId|escape}">
+							<input type="hidden" name="paused" value="{if $reminders.paused}0{else}1{/if}">
+							<span>{$reminders.text|escape}</span>
+							<button type="submit" class="ocm-btn">{if $reminders.paused}{translate key="plugins.generic.ompCollectionManager.chapterAdmin.reminders.resume"}{else}{translate key="plugins.generic.ompCollectionManager.chapterAdmin.reminders.pause"}{/if}</button>
+						</form>
+						<p class="ocm-note">{translate key="plugins.generic.ompCollectionManager.chapterAdmin.reminders.help"}</p>
+					</div>
+				{/if}
 			</section>
 
 			{foreach from=$authors item=author}
@@ -173,18 +184,22 @@
 	// invitation without the author's own link is stopped here, before the
 	// text could be lost to a refused send.
 	var ocmLinkMissing = '{$linkMissingText|escape:"javascript"}';
-	document.querySelectorAll('.ocm-chapter-admin .ocm-html-form').forEach(function (form) {
-		form.addEventListener('submit', function (event) {
-			var editor = form.querySelector('.ocm-editor');
-			var key = form.dataset.linkKey;
-			if (editor && key && !Array.prototype.some.call(editor.querySelectorAll('a[href]'), function (a) { return a.getAttribute('href').indexOf(key) !== -1; })) {
-				event.preventDefault();
-				window.alert(ocmLinkMissing);
-				return;
-			}
-			form.querySelector('input[name="body"]').value = editor ? editor.innerHTML : '';
-		});
-	});
+	// Listen on the document: OMP's page framework redraws the page after
+	// loading, which drops listeners attached to the forms themselves.
+	document.addEventListener('submit', function (event) {
+		var form = event.target;
+		if (!form.matches || !form.matches('.ocm-chapter-admin .ocm-html-form')) {
+			return;
+		}
+		var editor = form.querySelector('.ocm-editor');
+		var key = form.dataset.linkKey;
+		if (editor && key && !Array.prototype.some.call(editor.querySelectorAll('a[href]'), function (a) { return a.getAttribute('href').indexOf(key) !== -1; })) {
+			event.preventDefault();
+			window.alert(ocmLinkMissing);
+			return;
+		}
+		form.querySelector('input[name="body"]').value = editor ? editor.innerHTML : '';
+	}, true);
 </script>
 
 {/block}

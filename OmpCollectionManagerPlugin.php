@@ -22,6 +22,8 @@ use APP\plugins\generic\ompCollectionManager\classes\ChapterEmailPolicy;
 use APP\plugins\generic\ompCollectionManager\classes\ChapterSubmissionRepository;
 use APP\plugins\generic\ompCollectionManager\mailables\ChapterInvitation;
 use APP\plugins\generic\ompCollectionManager\mailables\ChapterMessage;
+use APP\plugins\generic\ompCollectionManager\mailables\ChapterOverdueReminder;
+use APP\plugins\generic\ompCollectionManager\mailables\ChapterReminder;
 use APP\plugins\generic\ompCollectionManager\mailables\VolumeAnnouncement;
 use APP\plugins\generic\ompCollectionManager\pages\ChapterAdminHandler;
 use APP\plugins\generic\ompCollectionManager\pages\ChapterHandler;
@@ -37,10 +39,13 @@ use PKP\facades\Locale;
 use PKP\observers\events\MessageSendingFromContext;
 use PKP\plugins\GenericPlugin;
 use PKP\plugins\Hook;
+use PKP\plugins\interfaces\HasTaskScheduler;
+use PKP\scheduledTask\PKPScheduler;
+use APP\plugins\generic\ompCollectionManager\classes\task\ChapterRemindersTask;
 use PKP\security\Role;
 use PKP\submission\Collector as SubmissionCollector;
 
-class OmpCollectionManagerPlugin extends GenericPlugin
+class OmpCollectionManagerPlugin extends GenericPlugin implements HasTaskScheduler
 {
     public const PAGE = 'ompCollectionManager';
 
@@ -63,11 +68,27 @@ class OmpCollectionManagerPlugin extends GenericPlugin
         return $success;
     }
 
+    /**
+     * The deadline reminders. Checked every minute, because OMP's built-in
+     * task runner only starts a task in a minute it is due and a quiet site
+     * may have no request at midnight; the task itself works once a day.
+     */
+    public function registerSchedules(PKPScheduler $scheduler): void
+    {
+        $scheduler
+            ->addSchedule(new ChapterRemindersTask())
+            ->everyMinute()
+            ->name(ChapterRemindersTask::class)
+            ->withoutOverlapping();
+    }
+
     public function registerMailable(string $hookName, array $args): bool
     {
         $args[0]->push(ChapterInvitation::class);
         $args[0]->push(VolumeAnnouncement::class);
         $args[0]->push(ChapterMessage::class);
+        $args[0]->push(ChapterReminder::class);
+        $args[0]->push(ChapterOverdueReminder::class);
 
         return false;
     }
@@ -196,6 +217,22 @@ class OmpCollectionManagerPlugin extends GenericPlugin
             $dao->installEmailTemplates($file, [], 'OCM_CHAPTER_MESSAGE', true);
             // The invitation shows link texts instead of the long addresses.
             $dao->installEmailTemplates($file, [], 'OCM_CHAPTER_INVITATION', false);
+        }
+        if ($installed < 5) {
+            // The emails are signed by the sender ({$signature}), not the press.
+            $dao = Repo::emailTemplate()->dao;
+            $file = $this->getInstallEmailTemplatesFile();
+            foreach (['OCM_CHAPTER_INVITATION', 'OCM_CHAPTER_MESSAGE', 'OCM_VOLUME_ANNOUNCEMENT'] as $key) {
+                $dao->installEmailTemplates($file, [], $key, false);
+            }
+        }
+        if ($installed < 6) {
+            // The deadline reminders.
+            $dao = Repo::emailTemplate()->dao;
+            $file = $this->getInstallEmailTemplatesFile();
+            foreach (['OCM_CHAPTER_REMINDER', 'OCM_CHAPTER_OVERDUE'] as $key) {
+                $dao->installEmailTemplates($file, [], $key, true);
+            }
         }
         (new OcmSchemaMigration())->up();
     }

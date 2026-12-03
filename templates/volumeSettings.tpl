@@ -103,6 +103,20 @@
 					<div class="ocm-foot"><button type="submit" class="ocm-btn pri">{translate key="common.save"}</button></div>
 				</form>
 
+			{elseif $section == 'correspondence'}
+				<h2>{translate key="plugins.generic.ompCollectionManager.settings.section.correspondence"}</h2>
+				<form method="post" action="{url page="ompCollectionManager" op="saveVolumeSettings"}">
+					{csrf}
+					<input type="hidden" name="bookId" value="{$bookId|escape}">
+					<input type="hidden" name="section" value="correspondence">
+					<p>{translate key="plugins.generic.ompCollectionManager.settings.correspondence.explanation"}</p>
+					{foreach from=$correspondents item=person}
+						<div class="ocm-chk"><label><input type="checkbox" name="correspondents[]" value="{$person.id|escape}"{if $person.selected} checked{/if}> {$person.name|escape} &lt;{$person.email|escape}&gt; · <span class="ocm-note">{translate key="plugins.generic.ompCollectionManager.settings.correspondence.role.`$person.role`"}</span></label></div>
+					{/foreach}
+					{if $correspondentsNone}<p class="ocm-note">{translate key="plugins.generic.ompCollectionManager.settings.correspondence.none"}</p>{/if}
+					<div class="ocm-foot"><button type="submit" class="ocm-btn pri">{translate key="common.save"}</button></div>
+				</form>
+
 			{elseif $section == 'visibility'}
 				<h2>{translate key="plugins.generic.ompCollectionManager.settings.section.visibility"}</h2>
 				<form method="post" action="{url page="ompCollectionManager" op="saveVolumeSettings"}">

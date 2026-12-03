@@ -20,6 +20,7 @@ class EmailLogRepository
 {
     public const EVENT_INVITATION = 'chapter_invitation';
     public const EVENT_REMINDER = 'chapter_reminder';
+    public const EVENT_OVERDUE = 'chapter_overdue';
     public const EVENT_DECLINE = 'chapter_declined';
     public const EVENT_CANCEL = 'chapter_cancelled';
     public const EVENT_ANNOUNCEMENT = 'volume_announcement';
@@ -54,6 +55,24 @@ class EmailLogRepository
             ->whereRaw('LOWER(recipient) = ?', [mb_strtolower(trim($recipient))])
             ->where('suppressed', false)
             ->exists();
+    }
+
+    public function delete(int $logId): void
+    {
+        DB::table('ocm_email_log')->where('log_id', $logId)->delete();
+    }
+
+    /** When the event was first sent (not suppressed) to the address, or null. */
+    public function firstSent(string $event, int $chapterId, string $recipient): ?string
+    {
+        $date = DB::table('ocm_email_log')
+            ->where('event', $event)
+            ->where('chapter_id', $chapterId)
+            ->whereRaw('LOWER(recipient) = ?', [mb_strtolower(trim($recipient))])
+            ->where('suppressed', false)
+            ->min('date_sent');
+
+        return $date === null ? null : (string) $date;
     }
 
     /**
