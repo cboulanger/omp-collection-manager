@@ -26,11 +26,16 @@ if ! grep -q '^installed = On' config.inc.php; then
 fi
 
 # Dev-only settings: write mail to the log instead of trying to send it,
-# surface errors, and pin the API key so it survives rebuilds.
+# surface errors, and pin the API key so it survives rebuilds. The mail
+# sender settings mirror production: From is the press's address, the
+# writer goes to Reply-To.
 sed -i \
 	-e 's/^default = sendmail/default = log/' \
 	-e 's/^show_stacktrace = Off/show_stacktrace = On/' \
 	-e 's/^api_key_secret = ""/api_key_secret = "omp-dev-api-key-secret"/' \
+	-e 's/^; default_envelope_sender = .*/default_envelope_sender = omp@localhost/' \
+	-e 's/^; force_default_envelope_sender = Off/force_default_envelope_sender = On/' \
+	-e 's/^; force_dmarc_compliant_from = Off/force_dmarc_compliant_from = On/' \
 	config.inc.php
 
 runuser -u www-data -- php tools/devSetup.php press
