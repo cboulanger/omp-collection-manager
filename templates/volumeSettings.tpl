@@ -53,7 +53,7 @@
 						</tr>
 						{foreach from=$milestones item=milestone key=i name=ms}
 							<tr>
-								<td><input class="ocm-in" style="width:150px" name="milestones[{$i}][date]" maxlength="64" value="{$milestone.date|escape}" placeholder="YYYY-MM-DD" aria-label="{translate key="plugins.generic.ompCollectionManager.settings.timeline.date"}"></td>
+								<td><input type="hidden" name="milestones[{$i}][id]" value="{$milestone.id|escape}"><input class="ocm-in" style="width:150px" name="milestones[{$i}][date]" maxlength="64" value="{$milestone.date|escape}" placeholder="YYYY-MM-DD" aria-label="{translate key="plugins.generic.ompCollectionManager.settings.timeline.date"}"></td>
 								<td><input class="ocm-in" name="milestones[{$i}][label]" maxlength="255" value="{$milestone.label|escape}" aria-label="{translate key="plugins.generic.ompCollectionManager.settings.timeline.label"}"></td>
 								<td class="c"><input type="radio" name="chapterDeadline" value="{$i}"{if $milestone.isChapterDeadline} checked{/if} aria-label="{translate key="plugins.generic.ompCollectionManager.settings.timeline.chapterDeadline"}"></td>
 								<td class="c">

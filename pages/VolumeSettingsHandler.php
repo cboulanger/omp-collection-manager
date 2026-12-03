@@ -164,8 +164,9 @@ class VolumeSettingsHandler extends Handler
         $rows = [];
         foreach (array_values($posted) as $i => $fields) {
             [$date, $dateText] = Timeline::parseDateInput((string) ($fields['date'] ?? ''));
+            $id = (int) ($fields['id'] ?? 0);
             $rows[] = new Milestone(
-                null,
+                $id > 0 ? $id : null,
                 $i,
                 trim((string) ($fields['label'] ?? '')),
                 $date,
@@ -348,6 +349,7 @@ class VolumeSettingsHandler extends Handler
             'bookWorkflowUrl' => Repo::submission()->getWorkflowUrlByUserRoles($book, (int) $request->getUser()->getId()),
             'abstractText' => trim(strip_tags((string) $page['abstract'])),
             'milestones' => array_map(fn (Milestone $m) => [
+                'id' => $m->id,
                 'date' => $m->display(),
                 'label' => $m->label,
                 'isChapterDeadline' => $m->isChapterDeadline,
