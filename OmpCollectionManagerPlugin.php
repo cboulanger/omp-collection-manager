@@ -197,6 +197,14 @@ class OmpCollectionManagerPlugin extends GenericPlugin
             // The invitation shows link texts instead of the long addresses.
             $dao->installEmailTemplates($file, [], 'OCM_CHAPTER_INVITATION', false);
         }
+        if ($installed < 5) {
+            // The emails are signed by the sender ({$signature}), not the press.
+            $dao = Repo::emailTemplate()->dao;
+            $file = $this->getInstallEmailTemplatesFile();
+            foreach (['OCM_CHAPTER_INVITATION', 'OCM_CHAPTER_MESSAGE', 'OCM_VOLUME_ANNOUNCEMENT'] as $key) {
+                $dao->installEmailTemplates($file, [], $key, false);
+            }
+        }
         (new OcmSchemaMigration())->up();
     }
 

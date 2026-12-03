@@ -505,6 +505,9 @@ class ChapterAdminHandler extends VolumeHandler
         if (!$template) {
             return ['subject' => '', 'html' => ''];
         }
+        // Signed by the editor who writes: {$signature} is their profile
+        // signature, or their name.
+        $mailable->sender($request->getUser());
         $mailable->setData(Locale::getLocale());
         $vars = $mailable->viewData;
 
