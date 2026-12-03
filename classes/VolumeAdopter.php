@@ -84,7 +84,7 @@ class VolumeAdopter
 
         DB::beginTransaction();
         try {
-            $proposal = $this->proposal($submission, $publication, $decidedBy, $deadline);
+            $proposal = $this->proposal($submission, $decidedBy, $deadline);
             $this->chapters($proposal, $chapters, $deadline);
             $this->reportUnassignedContributors($publication, $chapters);
             $this->reportVolumeEditors($submissionId);
@@ -100,7 +100,7 @@ class VolumeAdopter
         return $this->report;
     }
 
-    protected function proposal(Submission $submission, $publication, int $decidedBy, ?string $deadline): Proposal
+    protected function proposal(Submission $submission, int $decidedBy, ?string $deadline): Proposal
     {
         $existing = $this->proposals->getBySubmissionId($submission->getId());
         if ($existing) {
@@ -113,8 +113,8 @@ class VolumeAdopter
             return $existing;
         }
 
-        $concept = array_filter((array) $publication->getData('abstract'), fn ($value) => (string) $value !== '');
-        $proposal = $this->proposals->create($submission->getId(), $concept, null, $deadline);
+        // The concept is the pitch of a proposal; an adopted book has none, and its abstract stays in the book.
+        $proposal = $this->proposals->create($submission->getId(), [], null, $deadline);
         DB::table('ocm_proposals')->where('proposal_id', $proposal->id)->update([
             'date_submitted' => $submission->getData('dateSubmitted') ?: Core::getCurrentDate(),
         ]);

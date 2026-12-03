@@ -110,7 +110,9 @@ class VolumePage
             'toc' => $this->visible($settings, 'visibility.toc') ? array_map(fn (ChapterRow $row) => [
                 'number' => $row->number,
                 'title' => $row->title,
-                'author' => $this->visible($settings, 'visibility.tocAuthors') ? $row->authorName : null,
+                'authors' => $this->visible($settings, 'visibility.tocAuthors')
+                    ? ($row->authorNames ?: array_filter([$row->authorName]))
+                    : [],
             ], $openRows) : null,
             'ownChapter' => $ownChapter ? $this->ownChapter($ownChapter, $chapterUrl) : null,
             'calendarUrl' => $calendarUrl && array_filter($milestones, fn (Milestone $m) => $m->date !== null) ? $calendarUrl : null,

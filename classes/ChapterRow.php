@@ -39,6 +39,8 @@ class ChapterRow
     public int $number;
     public string $title = '';
     public string $authorName = '';
+    /** @var string[] Names of the chapter's authors in the book, in their order; empty until any is entered. */
+    public array $authorNames = [];
     public ?ChapterState $state = null;
     public ?ChapterUser $chapterUser = null;
     public ?int $chapterSubmissionId = null;

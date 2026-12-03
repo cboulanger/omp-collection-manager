@@ -57,6 +57,10 @@ class VolumeOverview
             $row->chapterUser = $this->chapterUsers->getForChapter($proposed->chapterId)[0] ?? null;
             $author = $row->chapterUser ? Repo::author()->get($row->chapterUser->authorId) : null;
             $row->authorName = $author ? (string) $author->getFullName() : $proposed->authorName;
+            $row->authorNames = array_values(array_filter(
+                $chapter->getAuthors()->map(fn ($a) => trim((string) $a->getFullName()))->all(),
+                fn (string $name) => $name !== ''
+            ));
 
             $link = $links[$proposed->chapterId] ?? null;
             $row->chapterSubmissionId = $link ? (int) $link->submission_id : null;
