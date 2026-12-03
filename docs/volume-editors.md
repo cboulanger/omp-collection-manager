@@ -258,6 +258,12 @@ volume's chapter authors and its editors can open it.
 written or revised, in review, and accepted. It names no chapter and no
 author, and it leaves out declined and withdrawn chapters.
 
+Under "About the volume", the abstract and the table of contents are folded:
+authors open them when they need them. The table of contents lists each
+chapter with its authors, as entered for the chapter in the book. A volume
+taken over from an existing book has no concept; the abstract comes from the
+book.
+
 Your volume has three tabs: **Chapters** (the board), **Volume page** (the
 page as the authors see it) and **Settings**, where you edit what the page
 shows:
@@ -269,7 +275,7 @@ shows:
 | Author guidelines | Length, language, citation style, abstract and keywords, file format, figures, licence, review, house style notes, a contact for questions. A citation style from the list adds a link to its file for Zotero and other reference managers. |
 | Downloads | Files for the authors, such as the Word template, a style sheet or a `.csl` citation style. |
 | Announcement | A message at the top of the page. It can also go to the authors by email. |
-| Visibility | Whether the authors see the progress counts and the table of contents, and whether it shows author names. |
+| Visibility | Whether the authors see the progress counts and the table of contents, and whether it shows author names (shown unless you turn it off). |
 
 ![The timeline in the volume settings](images/volume-editors/14-volume-settings.png)
 

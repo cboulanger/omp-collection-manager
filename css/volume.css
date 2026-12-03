@@ -36,7 +36,18 @@
 .ocm-vol .ocm-dl a:last-child{border-bottom:0}
 .ocm-vol h3{margin:16px 0 4px}
 .ocm-vol details{margin:12px 0}
-.ocm-vol ol.ocm-toc{padding-left:22px;margin:8px 0}
+.ocm-vol details.ocm-fold{margin:0;border-bottom:1px solid var(--ocm-line)}
+.ocm-vol details.ocm-fold:first-of-type{border-top:1px solid var(--ocm-line)}
+.ocm-vol details.ocm-fold>summary{cursor:pointer;padding:10px 0;font-weight:600}
+.ocm-vol details.ocm-fold[open]>summary{color:var(--ocm-blue)}
+.ocm-vol .ocm-fold-body{padding:0 0 14px}
+.ocm-vol ol.ocm-toc{list-style:none;padding:0;margin:0 0 14px}
+.ocm-vol ol.ocm-toc li{display:flex;gap:12px;padding:8px 0;border-top:1px solid #eef0f3}
+.ocm-vol ol.ocm-toc li:first-child{border-top:0}
+.ocm-vol .ocm-toc-num{flex:0 0 2em;text-align:right;color:var(--ocm-mute);font-variant-numeric:tabular-nums}
+.ocm-vol .ocm-toc-entry{display:flex;flex-direction:column}
+.ocm-vol .ocm-toc-title{font-weight:600}
+.ocm-vol .ocm-toc-authors{color:var(--ocm-mute);font-size:14px;font-style:italic}
 
 /* Tabs of a volume in the dashboard: Chapters | Volume page | Settings */
 .ocm .ocm-tabs{display:flex;flex-wrap:wrap;border-bottom:2px solid var(--ocm-line);margin:14px 0 20px}

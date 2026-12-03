@@ -35,7 +35,7 @@ class VolumeSettingsRepository
     public const VISIBILITY = [
         'visibility.progress' => true,
         'visibility.toc' => true,
-        'visibility.tocAuthors' => false,
+        'visibility.tocAuthors' => true,
     ];
 
     public const KEYS = [

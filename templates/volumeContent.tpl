@@ -90,13 +90,31 @@
 
 			{if $abstract || $concept || $toc}
 				<h2>{translate key="plugins.generic.ompCollectionManager.volumePage.about"}</h2>
-				{if $abstract}<h3>{translate key="plugins.generic.ompCollectionManager.volumePage.abstract"}</h3><div>{$abstract|strip_unsafe_html}</div>{/if}
-				{if $concept}<h3>{translate key="plugins.generic.ompCollectionManager.volumePage.concept"}</h3><div class="ocm-pre">{$concept|strip_unsafe_html}</div>{/if}
+				{if $abstract}
+					<details class="ocm-fold">
+						<summary>{translate key="plugins.generic.ompCollectionManager.volumePage.abstract"}</summary>
+						<div class="ocm-fold-body">{$abstract|strip_unsafe_html}</div>
+					</details>
+				{/if}
+				{if $concept}
+					<details class="ocm-fold">
+						<summary>{translate key="plugins.generic.ompCollectionManager.volumePage.concept"}</summary>
+						<div class="ocm-fold-body ocm-pre">{$concept|strip_unsafe_html}</div>
+					</details>
+				{/if}
 				{if $toc}
-					<details>
+					<details class="ocm-fold">
 						<summary>{translate key="plugins.generic.ompCollectionManager.volumePage.toc"}</summary>
 						<ol class="ocm-toc">
-							{foreach from=$toc item=entry}<li value="{$entry.number|escape}">{$entry.title|escape}{if $entry.author} <span class="ocm-note">· {$entry.author|escape}</span>{/if}</li>{/foreach}
+							{foreach from=$toc item=entry}
+								<li>
+									<span class="ocm-toc-num">{$entry.number|escape}</span>
+									<span class="ocm-toc-entry">
+										<span class="ocm-toc-title">{$entry.title|escape}</span>
+										{if $entry.authors}<span class="ocm-toc-authors">{foreach from=$entry.authors item=name name=authors}{$name|escape}{if !$smarty.foreach.authors.last}, {/if}{/foreach}</span>{/if}
+									</span>
+								</li>
+							{/foreach}
 						</ol>
 					</details>
 				{/if}
