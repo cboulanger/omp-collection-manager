@@ -158,19 +158,55 @@ every chapter, whether or not anything has been uploaded.
 - **One-click link**: the author's personal link, with a copy button. Do not
   open it yourself: that marks the invitation as opened.
 - **History**: what happened so far, newest first: invitations and
-  reminders sent (and by whom), the link opened, the account created.
+  reminders sent (and by whom), the link opened, the account created, the
+  emails you wrote from this page, and the entries you added to the record.
   "Chapter link created" is when the link was made, not when an email went
-  out.
+  out. Entries with a text open when you click them.
 
-On the right is the **invitation email**, filled in from the press template
-"Chapter invitation" with this author's name, the chapter title, the
-deadline and the link. Edit the subject and the text as you like: the email
-goes only to this author. Web addresses in the text become links. Click
-**Send invitation**. Once an invitation has gone out, the button reads
-**Send again**, for example when the first one ended up in spam. Tick
-**then open the next chapter** to work through the volume one chapter after
-the other. If a chapter has several authors, choose the recipient under
-**To**; each gets their own email with their own link.
+On the right is an email to the author. Which one depends on where this
+author stands:
+
+- **Invitation email**, as long as the author hasn't answered: no account
+  yet, nothing uploaded, chapter not closed. Opening the link alone doesn't
+  count as an answer. The text comes from the press template "Chapter
+  invitation", filled in with the author's name, the chapter title, the
+  deadline and the link. Click **Send invitation**. Once an invitation has
+  gone out, the button reads **Send again**, for example when the first one
+  ended up in spam. Tick **then open the next chapter** to work through the
+  volume one chapter after the other.
+- **Message to the author**, once the author has answered (or the chapter is
+  closed). It starts from the press template "Chapter message": a
+  salutation, an empty paragraph for your text, and the link to the
+  author's chapter page. Click **Send message**.
+
+The link under the box switches to the other kind, **Write a message
+instead** or **Send the invitation instead**, for the cases in between, such
+as an author who answered by email but never opened the link.
+
+The text box shows the email as the author will see it. Format it as you
+like, and paste text from elsewhere. Links appear as short link text ("Open
+your chapter page") rather than long addresses. An invitation can't be sent
+if you deleted the author's own link from the text. If a chapter has several
+authors, choose the recipient under **To**; each gets their own email with
+their own link.
+
+Every email sent from this page is kept in the chapter's history with its
+subject and text, as you sent it. If the press has switched off plugin
+emails, the entry is marked "not sent: emails switched off".
+
+**Add to record.** OMP doesn't see the author's answers, or emails you write
+from your own mail program. To keep them with the chapter, click **Add to
+record** above the history:
+
+- **Title**: for example "Email by author Feb 2nd" or "My reply March 25th".
+- **Date**: when it happened. The history is sorted by this date, so set it
+  to the day of the email, not today.
+- **Author**: if the chapter has several authors, whom it concerns.
+- **Text**: paste the email. Formatting such as bold, lists and links is
+  kept; anything else (tables, colours, scripts) is reduced to its text.
+
+Entries in the record can't be changed or deleted afterwards: the record is
+meant to show later what happened. To correct an entry, add another one.
 
 **Note for invitations.** If most of your emails need the same paragraph,
 for example to explain an earlier message, write it once in **Note for
@@ -362,6 +398,11 @@ workflow, for example decision emails or discussion messages, and records
 each email in the plugin's email log.
 If the press has switched off plugin emails, nothing is sent, and the attempt
 is still recorded.
+
+The texts come from email templates the press can edit in OMP's email
+settings (Settings > Workflow > Emails): "Chapter invitation" for
+invitations, "Chapter message" for messages from the chapter page, and the
+reminder templates. Changing a template doesn't change emails already sent.
 
 No automatic "submission received" email goes to the author when a chapter
 arrives. If you want to confirm receipt, write to the author from a
