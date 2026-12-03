@@ -996,3 +996,33 @@ msgstr "Geht automatisch am Tag nach einer verpassten Kapitelfrist an die Autori
 
 msgid "plugins.generic.ompCollectionManager.reminders.taskName"
 msgstr "Erinnerungen an Kapitelfristen"
+
+msgid "plugins.generic.ompCollectionManager.chapterAdmin.reminders.next.reminder"
+msgstr "Nächste Erinnerung: {$date}"
+
+msgid "plugins.generic.ompCollectionManager.chapterAdmin.reminders.next.overdue"
+msgstr "Nächste Erinnerung (überfällig): {$date}"
+
+msgid "plugins.generic.ompCollectionManager.chapterAdmin.reminders.done"
+msgstr "Alle Erinnerungen sind verschickt."
+
+msgid "plugins.generic.ompCollectionManager.chapterAdmin.reminders.paused"
+msgstr "Erinnerungen sind pausiert."
+
+msgid "plugins.generic.ompCollectionManager.chapterAdmin.reminders.noDeadline"
+msgstr "Ohne Frist gibt es keine Erinnerungen."
+
+msgid "plugins.generic.ompCollectionManager.chapterAdmin.reminders.pause"
+msgstr "Erinnerungen pausieren"
+
+msgid "plugins.generic.ompCollectionManager.chapterAdmin.reminders.resume"
+msgstr "Erinnerungen fortsetzen"
+
+msgid "plugins.generic.ompCollectionManager.chapterAdmin.reminders.help"
+msgstr "Erinnerungen gehen 14 Tage vor der Frist hinaus, dann am Tag nach der Frist und alle 14 Tage, höchstens dreimal, an Autor*innen, deren Einladung mindestens eine Woche zurückliegt."
+
+msgid "plugins.generic.ompCollectionManager.chapterAdmin.saved.remindersPaused"
+msgstr "Erinnerungen pausiert."
+
+msgid "plugins.generic.ompCollectionManager.chapterAdmin.saved.remindersResumed"
+msgstr "Erinnerungen fortgesetzt."

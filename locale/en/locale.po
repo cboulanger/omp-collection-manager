@@ -997,3 +997,33 @@ msgstr "Sent automatically to a chapter author the day after a missed chapter de
 
 msgid "plugins.generic.ompCollectionManager.reminders.taskName"
 msgstr "Chapter deadline reminders"
+
+msgid "plugins.generic.ompCollectionManager.chapterAdmin.reminders.next.reminder"
+msgstr "Next reminder: {$date}"
+
+msgid "plugins.generic.ompCollectionManager.chapterAdmin.reminders.next.overdue"
+msgstr "Next overdue reminder: {$date}"
+
+msgid "plugins.generic.ompCollectionManager.chapterAdmin.reminders.done"
+msgstr "All reminders have been sent."
+
+msgid "plugins.generic.ompCollectionManager.chapterAdmin.reminders.paused"
+msgstr "Reminders are paused."
+
+msgid "plugins.generic.ompCollectionManager.chapterAdmin.reminders.noDeadline"
+msgstr "No reminders without a deadline."
+
+msgid "plugins.generic.ompCollectionManager.chapterAdmin.reminders.pause"
+msgstr "Pause reminders"
+
+msgid "plugins.generic.ompCollectionManager.chapterAdmin.reminders.resume"
+msgstr "Resume reminders"
+
+msgid "plugins.generic.ompCollectionManager.chapterAdmin.reminders.help"
+msgstr "Reminders go out 14 days before the deadline, then the day after it and every 14 days, at most three times, to authors whose invitation was sent at least a week earlier."
+
+msgid "plugins.generic.ompCollectionManager.chapterAdmin.saved.remindersPaused"
+msgstr "Reminders paused."
+
+msgid "plugins.generic.ompCollectionManager.chapterAdmin.saved.remindersResumed"
+msgstr "Reminders resumed."

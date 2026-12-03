@@ -60,6 +60,17 @@
 					</form>
 					<p class="ocm-note">{if $volumeDeadline}{translate key="plugins.generic.ompCollectionManager.chapterAdmin.deadlineHint" deadline=$volumeDeadline|escape}{else}{translate key="plugins.generic.ompCollectionManager.chapterAdmin.deadlineHintNone"}{/if}</p>
 				</details>
+				{if $reminders}
+					<div class="ocm-reminders">
+						<form method="post" action="{url page="ompCollectionManager" op="chapterAdminReminders"}">
+							{csrf}<input type="hidden" name="chapterId" value="{$chapterId|escape}">
+							<input type="hidden" name="paused" value="{if $reminders.paused}0{else}1{/if}">
+							<span>{$reminders.text|escape}</span>
+							<button type="submit" class="ocm-btn">{if $reminders.paused}{translate key="plugins.generic.ompCollectionManager.chapterAdmin.reminders.resume"}{else}{translate key="plugins.generic.ompCollectionManager.chapterAdmin.reminders.pause"}{/if}</button>
+						</form>
+						<p class="ocm-note">{translate key="plugins.generic.ompCollectionManager.chapterAdmin.reminders.help"}</p>
+					</div>
+				{/if}
 			</section>
 
 			{foreach from=$authors item=author}
