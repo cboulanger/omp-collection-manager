@@ -28,6 +28,9 @@ class Mailer
 
     protected EmailLogRepository $log;
 
+    /** The log row written last by dispatch(), for a record entry. */
+    protected ?int $lastLogId = null;
+
     public function __construct(protected int $contextId, protected ?int $sentBy = null)
     {
         $this->log = new EmailLogRepository();
@@ -41,6 +44,11 @@ class Mailer
             OcmSchemaMigration::PLUGIN_NAME,
             self::SETTING_SUPPRESS_EMAILS
         );
+    }
+
+    public function lastLogId(): ?int
+    {
+        return $this->lastLogId;
     }
 
     public function sendEditorApproved(
@@ -90,9 +98,10 @@ class Mailer
         }
 
         $sent = 0;
+        $this->lastLogId = null;
         foreach ($recipients as $recipient) {
             $email = (string) $recipient->getEmail();
-            $this->log->log(
+            $this->lastLogId = $this->log->log(
                 $event,
                 $email,
                 $suppressed,
@@ -106,7 +115,7 @@ class Mailer
             }
             $template = Repo::emailTemplate()->getByKey($this->contextId, $mailable::getEmailTemplateKey());
             if (!$template) {
-                $this->log->log($event, $email, true, $mailable::class, $this->sentBy, $submissionId, $chapterId);
+                $this->lastLogId = $this->log->log($event, $email, true, $mailable::class, $this->sentBy, $submissionId, $chapterId);
                 continue;
             }
             $mailable->subject($subject ?? (string) $template->getLocalizedData('subject'));

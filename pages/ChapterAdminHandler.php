@@ -19,12 +19,14 @@
 namespace APP\plugins\generic\ompCollectionManager\pages;
 
 use APP\facades\Repo;
+use APP\plugins\generic\ompCollectionManager\classes\ChapterRecordRepository;
 use APP\plugins\generic\ompCollectionManager\classes\ChapterRow;
 use APP\plugins\generic\ompCollectionManager\classes\ChapterStateRepository;
 use APP\plugins\generic\ompCollectionManager\classes\ChapterUser;
 use APP\plugins\generic\ompCollectionManager\classes\ChapterUserRepository;
 use APP\plugins\generic\ompCollectionManager\classes\chapterAdmin\ChapterDeadline;
 use APP\plugins\generic\ompCollectionManager\classes\chapterAdmin\ChapterHistory;
+use APP\plugins\generic\ompCollectionManager\classes\chapterAdmin\EmailKind;
 use APP\plugins\generic\ompCollectionManager\classes\chapterAdmin\InvitationText;
 use APP\plugins\generic\ompCollectionManager\classes\EmailLogRepository;
 use APP\plugins\generic\ompCollectionManager\classes\Mailer;
@@ -32,13 +34,17 @@ use APP\plugins\generic\ompCollectionManager\classes\Proposal;
 use APP\plugins\generic\ompCollectionManager\classes\ProposalRepository;
 use APP\plugins\generic\ompCollectionManager\classes\VolumeOverview;
 use APP\plugins\generic\ompCollectionManager\mailables\ChapterInvitation;
+use APP\plugins\generic\ompCollectionManager\mailables\ChapterMessage;
 use APP\plugins\generic\ompCollectionManager\OcmSchemaMigration;
 use APP\plugins\generic\ompCollectionManager\OmpCollectionManagerPlugin;
 use APP\template\TemplateManager;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
+use PKP\core\Core;
+use PKP\core\PKPString;
 use PKP\db\DAORegistry;
 use PKP\facades\Locale;
+use PKP\mail\Mailable;
 
 class ChapterAdminHandler extends VolumeHandler
 {
@@ -46,7 +52,8 @@ class ChapterAdminHandler extends VolumeHandler
     public const OP_SEND = 'chapterAdminSend';
     public const OP_DEADLINE = 'chapterAdminDeadline';
     public const OP_NOTE = 'invitationNote';
-    public const OPS = [self::OP_PAGE, self::OP_SEND, self::OP_DEADLINE, self::OP_NOTE];
+    public const OP_RECORD = 'chapterAdminRecord';
+    public const OPS = [self::OP_PAGE, self::OP_SEND, self::OP_DEADLINE, self::OP_NOTE, self::OP_RECORD];
 
     /** Longest shared note, in characters. */
     public const NOTE_MAX = 5000;
@@ -72,17 +79,25 @@ class ChapterAdminHandler extends VolumeHandler
             : null;
 
         $deadline = $this->deadlineOf($row, $proposal);
-        $authors = $this->authors($request, $row, $proposal, $deadline);
+        $authors = $this->authors($request, $row, $proposal, $deadline, (string) $request->getUserVar('kind'));
+        $authorNames = array_column($authors, 'name', 'chapterUserId');
 
         $history = ChapterHistory::build(
             (new EmailLogRepository())->getForChapter($row->chapterId),
             (new ChapterUserRepository())->getForChapter($row->chapterId),
             $row->state?->declinedAt,
-            $row->state?->cancelledAt
+            $row->state?->cancelledAt,
+            (new ChapterRecordRepository())->getForChapter($row->chapterId)
         );
         $senders = [];
         foreach ($history as &$entry) {
             $entry['label'] = __('plugins.generic.ompCollectionManager.chapterAdmin.history.' . $entry['event']);
+            if ($entry['event'] === 'record') {
+                // Stored sanitized; sanitized again before it is printed raw.
+                $entry['body'] = PKPString::stripUnsafeHtml((string) $entry['body']);
+                $entry['who'] = $entry['chapterUserId'] ? (string) ($authorNames[$entry['chapterUserId']] ?? '') : '';
+                $entry['time'] = $entry['date'] ? substr($entry['date'], 11, 5) : '';
+            }
             $entry['date'] = $entry['date'] ? $this->formatDate(substr($entry['date'], 0, 10)) : null;
             if ($entry['sentBy']) {
                 $senders[$entry['sentBy']] ??= (string) Repo::user()->get($entry['sentBy'])?->getFullName();
@@ -116,8 +131,12 @@ class ChapterAdminHandler extends VolumeHandler
                 : null,
             'sent' => $this->sentName($authors, (int) $request->getUserVar('sentTo')),
             'suppressed' => (bool) $request->getUserVar('suppressed'),
+            'sentKind' => str_ends_with((string) $request->getUserVar('kind'), ':' . EmailKind::MESSAGE) ? EmailKind::MESSAGE : EmailKind::INVITATION,
             'saved' => (string) $request->getUserVar('saved'),
             'error' => preg_replace('/\W/', '', (string) $request->getUserVar('error')),
+            'now' => date('Y-m-d\TH:i'),
+            // The author whose email box is shown: the one just switched or written to.
+            'selectedAuthor' => (int) explode(':', (string) $request->getUserVar('kind'))[0] ?: (int) $request->getUserVar('sentTo'),
             'pressName' => $context->getLocalizedName(),
         ]);
 
@@ -148,7 +167,8 @@ class ChapterAdminHandler extends VolumeHandler
     }
 
     /**
-     * Send the invitation the editor wrote to one author of the chapter.
+     * Send the invitation or message the editor wrote to one author of the
+     * chapter, and add it to the chapter's record.
      */
     public function chapterAdminSend($args, $request)
     {
@@ -170,44 +190,115 @@ class ChapterAdminHandler extends VolumeHandler
         if (!$chapterUser) {
             return $fail('recipient');
         }
+        $kind = $request->getUserVar('kind') === EmailKind::MESSAGE ? EmailKind::MESSAGE : EmailKind::INVITATION;
+        // A refused email comes back to the same author's box of the same kind.
+        $fail = fn (string $error) => $request->redirectUrl($this->pageUrl($request, $chapterId, ['error' => $error, 'kind' => $chapterUser->id . ':' . $kind]));
         $author = Repo::author()->get($chapterUser->authorId);
         $email = $author ? trim((string) $author->getEmail()) : '';
         $deadline = $this->deadlineOf($row, $proposal);
-        if ($reason = $this->blockedReason($row, $email, $deadline)) {
+        if ($reason = $this->blockedReason($row, $email, $deadline, $kind)) {
             return $fail($reason);
         }
         $subject = trim(str_replace(["\r", "\n"], ' ', (string) $request->getUserVar('subject')));
-        $body = trim((string) $request->getUserVar('body'));
-        if ($subject === '' || $body === '') {
+        $html = PKPString::stripUnsafeHtml(InvitationText::blocksToParagraphs((string) $request->getUserVar('body')));
+        if ($subject === '' || trim(strip_tags($html)) === '') {
             return $fail('empty');
         }
+        if ($kind === EmailKind::INVITATION && !InvitationText::hasLink($html, $chapterUser->linkKey)) {
+            return $fail('linkMissing');
+        }
         $context = $request->getContext();
-        if (!Repo::emailTemplate()->getByKey((int) $context->getId(), ChapterInvitation::getEmailTemplateKey())) {
+        $mailable = $this->mailable($request, $chapterUser, (string) $author->getFullName(), $row->title, $deadline, $kind);
+        if (!Repo::emailTemplate()->getByKey((int) $context->getId(), $mailable::getEmailTemplateKey())) {
             return $fail('noTemplate');
         }
 
-        $mailer = new Mailer((int) $context->getId(), (int) $request->getUser()->getId());
+        $subject = mb_substr($subject, 0, 255);
+        $userId = (int) $request->getUser()->getId();
+        $mailer = new Mailer((int) $context->getId(), $userId);
         $mailer->sendEditorApproved(
-            $this->mailable($request, $chapterUser, (string) $author->getFullName(), $row->title, $deadline),
+            $mailable,
             [$author],
-            EmailLogRepository::EVENT_INVITATION,
+            $kind === EmailKind::MESSAGE ? EmailLogRepository::EVENT_MESSAGE : EmailLogRepository::EVENT_INVITATION,
             $proposal->submissionId,
             $chapterId,
-            mb_substr($subject, 0, 255),
-            InvitationText::toHtml($body)
+            $subject,
+            $html
+        );
+        // Written after sending: if sending fails with an error, there is no
+        // entry claiming it went out.
+        $suppressed = Mailer::emailsSuppressed((int) $context->getId());
+        (new ChapterRecordRepository())->add(
+            $chapterId,
+            $chapterUser->id,
+            $kind === EmailKind::MESSAGE ? ChapterRecordRepository::SOURCE_MESSAGE : ChapterRecordRepository::SOURCE_INVITATION,
+            __('plugins.generic.ompCollectionManager.chapterAdmin.record.sentTitle.' . $kind, ['subject' => $subject]),
+            Core::getCurrentDate(),
+            $html,
+            $userId,
+            $mailer->lastLogId(),
+            $suppressed ? ChapterRecordRepository::DELIVERY_SUPPRESSED : ChapterRecordRepository::DELIVERY_SENT
         );
 
         $params = ['sentTo' => $chapterUser->id];
-        if (Mailer::emailsSuppressed((int) $context->getId())) {
+        if ($suppressed) {
             $params['suppressed'] = 1;
         }
         $target = $chapterId;
-        if ($request->getUserVar('next') && $this->allInvited($chapterId)) {
+        if ($kind === EmailKind::INVITATION && $request->getUserVar('next') && $this->allInvited($chapterId)) {
             $index = array_search($row, $rows, true);
             $target = $index !== false && isset($rows[$index + 1]) ? $rows[$index + 1]->chapterId : $chapterId;
         }
 
+        if ($target === $chapterId) {
+            $params['kind'] = $chapterUser->id . ':' . $kind;
+        }
+
         return $request->redirectUrl($this->pageUrl($request, $target, $params));
+    }
+
+    /**
+     * Add an email or note, pasted by the editor, to the chapter's record.
+     */
+    public function chapterAdminRecord($args, $request)
+    {
+        $chapterId = (int) $request->getUserVar('chapterId');
+        if (!$request->isPost() || !$request->checkCSRF() || !$this->chapterContext($request, $chapterId)) {
+            return $this->message($request, 'plugins.generic.ompCollectionManager.volume.noAccess');
+        }
+        $fail = fn (string $error) => $request->redirectUrl($this->pageUrl($request, $chapterId, ['error' => $error]));
+
+        $title = trim(str_replace(["\r", "\n"], ' ', (string) $request->getUserVar('title')));
+        if ($title === '') {
+            return $fail('recordTitle');
+        }
+        $value = (string) $request->getUserVar('dateEvent');
+        $date = \DateTime::createFromFormat('!Y-m-d\TH:i', $value);
+        if (!$date || $date->format('Y-m-d\TH:i') !== $value) {
+            return $fail('recordDate');
+        }
+        $html = PKPString::stripUnsafeHtml(InvitationText::blocksToParagraphs((string) $request->getUserVar('body')));
+        if (trim(html_entity_decode(strip_tags($html), ENT_QUOTES | ENT_HTML5, 'UTF-8')) === '') {
+            return $fail('recordEmpty');
+        }
+        $chapterUserId = null;
+        foreach ((new ChapterUserRepository())->getForChapter($chapterId) as $candidate) {
+            if ($candidate->id === (int) $request->getUserVar('chapterUserId')) {
+                $chapterUserId = $candidate->id;
+            }
+        }
+
+        (new ChapterRecordRepository())->add(
+            $chapterId,
+            $chapterUserId,
+            ChapterRecordRepository::SOURCE_MANUAL,
+            $title,
+            $date->format('Y-m-d H:i:00'),
+            $html,
+            (int) $request->getUser()->getId()
+        );
+
+        return $request->redirectUrl($this->pageUrl($request, $chapterId, ['saved' => 'record']));
     }
 
     /**
@@ -283,12 +374,16 @@ class ChapterAdminHandler extends VolumeHandler
     }
 
     /**
-     * Every author of the chapter, with the invitation the editor starts from.
+     * Every author of the chapter, with the invitation and the message the
+     * editor starts from, and which of the two the page offers.
+     *
+     * @param string $kindOverride "<chapterUserId>:<kind>" from the switch link
      *
      * @return array<int, array<string,mixed>>
      */
-    protected function authors($request, ChapterRow $row, Proposal $proposal, ?string $deadline): array
+    protected function authors($request, ChapterRow $row, Proposal $proposal, ?string $deadline, string $kindOverride = ''): array
     {
+        [$overrideId, $overrideKind] = array_pad(explode(':', $kindOverride, 2), 2, '');
         $context = $request->getContext();
         $note = $this->note((int) $context->getId(), $proposal->id);
         $log = new EmailLogRepository();
@@ -296,19 +391,32 @@ class ChapterAdminHandler extends VolumeHandler
         foreach ((new ChapterUserRepository())->getForChapter($row->chapterId) as $chapterUser) {
             $author = Repo::author()->get($chapterUser->authorId);
             $email = $author ? trim((string) $author->getEmail()) : '';
-            [$subject, $text] = $author
-                ? $this->invitationText($request, $chapterUser, (string) $author->getFullName(), $row->title, $deadline, $note)
-                : ['', ''];
+            $name = $author ? (string) $author->getFullName() : '';
+            $kind = EmailKind::for($chapterUser->isRegistered(), (bool) $row->chapterSubmissionId, (bool) $row->state?->isClosed());
+            if ((int) $overrideId === $chapterUser->id && in_array($overrideKind, [EmailKind::INVITATION, EmailKind::MESSAGE], true)) {
+                $kind = $overrideKind;
+            }
+            $compositions = [];
+            foreach ([EmailKind::INVITATION, EmailKind::MESSAGE] as $k) {
+                $compositions[$k] = $author
+                    ? $this->composition($request, $chapterUser, $name, $row->title, $deadline, $k === EmailKind::INVITATION ? $note : '', $k)
+                    : ['subject' => '', 'html' => ''];
+            }
             $authors[] = [
                 'chapterUserId' => $chapterUser->id,
+                'linkKey' => $chapterUser->linkKey,
                 'name' => $author ? (string) $author->getFullName() : '',
                 'email' => $email,
                 'registered' => $chapterUser->dateRegistered ? $this->formatDate(substr($chapterUser->dateRegistered, 0, 10)) : null,
                 'linkUrl' => $chapterUser->isRegistered() ? null : $this->chapterUrl($request, $chapterUser),
                 'invitedBefore' => $email !== '' && $log->wasSent(EmailLogRepository::EVENT_INVITATION, $row->chapterId, $email),
-                'blocked' => $this->blockedReason($row, $email, $deadline),
-                'subject' => $subject,
-                'text' => $text,
+                'kind' => $kind,
+                'switchUrl' => $this->pageUrl($request, $row->chapterId, [
+                    'kind' => $chapterUser->id . ':' . ($kind === EmailKind::INVITATION ? EmailKind::MESSAGE : EmailKind::INVITATION),
+                ]),
+                'blocked' => $this->blockedReason($row, $email, $deadline, $kind),
+                'subject' => $compositions[$kind]['subject'],
+                'html' => $compositions[$kind]['html'],
             ];
         }
 
@@ -346,8 +454,12 @@ class ChapterAdminHandler extends VolumeHandler
     }
 
     /** Why an invitation can't be sent now, as a locale key suffix, or null. */
-    protected function blockedReason(ChapterRow $row, string $email, ?string $deadline): ?string
+    protected function blockedReason(ChapterRow $row, string $email, ?string $deadline, string $kind = EmailKind::INVITATION): ?string
     {
+        if ($kind === EmailKind::MESSAGE) {
+            return $email === '' ? 'noEmail' : null;
+        }
+
         return match (true) {
             (bool) $row->state?->isClosed() => 'closed',
             $email === '' => 'noEmail',
@@ -361,9 +473,12 @@ class ChapterAdminHandler extends VolumeHandler
         return $request->url($request->getContext()->getPath(), OmpCollectionManagerPlugin::PAGE, 'chapter', [$chapterUser->linkKey]);
     }
 
-    protected function mailable($request, ChapterUser $chapterUser, string $authorName, string $chapterTitle, ?string $deadline): ChapterInvitation
+    protected function mailable($request, ChapterUser $chapterUser, string $authorName, string $chapterTitle, ?string $deadline, string $kind = EmailKind::INVITATION): Mailable
     {
         $context = $request->getContext();
+        if ($kind === EmailKind::MESSAGE) {
+            return new ChapterMessage($context, $authorName, $chapterTitle, $this->chapterUrl($request, $chapterUser));
+        }
 
         return new ChapterInvitation(
             $context,
@@ -376,27 +491,28 @@ class ChapterAdminHandler extends VolumeHandler
     }
 
     /**
-     * The press template filled in for one author, as subject and editable
-     * plain text, with the volume's shared note after the salutation.
+     * The press template filled in for one author: the subject as plain text
+     * and the body as sanitized HTML for the formatted text box, with the
+     * volume's shared note after the salutation (invitations only).
      *
-     * @return array{0: string, 1: string}
+     * @return array{subject: string, html: string}
      */
-    protected function invitationText($request, ChapterUser $chapterUser, string $authorName, string $chapterTitle, ?string $deadline, string $note): array
+    protected function composition($request, ChapterUser $chapterUser, string $authorName, string $chapterTitle, ?string $deadline, string $note, string $kind): array
     {
-        $template = Repo::emailTemplate()->getByKey((int) $request->getContext()->getId(), ChapterInvitation::getEmailTemplateKey());
+        $mailable = $this->mailable($request, $chapterUser, $authorName, $chapterTitle, $deadline, $kind);
+        $template = Repo::emailTemplate()->getByKey((int) $request->getContext()->getId(), $mailable::getEmailTemplateKey());
         if (!$template) {
-            return ['', ''];
+            return ['subject' => '', 'html' => ''];
         }
-        $mailable = $this->mailable($request, $chapterUser, $authorName, $chapterTitle, $deadline);
         $mailable->setData(Locale::getLocale());
         $vars = $mailable->viewData;
 
-        $subject = InvitationText::toPlainText(InvitationText::fill((string) $template->getLocalizedData('subject'), $vars));
-        $text = InvitationText::insertNote(
-            InvitationText::toPlainText(InvitationText::fill((string) $template->getLocalizedData('body'), $vars)),
-            $note
-        );
-
-        return [$subject, $text];
+        return [
+            'subject' => InvitationText::toPlainText(InvitationText::fill((string) $template->getLocalizedData('subject'), $vars)),
+            'html' => InvitationText::insertNoteHtml(
+                PKPString::stripUnsafeHtml(InvitationText::linkify(InvitationText::fill((string) $template->getLocalizedData('body'), $vars))),
+                $note
+            ),
+        ];
     }
 }

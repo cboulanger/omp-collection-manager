@@ -21,6 +21,7 @@ use APP\plugins\generic\ompCollectionManager\classes\BackendMenu;
 use APP\plugins\generic\ompCollectionManager\classes\ChapterEmailPolicy;
 use APP\plugins\generic\ompCollectionManager\classes\ChapterSubmissionRepository;
 use APP\plugins\generic\ompCollectionManager\mailables\ChapterInvitation;
+use APP\plugins\generic\ompCollectionManager\mailables\ChapterMessage;
 use APP\plugins\generic\ompCollectionManager\mailables\VolumeAnnouncement;
 use APP\plugins\generic\ompCollectionManager\pages\ChapterAdminHandler;
 use APP\plugins\generic\ompCollectionManager\pages\ChapterHandler;
@@ -66,6 +67,7 @@ class OmpCollectionManagerPlugin extends GenericPlugin
     {
         $args[0]->push(ChapterInvitation::class);
         $args[0]->push(VolumeAnnouncement::class);
+        $args[0]->push(ChapterMessage::class);
 
         return false;
     }
@@ -186,6 +188,13 @@ class OmpCollectionManagerPlugin extends GenericPlugin
             $file = $this->getInstallEmailTemplatesFile();
             $dao->installEmailTemplates($file, [], 'OCM_VOLUME_ANNOUNCEMENT', true);
             // The invitation now links to the volume page.
+            $dao->installEmailTemplates($file, [], 'OCM_CHAPTER_INVITATION', false);
+        }
+        if ($installed < 4) {
+            $dao = Repo::emailTemplate()->dao;
+            $file = $this->getInstallEmailTemplatesFile();
+            $dao->installEmailTemplates($file, [], 'OCM_CHAPTER_MESSAGE', true);
+            // The invitation shows link texts instead of the long addresses.
             $dao->installEmailTemplates($file, [], 'OCM_CHAPTER_INVITATION', false);
         }
         (new OcmSchemaMigration())->up();

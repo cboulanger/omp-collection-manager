@@ -11,4 +11,5 @@
 <emails>
   <email key="OCM_CHAPTER_INVITATION" name="emails.ocmChapterInvitation.name" subject="emails.ocmChapterInvitation.subject" body="emails.ocmChapterInvitation.body"/>
   <email key="OCM_VOLUME_ANNOUNCEMENT" name="emails.ocmVolumeAnnouncement.name" subject="emails.ocmVolumeAnnouncement.subject" body="emails.ocmVolumeAnnouncement.body"/>
+  <email key="OCM_CHAPTER_MESSAGE" name="emails.ocmChapterMessage.name" subject="emails.ocmChapterMessage.subject" body="emails.ocmChapterMessage.body"/>
 </emails>

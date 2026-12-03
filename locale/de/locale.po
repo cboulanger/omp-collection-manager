@@ -739,6 +739,12 @@ msgstr "Einladung an {$name} gesendet."
 msgid "plugins.generic.ompCollectionManager.chapterAdmin.sentSuppressed"
 msgstr "E-Mails sind für diesen Verlag abgeschaltet: Die Einladung an {$name} wurde nur protokolliert, nicht gesendet."
 
+msgid "plugins.generic.ompCollectionManager.chapterAdmin.sentMessage"
+msgstr "Nachricht an {$name} gesendet."
+
+msgid "plugins.generic.ompCollectionManager.chapterAdmin.sentMessageSuppressed"
+msgstr "E-Mails sind für diesen Verlag abgeschaltet: Die Nachricht an {$name} wurde nur festgehalten, nicht gesendet."
+
 msgid "plugins.generic.ompCollectionManager.chapterAdmin.saved.deadline"
 msgstr "Frist gespeichert."
 
@@ -863,7 +869,7 @@ msgid "plugins.generic.ompCollectionManager.chapterAdmin.text"
 msgstr "Text"
 
 msgid "plugins.generic.ompCollectionManager.chapterAdmin.textHint"
-msgstr "Aus der Verlagsvorlage „Kapiteleinladung“ für diese Person ausgefüllt. Frei bearbeitbar: Der Text geht nur an diese Person. Webadressen werden zu Links."
+msgstr "Aus der Verlagsvorlage für diese Person ausgefüllt. Frei bearbeitbar: Die E-Mail geht nur an diese Person und wird im Verlauf festgehalten."
 
 msgid "plugins.generic.ompCollectionManager.chapterAdmin.blocked.closed"
 msgstr "Das Kapitel ist abgeschlossen (abgesagt oder zurückgezogen)."
@@ -891,3 +897,69 @@ msgstr "Einmal für diesen Band geschrieben: Jede Einladung, die Sie auf einer K
 
 msgid "plugins.generic.ompCollectionManager.board.noteSaved"
 msgstr "Notiz für Einladungen gespeichert."
+
+msgid "mailable.ocmChapterMessage.name"
+msgstr "Nachricht zu einem Kapitel"
+
+msgid "mailable.ocmChapterMessage.description"
+msgstr "Eine Nachricht der Bandherausgeber*innen an eine Kapitelautorin oder einen Kapitelautor, geschrieben auf der Kapitelseite."
+
+msgid "plugins.generic.ompCollectionManager.chapterAdmin.message"
+msgstr "Nachricht an die Autorin oder den Autor"
+
+msgid "plugins.generic.ompCollectionManager.chapterAdmin.sendMessage"
+msgstr "Nachricht senden"
+
+msgid "plugins.generic.ompCollectionManager.chapterAdmin.switchToMessage"
+msgstr "Stattdessen eine Nachricht schreiben"
+
+msgid "plugins.generic.ompCollectionManager.chapterAdmin.switchToInvitation"
+msgstr "Stattdessen die Einladung senden"
+
+msgid "plugins.generic.ompCollectionManager.chapterAdmin.record.add"
+msgstr "Zum Verlauf hinzufügen"
+
+msgid "plugins.generic.ompCollectionManager.chapterAdmin.record.title"
+msgstr "Titel (zum Beispiel „E-Mail der Autorin vom 2. Februar“)"
+
+msgid "plugins.generic.ompCollectionManager.chapterAdmin.record.date"
+msgstr "Datum (bestimmt die Reihenfolge)"
+
+msgid "plugins.generic.ompCollectionManager.chapterAdmin.record.author"
+msgstr "Autor*in"
+
+msgid "plugins.generic.ompCollectionManager.chapterAdmin.record.text"
+msgstr "Text (E-Mail hier einfügen; die Formatierung bleibt erhalten)"
+
+msgid "plugins.generic.ompCollectionManager.chapterAdmin.record.save"
+msgstr "Zum Verlauf hinzufügen"
+
+msgid "plugins.generic.ompCollectionManager.chapterAdmin.record.hint"
+msgstr "Einträge können später nicht geändert oder gelöscht werden. Zur Korrektur einen weiteren Eintrag hinzufügen."
+
+msgid "plugins.generic.ompCollectionManager.chapterAdmin.record.sentTitle.invitation"
+msgstr "Einladung gesendet: „{$subject}“"
+
+msgid "plugins.generic.ompCollectionManager.chapterAdmin.record.sentTitle.message"
+msgstr "Nachricht gesendet: „{$subject}“"
+
+msgid "plugins.generic.ompCollectionManager.chapterAdmin.saved.record"
+msgstr "Zum Verlauf hinzugefügt."
+
+msgid "plugins.generic.ompCollectionManager.chapterAdmin.error.linkMissing"
+msgstr "Der Link zur Kapitelseite der Person fehlt im Text. Es wurde nichts gesendet."
+
+msgid "plugins.generic.ompCollectionManager.chapterAdmin.error.recordTitle"
+msgstr "Bitte geben Sie dem Eintrag einen Titel. Es wurde nichts gespeichert."
+
+msgid "plugins.generic.ompCollectionManager.chapterAdmin.error.recordDate"
+msgstr "Das ist kein gültiges Datum. Es wurde nichts gespeichert."
+
+msgid "plugins.generic.ompCollectionManager.chapterAdmin.error.recordEmpty"
+msgstr "Der Text ist leer. Es wurde nichts gespeichert."
+
+msgid "plugins.generic.ompCollectionManager.chapterAdmin.history.record"
+msgstr "Eintrag"
+
+msgid "plugins.generic.ompCollectionManager.chapterAdmin.history.message"
+msgstr "Nachricht"

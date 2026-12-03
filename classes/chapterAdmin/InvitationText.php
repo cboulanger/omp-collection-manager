@@ -58,18 +58,77 @@ class InvitationText
         return substr($text, 0, $pos) . "\n\n" . $note . "\n\n" . substr($text, $pos + 2);
     }
 
-    public static function toHtml(string $text): string
+    /**
+     * Insert the volume's shared note as its own paragraph after the first
+     * paragraph (the salutation) of an HTML text.
+     */
+    public static function insertNoteHtml(string $html, string $note): string
     {
-        $text = trim(str_replace(["\r\n", "\r"], "\n", $text));
-        $paragraphs = preg_split("/\n\s*\n/", $text);
-        $html = '';
-        foreach ($paragraphs as $paragraph) {
-            $escaped = htmlspecialchars(trim($paragraph), ENT_QUOTES, 'UTF-8');
-            // Punctuation that ends a sentence is not part of the address.
-            $linked = preg_replace('#https?://[^\s<]*[^\s<.,;:!?)\]]#', '<a href="$0">$0</a>', $escaped);
-            $html .= '<p>' . str_replace("\n", '<br>', $linked) . '</p>';
+        $note = trim(str_replace(["\r\n", "\r"], "\n", $note));
+        if ($note === '') {
+            return $html;
+        }
+        $paragraph = '<p>' . str_replace("\n", '<br>', htmlspecialchars($note, ENT_QUOTES, 'UTF-8')) . '</p>';
+        $pos = stripos($html, '</p>');
+        if ($pos === false) {
+            return $html . $paragraph;
         }
 
-        return $html;
+        return substr($html, 0, $pos + 4) . $paragraph . substr($html, $pos + 4);
+    }
+
+    /**
+     * Turn bare web addresses in the text (not in tags, not inside a link)
+     * into links. Punctuation that ends a sentence is not part of the address.
+     */
+    public static function linkify(string $html): string
+    {
+        $parts = preg_split('/(<[^>]*>)/', $html, -1, PREG_SPLIT_DELIM_CAPTURE);
+        $inLink = 0;
+        foreach ($parts as $i => $part) {
+            if ($i % 2 === 1) {
+                if (preg_match('#^<a\b#i', $part)) {
+                    $inLink++;
+                } elseif (preg_match('#^</a\s*>#i', $part)) {
+                    $inLink = max(0, $inLink - 1);
+                }
+                continue;
+            }
+            if ($inLink === 0) {
+                $parts[$i] = preg_replace('#https?://[^\s<"]*[^\s<".,;:!?)\]]#', '<a href="$0">$0</a>', $part);
+            }
+        }
+
+        return implode('', $parts);
+    }
+
+    /**
+     * Turn block elements OMP's allowed HTML lacks (div, headings, quotes,
+     * table rows: what mail programs and the browser's Enter key produce)
+     * into paragraphs, and keep table cells apart, so that sanitizing does
+     * not run their lines together.
+     */
+    public static function blocksToParagraphs(string $html): string
+    {
+        $blocks = 'div|blockquote|h[1-6]|tr|section|article|header|footer|pre|address';
+        $html = preg_replace('#<(?:' . $blocks . ')\b[^>]*>#i', '<p>', $html);
+        $html = preg_replace('#</(?:' . $blocks . ')\s*>#i', '</p>', $html);
+
+        return preg_replace('#</t[dh]\s*>#i', ' $0', $html);
+    }
+
+    /** Whether some link target in the HTML contains the needle. */
+    public static function hasLink(string $html, string $needle): bool
+    {
+        if ($needle === '' || !preg_match_all('/href\s*=\s*("|\')(.*?)\1/is', $html, $m)) {
+            return false;
+        }
+        foreach ($m[2] as $href) {
+            if (str_contains(html_entity_decode($href, ENT_QUOTES | ENT_HTML5, 'UTF-8'), $needle)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 }

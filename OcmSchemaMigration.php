@@ -21,7 +21,7 @@ use Illuminate\Support\Facades\Schema;
 
 class OcmSchemaMigration extends Migration
 {
-    public const SCHEMA_VERSION = 3;
+    public const SCHEMA_VERSION = 4;
 
     public const PLUGIN_NAME = 'ompcollectionmanagerplugin';
 
@@ -133,6 +133,7 @@ class OcmSchemaMigration extends Migration
 
         $this->upgradeToVersion2();
         $this->createVolumeTables();
+        $this->createRecordTable();
 
         DB::table('plugin_settings')->updateOrInsert(
             ['plugin_name' => self::PLUGIN_NAME, 'context_id' => Application::SITE_CONTEXT_ID, 'setting_name' => 'schemaVersion'],
@@ -258,4 +259,31 @@ class OcmSchemaMigration extends Migration
             Schema::dropIfExists($table);
         }
     }
+
+    /**
+     * Version 4: the chapter record. What passed between the volume editors
+     * and a chapter's author: emails sent from the chapter page and emails or
+     * notes the editors paste in. Entries are never changed or deleted.
+     */
+    protected function createRecordTable(): void
+    {
+        if (Schema::hasTable('ocm_chapter_records')) {
+            return;
+        }
+        Schema::create('ocm_chapter_records', function (Blueprint $table) {
+            $table->bigInteger('record_id')->autoIncrement();
+            $table->bigInteger('chapter_id');
+            $table->bigInteger('chapter_user_id')->nullable()->comment('The author the entry concerns, if any');
+            $table->string('source', 16)->comment('invitation, message (sent from the page) or manual');
+            $table->string('title', 255);
+            $table->datetime('date_event');
+            $table->mediumText('body');
+            $table->bigInteger('log_id')->nullable()->comment('ocm_email_log row of an email sent from the page');
+            $table->string('delivery', 16)->nullable()->comment('sent or suppressed, for sent emails');
+            $table->bigInteger('created_by');
+            $table->datetime('date_created');
+            $table->index(['chapter_id'], 'ocm_chapter_records_chapter');
+        });
+    }
+
 }
