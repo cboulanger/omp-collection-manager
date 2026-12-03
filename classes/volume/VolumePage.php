@@ -51,6 +51,9 @@ class VolumePage
         $settings = $this->settings->all($bookId);
         $today = date('Y-m-d');
         $milestones = (new MilestoneRepository())->forBook($bookId);
+        if ($ownChapter) {
+            $milestones = Timeline::personal($milestones, $ownChapter->state?->deadline, __(self::KEY . 'volumePage.ownDeadline'));
+        }
         $rows = (new VolumeOverview())->chapters($this->proposal);
         $openRows = array_values(array_filter($rows, fn (ChapterRow $row) => $row->column() !== ChapterRow::COLUMN_CLOSED));
 
@@ -84,11 +87,14 @@ class VolumePage
                 'display' => $entry['milestone']->display(),
                 'state' => $entry['state'],
                 'isChapterDeadline' => $entry['milestone']->isChapterDeadline,
+                'isOwnDeadline' => $entry['milestone']->isOwnDeadline,
+                'volumeDate' => $entry['milestone']->volumeDate,
             ], Timeline::states($milestones, $today)),
             'nextMilestone' => $next ? [
                 'label' => $next->label,
                 'display' => $next->display(),
-                'days' => (int) floor((strtotime($next->date) - strtotime($today)) / 86400),
+                'days' => Timeline::daysUntil($next->date, $today),
+                'isOwnDeadline' => $next->isOwnDeadline,
             ] : null,
             'guidelines' => $this->guidelines($settings),
             'citation' => CitationStyles::get($citationKey),

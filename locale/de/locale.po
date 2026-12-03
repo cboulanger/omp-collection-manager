@@ -708,3 +708,18 @@ msgstr "{$number} E-Mails wurden verschickt."
 
 msgid "plugins.generic.ompCollectionManager.settings.announcement.suppressed"
 msgstr "Der E-Mail-Versand ist für diesen Verlag abgeschaltet: Die Nachrichten wurden protokolliert, aber nicht verschickt."
+
+msgid "plugins.generic.ompCollectionManager.volumePage.ownDeadline"
+msgstr "Ihr Abgabetermin"
+
+msgid "plugins.generic.ompCollectionManager.volumePage.yourDate"
+msgstr "Ihr Termin"
+
+msgid "plugins.generic.ompCollectionManager.volumePage.volumeDate"
+msgstr "Band: {$date}"
+
+msgid "plugins.generic.ompCollectionManager.volumePage.loginRequired"
+msgstr "Ihr Konto besteht bereits. Bitte melden Sie sich an, um die Seite des Bandes zu lesen."
+
+msgid "plugins.generic.ompCollectionManager.settings.files.tooLarge"
+msgstr "Die Datei ist zu groß. Dateien dürfen höchstens {$size} groß sein."

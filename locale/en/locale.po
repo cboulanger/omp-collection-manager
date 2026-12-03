@@ -709,3 +709,18 @@ msgstr "{$number} emails were sent."
 
 msgid "plugins.generic.ompCollectionManager.settings.announcement.suppressed"
 msgstr "Email delivery is switched off for this press: the messages were logged, not sent."
+
+msgid "plugins.generic.ompCollectionManager.volumePage.ownDeadline"
+msgstr "Your chapter deadline"
+
+msgid "plugins.generic.ompCollectionManager.volumePage.yourDate"
+msgstr "your date"
+
+msgid "plugins.generic.ompCollectionManager.volumePage.volumeDate"
+msgstr "volume: {$date}"
+
+msgid "plugins.generic.ompCollectionManager.volumePage.loginRequired"
+msgstr "Your account already exists. Please log in to read the volume page."
+
+msgid "plugins.generic.ompCollectionManager.settings.files.tooLarge"
+msgstr "The file is too large. Files can have at most {$size}."

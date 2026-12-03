@@ -174,7 +174,8 @@ class OmpCollectionManagerPlugin extends GenericPlugin
         if ($installed >= OcmSchemaMigration::SCHEMA_VERSION || !$this->getCurrentVersion()) {
             return;
         }
-        (new OcmSchemaMigration())->up();
+        // Templates first: up() records the new schema version, and a failed
+        // template install must be retried on the next request.
         if ($installed < 3) {
             // Email templates are installed with the plugin; templates added
             // or changed in a later version have to be installed on upgrade.
@@ -186,6 +187,7 @@ class OmpCollectionManagerPlugin extends GenericPlugin
             // The invitation now links to the volume page.
             $dao->installEmailTemplates($file, [], 'OCM_CHAPTER_INVITATION', false);
         }
+        (new OcmSchemaMigration())->up();
     }
 
     /**

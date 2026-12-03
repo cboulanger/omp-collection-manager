@@ -17,6 +17,7 @@ namespace APP\plugins\generic\ompCollectionManager\classes\volume;
 
 use APP\facades\Repo;
 use APP\plugins\generic\ompCollectionManager\classes\ChapterRow;
+use APP\plugins\generic\ompCollectionManager\classes\ChapterState;
 use APP\plugins\generic\ompCollectionManager\classes\ChapterUserRepository;
 use APP\plugins\generic\ompCollectionManager\classes\EmailLogRepository;
 use APP\plugins\generic\ompCollectionManager\classes\Mailer;
@@ -50,7 +51,12 @@ class AnnouncementSender
                     'linkKey' => $chapterUser->linkKey,
                     'chapterId' => $row->chapterId,
                     'name' => (string) $author->getFullName(),
-                    'invited' => $email !== '' && $log->wasSent(EmailLogRepository::EVENT_INVITATION, $row->chapterId, $email),
+                    // An author who has opened the link has the invitation,
+                    // even if their address changed since it was sent.
+                    'invited' => $email !== '' && (
+                        ($row->state && $row->state->contribution !== ChapterState::INVITED)
+                        || $log->wasSent(EmailLogRepository::EVENT_INVITATION, $row->chapterId, $email)
+                    ),
                     'settled' => $row->column() === ChapterRow::COLUMN_CLOSED,
                     'author' => $author,
                 ];

@@ -54,6 +54,79 @@ class Timeline
         return $states;
     }
 
+    /**
+     * The timeline as one chapter author sees it: an own deadline that
+     * differs from the volume's replaces the date of the chapter-deadline
+     * milestone, or, without one, is added as a milestone in date order.
+     * The given milestones are not changed.
+     *
+     * @param Milestone[] $milestones
+     *
+     * @return list<Milestone> in seq order, renumbered
+     */
+    public static function personal(array $milestones, ?string $ownDeadline, string $ownLabel): array
+    {
+        $sorted = self::sorted($milestones);
+        if ($ownDeadline === null || !self::isDate($ownDeadline)) {
+            return $sorted;
+        }
+
+        $result = [];
+        $found = false;
+        foreach ($sorted as $milestone) {
+            if ($milestone->isChapterDeadline) {
+                $found = true;
+                if ($milestone->date !== $ownDeadline) {
+                    $own = clone $milestone;
+                    $own->date = $ownDeadline;
+                    $own->dateText = null;
+                    $own->isOwnDeadline = true;
+                    $own->volumeDate = $milestone->date;
+                    $milestone = $own;
+                }
+            }
+            $result[] = $milestone;
+        }
+        if ($found) {
+            return $result;
+        }
+
+        // Before the first later dated milestone, else after the last dated one.
+        $at = null;
+        $lastDated = -1;
+        foreach ($result as $i => $milestone) {
+            if ($milestone->date === null) {
+                continue;
+            }
+            if ($milestone->date > $ownDeadline) {
+                $at = $i;
+                break;
+            }
+            $lastDated = $i;
+        }
+        $at ??= $lastDated + 1;
+        array_splice($result, $at, 0, [new Milestone(null, 0, $ownLabel, $ownDeadline, null, true, true)]);
+
+        $renumbered = [];
+        foreach ($result as $seq => $milestone) {
+            if ($milestone->seq !== $seq) {
+                $milestone = clone $milestone;
+                $milestone->seq = $seq;
+            }
+            $renumbered[] = $milestone;
+        }
+
+        return $renumbered;
+    }
+
+    /** Calendar days from $today to $date: negative when $date is past. */
+    public static function daysUntil(string $date, string $today): int
+    {
+        $diff = (new \DateTimeImmutable($today))->diff(new \DateTimeImmutable($date));
+
+        return $diff->invert ? -$diff->days : $diff->days;
+    }
+
     /** @param Milestone[] $milestones */
     public static function next(array $milestones, string $today): ?Milestone
     {

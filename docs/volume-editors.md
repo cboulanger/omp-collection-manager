@@ -178,6 +178,12 @@ or the press set to a different date keeps it. Reminders then refer to the
 new date. You can also leave every milestone unmarked; the chapter deadlines
 then stay as they are.
 
+An author whose chapter has a deadline of its own sees that date on their
+volume page instead of the volume deadline, marked "your date", with the
+volume deadline next to it. It is also the date in their calendar download.
+If no milestone is marked as the chapter deadline, the author's deadline
+appears as an extra milestone, "Your chapter deadline".
+
 An announcement sent by email goes only to authors who have already
 received their invitation, one message each. Authors of declined or
 withdrawn chapters don't get it.

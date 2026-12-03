@@ -35,6 +35,24 @@ class IcsCalendarTest extends TestCase
         $this->assertStringContainsString("SUMMARY:First drafts\\, due\\; now\r\n", $this->render());
     }
 
+    public function testLongLinesAreFoldedAt75OctetsWithoutSplittingCharacters(): void
+    {
+        $label = str_repeat('Überarbeitete Fassung ', 10);
+        $ics = IcsCalendar::render('x', [new Milestone(7, 0, $label, '2027-01-16', null, false)], 'localhost', '20261203T120000Z');
+        foreach (explode("\r\n", $ics) as $line) {
+            $this->assertLessThanOrEqual(75, strlen($line));
+            $this->assertTrue(mb_check_encoding($line, 'UTF-8'), 'a fold split a character');
+        }
+        $unfolded = str_replace("\r\n ", '', $ics);
+        $this->assertStringContainsString('SUMMARY:' . $label . "\r\n", $unfolded);
+    }
+
+    public function testOwnDeadlineWithoutIdGetsAStableUid(): void
+    {
+        $ics = IcsCalendar::render('x', [new Milestone(null, 2, 'Your deadline', '2027-01-16', null, true, true)], 'localhost', '20261203T120000Z');
+        $this->assertStringContainsString("UID:ocm-own-deadline@localhost\r\n", $ics);
+    }
+
     public function testEveryLineEndsWithCrlf(): void
     {
         $ics = $this->render();

@@ -35,7 +35,7 @@ class IcsCalendar
             array_push(
                 $lines,
                 'BEGIN:VEVENT',
-                'UID:ocm-' . ($milestone->id ?? $milestone->seq) . '@' . $uidDomain,
+                'UID:ocm-' . ($milestone->id ?? ($milestone->isOwnDeadline ? 'own-deadline' : $milestone->seq)) . '@' . $uidDomain,
                 'DTSTAMP:' . $stamp,
                 'DTSTART;VALUE=DATE:' . $start,
                 'DTEND;VALUE=DATE:' . $end,
@@ -45,7 +45,24 @@ class IcsCalendar
         }
         $lines[] = 'END:VCALENDAR';
 
-        return implode("\r\n", $lines) . "\r\n";
+        return implode("\r\n", array_map(self::fold(...), $lines)) . "\r\n";
+    }
+
+    /** RFC 5545 3.1: lines longer than 75 octets continue on lines starting with a space. */
+    private static function fold(string $line): string
+    {
+        $parts = [];
+        $current = '';
+        foreach (mb_str_split($line) as $char) {
+            if (strlen($current) + strlen($char) > 75) {
+                $parts[] = $current;
+                $current = ' ';
+            }
+            $current .= $char;
+        }
+        $parts[] = $current;
+
+        return implode("\r\n", $parts);
     }
 
     private static function escape(string $text): string

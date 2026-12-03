@@ -55,7 +55,13 @@ to move chapters, every chapter that is open, before delivery (no chapter
 submission) and *follows* the old volume deadline gets the new date and its
 `reminder_sent` cleared. A chapter follows the volume deadline when its own
 deadline is empty or equal to the old `deadline_default`
-(`DeadlineFollow::follows()`); there is no flag.
+(`DeadlineFollow::follows()`); there is no flag. The timeline and the moved
+deadlines are saved in one transaction.
+
+On an author's volume page and calendar, `Timeline::personal()` shows the
+chapter's own deadline where it differs from the volume's: it replaces the
+date of the chapter-deadline milestone or, if none is marked, is inserted in
+date order.
 
 ## End-to-end pipeline
 
@@ -462,7 +468,8 @@ erDiagram
 
 The `ocm_volume_*` tables (schema version 3) belong to the volume page.
 `ProposalRepository::delete()` removes them together with the proposal, and
-the stored files with them. Setting names in `ocm_volume_settings` are listed
+the stored files with them. Volume files are core `files` rows stored in the
+book's directory, `presses/{contextId}/monographs/{bookId}/volume/`. Setting names in `ocm_volume_settings` are listed
 in `VolumeSettingsRepository::KEYS`; an empty value has no row.
 
 A chapter submission is an ordinary OMP submission (work type authored work,

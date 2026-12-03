@@ -14,6 +14,7 @@
 
 namespace APP\plugins\generic\ompCollectionManager\mailables;
 
+use APP\plugins\generic\ompCollectionManager\classes\MailText;
 use PKP\context\Context;
 use PKP\mail\Mailable;
 use PKP\mail\traits\Configurable;
@@ -62,8 +63,9 @@ class VolumeAnnouncement extends Mailable
         parent::setData($locale);
 
         $this->addData([
-            'authorName' => $this->authorName,
-            'bookTitle' => $this->bookTitle,
+            // Used in the subject and the HTML body: no markup in either.
+            'authorName' => MailText::plain($this->authorName),
+            'bookTitle' => MailText::plain($this->bookTitle),
             // The body is HTML; the announcement is plain text with line breaks.
             'announcement' => nl2br(htmlspecialchars($this->announcement, ENT_QUOTES, 'UTF-8'), false),
             'volumePageUrl' => $this->volumePageUrl,

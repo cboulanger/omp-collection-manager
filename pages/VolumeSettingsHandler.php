@@ -14,6 +14,7 @@
 
 namespace APP\plugins\generic\ompCollectionManager\pages;
 
+use Illuminate\Support\Facades\DB;
 use APP\facades\Repo;
 use APP\handler\Handler;
 use APP\plugins\generic\ompCollectionManager\classes\Mailer;
@@ -88,6 +89,11 @@ class VolumeSettingsHandler extends Handler
 
     public function saveVolumeSettings($args, $request)
     {
+        // A request larger than post_max_size arrives with an empty $_POST:
+        // no book id, no CSRF token. Say why instead of "no access".
+        if ($request->isPost() && empty($_POST) && (int) ($_SERVER['CONTENT_LENGTH'] ?? 0) > 0) {
+            return $this->refuse($request, __(self::KEY . 'settings.files.tooLarge', ['size' => ini_get('post_max_size')]));
+        }
         $proposal = VolumeAccess::manageable($request, (int) $request->getUserVar('bookId'));
         if (!$proposal || !$request->isPost() || !$request->checkCSRF()) {
             return $this->refuse($request);
@@ -134,14 +140,18 @@ class VolumeSettingsHandler extends Handler
             return $this->settingsPage($request, $proposal, 'timeline', ['milestones' => $rows, 'error' => __($error), 'moveChapters' => (bool) $request->getUserVar('moveChapters')]);
         }
 
-        (new MilestoneRepository())->replace($proposal->submissionId, $rows);
         $deadline = null;
         foreach ($rows as $row) {
             if ($row->isChapterDeadline) {
                 $deadline = $row->date;
             }
         }
-        $moved = (new DeadlineMover())->apply($proposal, $deadline, (bool) $request->getUserVar('moveChapters'));
+        // The timeline and the deadlines it moves are saved together or not at all.
+        $moved = DB::transaction(function () use ($proposal, $rows, $deadline, $request) {
+            (new MilestoneRepository())->replace($proposal->submissionId, $rows);
+
+            return (new DeadlineMover())->apply($proposal, $deadline, (bool) $request->getUserVar('moveChapters'));
+        });
 
         return $this->redirectTo($request, $proposal, 'timeline', ['moved' => $moved]);
     }
@@ -178,7 +188,7 @@ class VolumeSettingsHandler extends Handler
         } else {
             foreach (VolumeSettingsRepository::KEYS as $name) {
                 if (str_starts_with($name, 'guidelines.') || $name === 'contact') {
-                    $values[$name] = (string) ($posted[$name] ?? '');
+                    $values[$name] = is_string($posted[$name] ?? null) ? $posted[$name] : '';
                 }
             }
             $style = $values['guidelines.citationStyle'];
@@ -264,6 +274,9 @@ class VolumeSettingsHandler extends Handler
     {
         $upload = $_FILES[$field] ?? null;
         $name = $upload ? basename((string) $upload['name']) : '';
+        if (in_array($upload['error'] ?? null, [UPLOAD_ERR_INI_SIZE, UPLOAD_ERR_FORM_SIZE], true)) {
+            return [null, $name, __(self::KEY . 'settings.files.tooLarge', ['size' => ini_get('upload_max_filesize')])];
+        }
         if (!$upload || ($upload['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK || !is_uploaded_file($upload['tmp_name'])) {
             return [null, $name, __(self::KEY . 'chapter.upload.missing')];
         }
@@ -271,7 +284,7 @@ class VolumeSettingsHandler extends Handler
         if (!in_array($extension, self::FILE_EXTENSIONS, true)) {
             return [null, $name, __(self::KEY . 'chapter.upload.type', ['types' => implode(', ', self::FILE_EXTENSIONS)])];
         }
-        $path = 'contexts/' . (int) $request->getContext()->getId() . '/ocm/volumes/' . $bookId . '/' . uniqid() . '.' . $extension;
+        $path = VolumeFileRepository::storagePath((int) $request->getContext()->getId(), $bookId, $extension);
 
         return [(int) app()->get('file')->add($upload['tmp_name'], $path), $name, null];
     }
@@ -377,10 +390,10 @@ class VolumeSettingsHandler extends Handler
         );
     }
 
-    protected function refuse($request)
+    protected function refuse($request, ?string $message = null)
     {
         $templateMgr = TemplateManager::getManager($request);
-        $templateMgr->assign(['message' => __(self::KEY . 'volume.noAccess')]);
+        $templateMgr->assign(['message' => $message ?? __(self::KEY . 'volume.noAccess')]);
         $this->setupBackend($request, __(self::KEY . 'menu.volumes'));
 
         return $templateMgr->display($this->plugin->getTemplateResource('editorMessage.tpl'));

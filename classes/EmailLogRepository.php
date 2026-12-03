@@ -50,7 +50,7 @@ class EmailLogRepository
         return DB::table('ocm_email_log')
             ->where('event', $event)
             ->where('chapter_id', $chapterId)
-            ->where('recipient', $recipient)
+            ->whereRaw('LOWER(recipient) = ?', [mb_strtolower(trim($recipient))])
             ->where('suppressed', false)
             ->exists();
     }

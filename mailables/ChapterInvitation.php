@@ -13,6 +13,7 @@
 
 namespace APP\plugins\generic\ompCollectionManager\mailables;
 
+use APP\plugins\generic\ompCollectionManager\classes\MailText;
 use PKP\context\Context;
 use PKP\mail\Mailable;
 use PKP\mail\traits\Configurable;
@@ -64,8 +65,9 @@ class ChapterInvitation extends Mailable
         parent::setData($locale);
 
         $this->addData([
-            'authorName' => $this->authorName,
-            'chapterTitle' => $this->chapterTitle,
+            // Used in the subject and the HTML body: no markup in either.
+            'authorName' => MailText::plain($this->authorName),
+            'chapterTitle' => MailText::plain($this->chapterTitle),
             'chapterDeadline' => $this->chapterDeadline,
             'chapterInvitationUrl' => $this->invitationUrl,
             'volumePageUrl' => $this->volumePageUrl,

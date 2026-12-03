@@ -14,6 +14,7 @@
 
 namespace APP\plugins\generic\ompCollectionManager\classes\volume;
 
+use APP\facades\Repo;
 use Illuminate\Support\Facades\DB;
 use PKP\core\Core;
 
@@ -39,6 +40,15 @@ class VolumeFileRepository
 
     /** Size of the label and original_name columns, in characters. */
     public const TEXT_MAX = 255;
+
+    /**
+     * Where a volume file is stored: in the book's directory of the press
+     * files, next to its submission files (presses/{id}/monographs/{id}).
+     */
+    public static function storagePath(int $contextId, int $bookId, string $extension): string
+    {
+        return Repo::submissionFile()->getSubmissionDir($contextId, $bookId) . '/volume/' . uniqid() . '.' . $extension;
+    }
 
     /** Trims a label or file name and cuts it to the column size. */
     public static function clip(string $value): string

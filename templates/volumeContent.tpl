@@ -5,7 +5,7 @@
  * editors' preview (volumePreview.tpl). Sections without content are left out.
  *}
 <div class="ocm-vol">
-	{if $series}<p class="ocm-note">{translate key="plugins.generic.ompCollectionManager.volumePage.series" series=$series}</p>{/if}
+	{if $series}<p class="ocm-note">{translate key="plugins.generic.ompCollectionManager.volumePage.series" series=$series|escape}</p>{/if}
 	<h1>{$bookTitle|escape}</h1>
 	{if $editors}
 		<p class="ocm-sub">{translate key="plugins.generic.ompCollectionManager.volumePage.editedBy"} {foreach from=$editors item=editor name=ed}{$editor.name|escape}{if !$smarty.foreach.ed.last}, {/if}{/foreach}</p>
@@ -65,7 +65,7 @@
 				<h2>{translate key="plugins.generic.ompCollectionManager.volumePage.timeline"}</h2>
 				<ul class="ocm-tl">
 					{foreach from=$timeline item=milestone}
-						<li class="{$milestone.state}"><span class="d">{$milestone.display|escape}</span> <span class="l">{$milestone.label|escape}</span>{if $milestone.state == 'now'}<span class="you">← {translate key="plugins.generic.ompCollectionManager.volumePage.youAreHere"}</span>{/if}</li>
+						<li class="{$milestone.state}"><span class="d">{$milestone.display|escape}</span> <span class="l">{$milestone.label|escape}{if $milestone.isOwnDeadline} <span class="ocm-pill tone-writing">{translate key="plugins.generic.ompCollectionManager.volumePage.yourDate"}</span>{if $milestone.volumeDate} <span class="ocm-note">{translate key="plugins.generic.ompCollectionManager.volumePage.volumeDate" date=$milestone.volumeDate|escape}</span>{/if}{/if}</span>{if $milestone.state == 'now'}<span class="you">← {translate key="plugins.generic.ompCollectionManager.volumePage.youAreHere"}</span>{/if}</li>
 					{/foreach}
 				</ul>
 			{/if}
@@ -117,7 +117,7 @@
 				<div class="ocm-box">
 					<h3>{translate key="plugins.generic.ompCollectionManager.volumePage.next"}</h3>
 					<div class="ocm-big">{if $nextMilestone.days == 0}{translate key="plugins.generic.ompCollectionManager.volumePage.today"}{else}{translate key="plugins.generic.ompCollectionManager.volumePage.inDays" days=$nextMilestone.days}{/if}</div>
-					<div class="ocm-note">{$nextMilestone.label|escape} · {$nextMilestone.display|escape}</div>
+					<div class="ocm-note">{$nextMilestone.label|escape} · {$nextMilestone.display|escape}{if $nextMilestone.isOwnDeadline} · {translate key="plugins.generic.ompCollectionManager.volumePage.yourDate"}{/if}</div>
 					{if $calendarUrl}<a class="ocm-note" href="{$calendarUrl|escape}">{translate key="plugins.generic.ompCollectionManager.volumePage.calendar"}</a>{/if}
 				</div>
 			{/if}

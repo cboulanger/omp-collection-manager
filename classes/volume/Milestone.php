@@ -22,7 +22,11 @@ final class Milestone
         public string $label,
         public ?string $date,
         public ?string $dateText,
-        public bool $isChapterDeadline
+        public bool $isChapterDeadline,
+        /** On an author's page: the date is the author's own deadline. */
+        public bool $isOwnDeadline = false,
+        /** With isOwnDeadline: the volume's date this deadline replaces, if any. */
+        public ?string $volumeDate = null
     ) {
     }
 

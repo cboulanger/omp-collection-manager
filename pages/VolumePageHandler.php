@@ -21,6 +21,7 @@ use APP\plugins\generic\ompCollectionManager\classes\volume\IcsCalendar;
 use APP\plugins\generic\ompCollectionManager\classes\volume\MilestoneRepository;
 use APP\plugins\generic\ompCollectionManager\classes\volume\VolumeAccess;
 use APP\plugins\generic\ompCollectionManager\classes\volume\VolumeFileRepository;
+use APP\plugins\generic\ompCollectionManager\classes\volume\Timeline;
 use APP\plugins\generic\ompCollectionManager\classes\volume\VolumePage;
 use APP\plugins\generic\ompCollectionManager\OmpCollectionManagerPlugin;
 use APP\template\TemplateManager;
@@ -99,15 +100,20 @@ class VolumePageHandler extends Handler
 
     public function volumeCalendar($args, $request)
     {
-        [$proposal, , , $error] = VolumeAccess::byLinkKey($request, (string) ($args[0] ?? ''));
+        [$proposal, $row, , $error] = VolumeAccess::byLinkKey($request, (string) ($args[0] ?? ''));
         if ($error) {
             return $this->refuse($request, $error);
         }
         $page = new VolumePage($proposal);
+        $milestones = Timeline::personal(
+            (new MilestoneRepository())->forBook($proposal->submissionId),
+            $row?->state?->deadline,
+            __('plugins.generic.ompCollectionManager.volumePage.ownDeadline')
+        );
         $title = (string) $page->book()?->getCurrentPublication()?->getLocalizedTitle();
         $ics = IcsCalendar::render(
             $title,
-            (new MilestoneRepository())->forBook($proposal->submissionId),
+            $milestones,
             (string) (parse_url($request->getBaseUrl(), PHP_URL_HOST) ?: 'localhost'),
             gmdate('Ymd\THis\Z')
         );
@@ -122,7 +128,7 @@ class VolumePageHandler extends Handler
     {
         if ($error === VolumeAccess::LOGIN_REQUIRED) {
             return $this->display($request, 'chapterMessage.tpl', [
-                'message' => __('plugins.generic.ompCollectionManager.chapter.loginRequired'),
+                'message' => __('plugins.generic.ompCollectionManager.volumePage.loginRequired'),
                 'loginUrl' => $request->url(null, 'login', null, null, ['source' => $request->getRequestUrl()]),
             ]);
         }

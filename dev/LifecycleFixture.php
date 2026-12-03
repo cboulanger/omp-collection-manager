@@ -325,7 +325,7 @@ class LifecycleFixture
         ]);
         $fileId = app()->get('file')->addFromString(
             "Style sheet for Rivers, Rights and Rules\n\n1. Headings: at most three levels.\n2. Quotations over 40 words are set as block quotes.\n",
-            'contexts/' . $this->context->getId() . '/ocm/volumes/' . $submissionId . '/' . uniqid() . '.txt',
+            VolumeFileRepository::storagePath((int) $this->context->getId(), $submissionId, 'txt'),
             'text/plain'
         );
         (new VolumeFileRepository())->add($submissionId, $fileId, 'Style sheet', 'style-sheet.txt', $this->users[self::VOLUME_EDITOR]);
