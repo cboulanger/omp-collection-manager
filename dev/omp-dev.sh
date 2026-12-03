@@ -10,16 +10,20 @@
 #   dev/omp-dev.sh shell    open a shell in the container
 #   dev/omp-dev.sh fixtures [--reset]
 #                           load demo proposals and chapters in every lifecycle stage
+#   dev/omp-dev.sh test [phpunit args]
+#                           run the plugin's unit tests in a throwaway container
 #
 # Environment:
 #   OMP_PORT   host port for the web server (default 8080)
 #   PODMAN     container engine (default podman; docker works too)
+#   OMP_CONTAINER  container name (default omp-collectionmanager); set it to
+#              run a second press, e.g. for a worktree, next to the first
 set -euo pipefail
 
 DEV_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PLUGIN_DIR="$(dirname "$DEV_DIR")"
 IMAGE=localhost/omp-collectionmanager:3.6
-CONTAINER=omp-collectionmanager
+CONTAINER="${OMP_CONTAINER:-omp-collectionmanager}"
 PORT="${OMP_PORT:-8080}"
 PODMAN="${PODMAN:-podman}"
 
@@ -99,8 +103,13 @@ case "${1:-}" in
 			'cp plugins/generic/ompCollectionManager/dev/devSetup.php tools/devSetup.php && runuser -u www-data -- php tools/devSetup.php fixtures "$@"' \
 			fixtures "$@"
 		;;
+	test)
+		shift
+		"$PODMAN" run --rm --entrypoint "" -v "$PLUGIN_DIR:/plugin:ro" -w /var/www/html "$IMAGE" \
+			lib/pkp/lib/vendor/bin/phpunit -c /plugin/tests/phpunit.xml "$@"
+		;;
 	*)
-		sed -n '2,16p' "$0"
+		sed -n '2,20p' "$0"
 		exit 1
 		;;
 esac
