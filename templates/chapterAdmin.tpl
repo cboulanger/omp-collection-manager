@@ -173,18 +173,22 @@
 	// invitation without the author's own link is stopped here, before the
 	// text could be lost to a refused send.
 	var ocmLinkMissing = '{$linkMissingText|escape:"javascript"}';
-	document.querySelectorAll('.ocm-chapter-admin .ocm-html-form').forEach(function (form) {
-		form.addEventListener('submit', function (event) {
-			var editor = form.querySelector('.ocm-editor');
-			var key = form.dataset.linkKey;
-			if (editor && key && !Array.prototype.some.call(editor.querySelectorAll('a[href]'), function (a) { return a.getAttribute('href').indexOf(key) !== -1; })) {
-				event.preventDefault();
-				window.alert(ocmLinkMissing);
-				return;
-			}
-			form.querySelector('input[name="body"]').value = editor ? editor.innerHTML : '';
-		});
-	});
+	// Listen on the document: OMP's page framework redraws the page after
+	// loading, which drops listeners attached to the forms themselves.
+	document.addEventListener('submit', function (event) {
+		var form = event.target;
+		if (!form.matches || !form.matches('.ocm-chapter-admin .ocm-html-form')) {
+			return;
+		}
+		var editor = form.querySelector('.ocm-editor');
+		var key = form.dataset.linkKey;
+		if (editor && key && !Array.prototype.some.call(editor.querySelectorAll('a[href]'), function (a) { return a.getAttribute('href').indexOf(key) !== -1; })) {
+			event.preventDefault();
+			window.alert(ocmLinkMissing);
+			return;
+		}
+		form.querySelector('input[name="body"]').value = editor ? editor.innerHTML : '';
+	}, true);
 </script>
 
 {/block}

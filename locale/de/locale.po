@@ -935,7 +935,7 @@ msgid "plugins.generic.ompCollectionManager.chapterAdmin.record.add"
 msgstr "Zum Verlauf hinzufügen"
 
 msgid "plugins.generic.ompCollectionManager.chapterAdmin.record.title"
-msgstr "Titel (zum Beispiel „E-Mail der Autorin vom 2. Februar“)"
+msgstr "Titel"
 
 msgid "plugins.generic.ompCollectionManager.chapterAdmin.record.date"
 msgstr "Datum (bestimmt die Reihenfolge)"

@@ -936,7 +936,7 @@ msgid "plugins.generic.ompCollectionManager.chapterAdmin.record.add"
 msgstr "Add to record"
 
 msgid "plugins.generic.ompCollectionManager.chapterAdmin.record.title"
-msgstr "Title (for example “Email by author Feb 2nd”)"
+msgstr "Title"
 
 msgid "plugins.generic.ompCollectionManager.chapterAdmin.record.date"
 msgstr "Date (sorts the history)"
