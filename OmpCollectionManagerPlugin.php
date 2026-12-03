@@ -68,12 +68,16 @@ class OmpCollectionManagerPlugin extends GenericPlugin implements HasTaskSchedul
         return $success;
     }
 
-    /** The deadline reminders, once a day. */
+    /**
+     * The deadline reminders. Checked every minute, because OMP's built-in
+     * task runner only starts a task in a minute it is due and a quiet site
+     * may have no request at midnight; the task itself works once a day.
+     */
     public function registerSchedules(PKPScheduler $scheduler): void
     {
         $scheduler
             ->addSchedule(new ChapterRemindersTask())
-            ->daily()
+            ->everyMinute()
             ->name(ChapterRemindersTask::class)
             ->withoutOverlapping();
     }
