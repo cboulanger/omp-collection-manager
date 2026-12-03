@@ -58,21 +58,6 @@ class InvitationText
         return substr($text, 0, $pos) . "\n\n" . $note . "\n\n" . substr($text, $pos + 2);
     }
 
-    public static function toHtml(string $text): string
-    {
-        $text = trim(str_replace(["\r\n", "\r"], "\n", $text));
-        $paragraphs = preg_split("/\n\s*\n/", $text);
-        $html = '';
-        foreach ($paragraphs as $paragraph) {
-            $escaped = htmlspecialchars(trim($paragraph), ENT_QUOTES, 'UTF-8');
-            // Punctuation that ends a sentence is not part of the address.
-            $linked = preg_replace('#https?://[^\s<]*[^\s<.,;:!?)\]]#', '<a href="$0">$0</a>', $escaped);
-            $html .= '<p>' . str_replace("\n", '<br>', $linked) . '</p>';
-        }
-
-        return $html;
-    }
-
     /**
      * Insert the volume's shared note as its own paragraph after the first
      * paragraph (the salutation) of an HTML text.

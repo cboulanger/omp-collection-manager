@@ -864,7 +864,7 @@ msgid "plugins.generic.ompCollectionManager.chapterAdmin.text"
 msgstr "Text"
 
 msgid "plugins.generic.ompCollectionManager.chapterAdmin.textHint"
-msgstr "Filled in from the press template \"Chapter invitation\" for this author. Edit freely: the text goes only to this author. Web addresses become links."
+msgstr "Filled in from the press template for this author. Edit freely: the email goes only to this author and is kept in the record."
 
 msgid "plugins.generic.ompCollectionManager.chapterAdmin.blocked.closed"
 msgstr "The chapter is closed (declined or withdrawn)."
@@ -898,3 +898,63 @@ msgstr "Chapter message"
 
 msgid "mailable.ocmChapterMessage.description"
 msgstr "A message from the volume editors to one chapter author, written on the chapter page."
+
+msgid "plugins.generic.ompCollectionManager.chapterAdmin.message"
+msgstr "Message to the author"
+
+msgid "plugins.generic.ompCollectionManager.chapterAdmin.sendMessage"
+msgstr "Send message"
+
+msgid "plugins.generic.ompCollectionManager.chapterAdmin.switchToMessage"
+msgstr "Write a message instead"
+
+msgid "plugins.generic.ompCollectionManager.chapterAdmin.switchToInvitation"
+msgstr "Send the invitation instead"
+
+msgid "plugins.generic.ompCollectionManager.chapterAdmin.record.add"
+msgstr "Add to record"
+
+msgid "plugins.generic.ompCollectionManager.chapterAdmin.record.title"
+msgstr "Title (for example “Email by author Feb 2nd”)"
+
+msgid "plugins.generic.ompCollectionManager.chapterAdmin.record.date"
+msgstr "Date (sorts the history)"
+
+msgid "plugins.generic.ompCollectionManager.chapterAdmin.record.author"
+msgstr "Author"
+
+msgid "plugins.generic.ompCollectionManager.chapterAdmin.record.text"
+msgstr "Text (paste the email here; formatting is kept)"
+
+msgid "plugins.generic.ompCollectionManager.chapterAdmin.record.save"
+msgstr "Add to record"
+
+msgid "plugins.generic.ompCollectionManager.chapterAdmin.record.hint"
+msgstr "Entries can’t be changed or deleted afterwards. To correct one, add another."
+
+msgid "plugins.generic.ompCollectionManager.chapterAdmin.record.sentTitle.invitation"
+msgstr "Invitation sent: “{$subject}”"
+
+msgid "plugins.generic.ompCollectionManager.chapterAdmin.record.sentTitle.message"
+msgstr "Message sent: “{$subject}”"
+
+msgid "plugins.generic.ompCollectionManager.chapterAdmin.saved.record"
+msgstr "Added to the record."
+
+msgid "plugins.generic.ompCollectionManager.chapterAdmin.error.linkMissing"
+msgstr "The link to the author’s chapter page is missing from the text. Nothing was sent."
+
+msgid "plugins.generic.ompCollectionManager.chapterAdmin.error.recordTitle"
+msgstr "Please give the entry a title. Nothing was saved."
+
+msgid "plugins.generic.ompCollectionManager.chapterAdmin.error.recordDate"
+msgstr "That is not a valid date. Nothing was saved."
+
+msgid "plugins.generic.ompCollectionManager.chapterAdmin.error.recordEmpty"
+msgstr "The text is empty. Nothing was saved."
+
+msgid "plugins.generic.ompCollectionManager.chapterAdmin.history.record"
+msgstr "Record"
+
+msgid "plugins.generic.ompCollectionManager.chapterAdmin.history.message"
+msgstr "Message"

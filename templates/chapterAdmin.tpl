@@ -75,11 +75,45 @@
 
 			<section class="ocm-box">
 				<h2>{translate key="plugins.generic.ompCollectionManager.chapterAdmin.history"}</h2>
+				<details class="ocm-record-add"{if $error == 'recordTitle' || $error == 'recordDate' || $error == 'recordEmpty'} open{/if}>
+					<summary>{translate key="plugins.generic.ompCollectionManager.chapterAdmin.record.add"}</summary>
+					<form method="post" action="{url page="ompCollectionManager" op="chapterAdminRecord"}" class="ocm-html-form">
+						{csrf}<input type="hidden" name="chapterId" value="{$chapterId|escape}">
+						<p class="ocm-note">{translate key="plugins.generic.ompCollectionManager.chapterAdmin.record.hint"}</p>
+						<label class="ocm-field">{translate key="plugins.generic.ompCollectionManager.chapterAdmin.record.title"}
+							<input type="text" name="title" maxlength="255" required>
+						</label>
+						<label class="ocm-field">{translate key="plugins.generic.ompCollectionManager.chapterAdmin.record.date"}
+							<input type="datetime-local" name="dateEvent" value="{$now|escape}" required>
+						</label>
+						{if $authors|@count > 1}
+							<label class="ocm-field">{translate key="plugins.generic.ompCollectionManager.chapterAdmin.record.author"}
+								<select name="chapterUserId"><option value="">—</option>{foreach from=$authors item=author}<option value="{$author.chapterUserId|escape}">{$author.name|escape}</option>{/foreach}</select>
+							</label>
+						{elseif $authors|@count == 1}
+							<input type="hidden" name="chapterUserId" value="{$authors[0].chapterUserId|escape}">
+						{/if}
+						<div class="ocm-field">{translate key="plugins.generic.ompCollectionManager.chapterAdmin.record.text"}
+							<div class="ocm-editor ocm-editor-small" contenteditable="true"></div>
+							<input type="hidden" name="body">
+						</div>
+						<button type="submit" class="ocm-btn">{translate key="plugins.generic.ompCollectionManager.chapterAdmin.record.save"}</button>
+					</form>
+				</details>
 				<ul class="ocm-history">
 					{foreach from=$history item=entry}
 						<li>
+							{if $entry.event == 'record'}
+								<details class="ocm-record">
+									<summary><span class="ocm-note">{if $entry.date}{$entry.date|escape} {$entry.time|escape}{else}{translate key="plugins.generic.ompCollectionManager.chapterAdmin.history.noDate"}{/if}</span>
+										<b>{$entry.title|escape}</b>{if $entry.who} · {$entry.who|escape}{/if}{if $entry.sender} · {translate key="plugins.generic.ompCollectionManager.chapterAdmin.history.by" name=$entry.sender|escape}{/if}{if $entry.suppressed} · <i>{translate key="plugins.generic.ompCollectionManager.chapterAdmin.history.suppressed"}</i>{/if}</summary>
+									{* Sanitized with PKPString::stripUnsafeHtml in the handler. *}
+									<div class="ocm-record-body">{$entry.body}</div>
+								</details>
+							{else}
 							<span class="ocm-note">{if $entry.date}{$entry.date|escape}{else}{translate key="plugins.generic.ompCollectionManager.chapterAdmin.history.noDate"}{/if}</span>
 							{$entry.label|escape}{if $entry.who} · {$entry.who|escape}{/if}{if $entry.sender} · {translate key="plugins.generic.ompCollectionManager.chapterAdmin.history.by" name=$entry.sender|escape}{/if}{if $entry.suppressed} · <i>{translate key="plugins.generic.ompCollectionManager.chapterAdmin.history.suppressed"}</i>{/if}
+							{/if}
 						</li>
 					{foreachelse}
 						<li class="ocm-note">{translate key="plugins.generic.ompCollectionManager.chapterAdmin.history.empty"}</li>
@@ -90,33 +124,37 @@
 
 		<div class="ocm-main">
 			<section class="ocm-box">
-				<h2>{translate key="plugins.generic.ompCollectionManager.chapterAdmin.invitation"}</h2>
 				{if $authors|@count > 1}
 					<label>{translate key="plugins.generic.ompCollectionManager.chapterAdmin.to"}
 						<select onchange="document.querySelectorAll('.ocm-composer').forEach(function (f) { f.hidden = f.dataset.author !== this.value; }, this)">
-							{foreach from=$authors item=author}<option value="{$author.chapterUserId|escape}">{$author.name|escape}</option>{/foreach}
+							{foreach from=$authors item=author name=opts}<option value="{$author.chapterUserId|escape}"{if $selectedAuthor == $author.chapterUserId} selected{/if}>{$author.name|escape}</option>{/foreach}
 						</select>
 					</label>
 				{/if}
 				{foreach from=$authors item=author name=composers}
-					<form class="ocm-composer" data-author="{$author.chapterUserId|escape}" method="post" action="{url page="ompCollectionManager" op="chapterAdminSend"}"{if !$smarty.foreach.composers.first} hidden{/if}>
+					<form class="ocm-composer ocm-html-form" data-author="{$author.chapterUserId|escape}" method="post" action="{url page="ompCollectionManager" op="chapterAdminSend"}"{if ($selectedAuthor && $selectedAuthor != $author.chapterUserId) || (!$selectedAuthor && !$smarty.foreach.composers.first)} hidden{/if}>
 						{csrf}
 						<input type="hidden" name="chapterId" value="{$chapterId|escape}">
 						<input type="hidden" name="chapterUserId" value="{$author.chapterUserId|escape}">
+						<input type="hidden" name="kind" value="{$author.kind|escape}">
+						<h2>{if $author.kind == 'message'}{translate key="plugins.generic.ompCollectionManager.chapterAdmin.message"}{else}{translate key="plugins.generic.ompCollectionManager.chapterAdmin.invitation"}{/if}</h2>
 						<p><b>{translate key="plugins.generic.ompCollectionManager.chapterAdmin.to"}:</b> {$author.name|escape}{if $author.email} &lt;{$author.email|escape}&gt;{/if}</p>
 						<label class="ocm-field">{translate key="plugins.generic.ompCollectionManager.chapterAdmin.subject"}
 							<input type="text" name="subject" value="{$author.subject|escape}" maxlength="255">
 						</label>
-						<label class="ocm-field">{translate key="plugins.generic.ompCollectionManager.chapterAdmin.text"}
-							<textarea name="body" rows="22">{$author.text|escape}</textarea>
-						</label>
-						<p class="ocm-note">{translate key="plugins.generic.ompCollectionManager.chapterAdmin.textHint"}</p>
+						<div class="ocm-field">{translate key="plugins.generic.ompCollectionManager.chapterAdmin.text"}
+							{* Sanitized template HTML, filled in for this author. *}
+							<div class="ocm-editor" contenteditable="true">{$author.html}</div>
+							<input type="hidden" name="body">
+						</div>
+						<p class="ocm-note">{translate key="plugins.generic.ompCollectionManager.chapterAdmin.textHint"}
+							<a href="{$author.switchUrl|escape}">{if $author.kind == 'message'}{translate key="plugins.generic.ompCollectionManager.chapterAdmin.switchToInvitation"}{else}{translate key="plugins.generic.ompCollectionManager.chapterAdmin.switchToMessage"}{/if}</a></p>
 						{if $author.blocked}
 							<p class="ocm-warn">{translate key="plugins.generic.ompCollectionManager.chapterAdmin.blocked.`$author.blocked`"}</p>
 						{/if}
 						<div class="ocm-actions">
-							<button type="submit" class="ocm-btn pri"{if $author.blocked} disabled{/if}>{if $author.invitedBefore}{translate key="plugins.generic.ompCollectionManager.chapterAdmin.sendAgain"}{else}{translate key="plugins.generic.ompCollectionManager.chapterAdmin.send"}{/if}</button>
-							{if $next}<label><input type="checkbox" name="next" value="1" checked> {translate key="plugins.generic.ompCollectionManager.chapterAdmin.thenNext"}</label>{/if}
+							<button type="submit" class="ocm-btn pri"{if $author.blocked} disabled{/if}>{if $author.kind == 'message'}{translate key="plugins.generic.ompCollectionManager.chapterAdmin.sendMessage"}{elseif $author.invitedBefore}{translate key="plugins.generic.ompCollectionManager.chapterAdmin.sendAgain"}{else}{translate key="plugins.generic.ompCollectionManager.chapterAdmin.send"}{/if}</button>
+							{if $next && $author.kind != 'message'}<label><input type="checkbox" name="next" value="1" checked> {translate key="plugins.generic.ompCollectionManager.chapterAdmin.thenNext"}</label>{/if}
 						</div>
 					</form>
 				{foreachelse}
@@ -126,5 +164,15 @@
 		</div>
 	</div>
 </div>
+
+<script>
+	// The formatted text boxes post their HTML through a hidden field.
+	document.querySelectorAll('.ocm-chapter-admin .ocm-html-form').forEach(function (form) {
+		form.addEventListener('submit', function () {
+			var editor = form.querySelector('.ocm-editor');
+			form.querySelector('input[name="body"]').value = editor ? editor.innerHTML : '';
+		});
+	});
+</script>
 
 {/block}
