@@ -23,6 +23,7 @@ class EmailLogRepository
     public const EVENT_DECLINE = 'chapter_declined';
     public const EVENT_CANCEL = 'chapter_cancelled';
     public const EVENT_ANNOUNCEMENT = 'volume_announcement';
+    public const EVENT_MESSAGE = 'chapter_message';
 
     public function log(
         string $event,

@@ -892,3 +892,9 @@ msgstr "Written once for this volume: every invitation you write on a chapter pa
 
 msgid "plugins.generic.ompCollectionManager.board.noteSaved"
 msgstr "Note for invitations saved."
+
+msgid "mailable.ocmChapterMessage.name"
+msgstr "Chapter message"
+
+msgid "mailable.ocmChapterMessage.description"
+msgstr "A message from the volume editors to one chapter author, written on the chapter page."

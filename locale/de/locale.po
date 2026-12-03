@@ -891,3 +891,9 @@ msgstr "Einmal für diesen Band geschrieben: Jede Einladung, die Sie auf einer K
 
 msgid "plugins.generic.ompCollectionManager.board.noteSaved"
 msgstr "Notiz für Einladungen gespeichert."
+
+msgid "mailable.ocmChapterMessage.name"
+msgstr "Nachricht zu einem Kapitel"
+
+msgid "mailable.ocmChapterMessage.description"
+msgstr "Eine Nachricht der Bandherausgeber*innen an eine Kapitelautorin oder einen Kapitelautor, geschrieben auf der Kapitelseite."
