@@ -89,7 +89,9 @@ class VolumeHandler extends Handler
         $templateMgr = TemplateManager::getManager($request);
         $templateMgr->assign([
             'bookTitle' => $book->getCurrentPublication()->getLocalizedFullTitle(),
-            'bookWorkflowUrl' => $request->url(null, 'dashboard', 'editorial', null, ['workflowSubmissionId' => $book->getId()]),
+            // Volume editors are authors of the book, not its editors: the
+            // editorial view would ask for files they may not read.
+            'bookWorkflowUrl' => Repo::submission()->getWorkflowUrlByUserRoles($book, (int) $request->getUser()->getId()),
             'proposalId' => $proposal->id,
             'bookSubmissionId' => $proposal->submissionId,
             'phase' => $proposal->phase,
@@ -151,8 +153,8 @@ class VolumeHandler extends Handler
             'reviewsAssigned' => $row->review->reviewsAssigned,
             'reviewsCompleted' => $row->review->reviewsCompleted,
             'reviewsAccepted' => $row->review->reviewsAccepted,
-            'workflowUrl' => $row->chapterSubmissionId
-                ? $request->url(null, 'dashboard', 'editorial', null, ['workflowSubmissionId' => $row->chapterSubmissionId])
+            'workflowUrl' => $row->chapterSubmissionId && ($chapterSubmission = Repo::submission()->get($row->chapterSubmissionId))
+                ? Repo::submission()->getWorkflowUrlByUserRoles($chapterSubmission, (int) $request->getUser()->getId())
                 : null,
             'linkUrl' => $row->chapterUser && !$row->chapterUser->isRegistered() && !$row->isSettled()
                 ? $request->url(null, OmpCollectionManagerPlugin::PAGE, 'chapter', [$row->chapterUser->linkKey])
