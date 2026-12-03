@@ -1,0 +1,286 @@
+<?php
+
+/**
+ * @file pages/ChapterAdminHandler.php
+ *
+ * Copyright (c) 2024-2026 Christian Boulanger
+ * Distributed under the GNU GPL v3. For full terms see the file LICENSE.
+ *
+ * @class ChapterAdminHandler
+ * @ingroup plugins_generic_ompCollectionManager
+ * @brief One chapter of a volume for its editors: authors, deadline,
+ *        one-click links, history, and an individual invitation to each
+ *        author that the editor writes, sends, and can send again.
+ *
+ * Access is the chapters board's (VolumeHandler::proposalFor): the volume
+ * editors of the book and press managers.
+ */
+
+namespace APP\plugins\generic\ompCollectionManager\pages;
+
+use APP\facades\Repo;
+use APP\plugins\generic\ompCollectionManager\classes\ChapterRow;
+use APP\plugins\generic\ompCollectionManager\classes\ChapterStateRepository;
+use APP\plugins\generic\ompCollectionManager\classes\ChapterUser;
+use APP\plugins\generic\ompCollectionManager\classes\ChapterUserRepository;
+use APP\plugins\generic\ompCollectionManager\classes\chapterAdmin\ChapterDeadline;
+use APP\plugins\generic\ompCollectionManager\classes\chapterAdmin\ChapterHistory;
+use APP\plugins\generic\ompCollectionManager\classes\chapterAdmin\InvitationText;
+use APP\plugins\generic\ompCollectionManager\classes\EmailLogRepository;
+use APP\plugins\generic\ompCollectionManager\classes\Proposal;
+use APP\plugins\generic\ompCollectionManager\classes\ProposalRepository;
+use APP\plugins\generic\ompCollectionManager\classes\VolumeOverview;
+use APP\plugins\generic\ompCollectionManager\mailables\ChapterInvitation;
+use APP\plugins\generic\ompCollectionManager\OcmSchemaMigration;
+use APP\plugins\generic\ompCollectionManager\OmpCollectionManagerPlugin;
+use APP\template\TemplateManager;
+use Carbon\Carbon;
+use Illuminate\Support\Facades\DB;
+use PKP\db\DAORegistry;
+use PKP\facades\Locale;
+
+class ChapterAdminHandler extends VolumeHandler
+{
+    public const OP_PAGE = 'chapterAdmin';
+    public const OP_SEND = 'chapterAdminSend';
+    public const OP_DEADLINE = 'chapterAdminDeadline';
+    public const OP_NOTE = 'invitationNote';
+    public const OPS = [self::OP_PAGE, self::OP_SEND, self::OP_DEADLINE, self::OP_NOTE];
+
+    /** Longest shared note, in characters. */
+    public const NOTE_MAX = 5000;
+
+    public static function noteSettingName(int $proposalId): string
+    {
+        return 'invitationNote.' . $proposalId;
+    }
+
+    public function chapterAdmin($args, $request)
+    {
+        $found = $this->chapterContext($request, (int) ($args[0] ?? 0));
+        if (!$found) {
+            return $this->message($request, 'plugins.generic.ompCollectionManager.volume.noAccess');
+        }
+        /** @var Proposal $proposal */
+        ['proposal' => $proposal, 'row' => $row, 'rows' => $rows] = $found;
+        $context = $request->getContext();
+
+        $index = array_search($row, $rows, true);
+        $neighbour = fn (int $i) => isset($rows[$i])
+            ? ['url' => $this->pageUrl($request, $rows[$i]->chapterId), 'label' => $rows[$i]->number . '. ' . $rows[$i]->title]
+            : null;
+
+        $deadline = $this->deadlineOf($row, $proposal);
+        $authors = $this->authors($request, $row, $proposal, $deadline);
+
+        $history = ChapterHistory::build(
+            (new EmailLogRepository())->getForChapter($row->chapterId),
+            (new ChapterUserRepository())->getForChapter($row->chapterId),
+            $row->state?->declinedAt,
+            $row->state?->cancelledAt
+        );
+        $senders = [];
+        foreach ($history as &$entry) {
+            $entry['label'] = __('plugins.generic.ompCollectionManager.chapterAdmin.history.' . $entry['event']);
+            $entry['date'] = $entry['date'] ? $this->formatDate(substr($entry['date'], 0, 10)) : null;
+            if ($entry['sentBy']) {
+                $senders[$entry['sentBy']] ??= (string) Repo::user()->get($entry['sentBy'])?->getFullName();
+            }
+            $entry['sender'] = $entry['sentBy'] ? $senders[$entry['sentBy']] : '';
+        }
+        unset($entry);
+
+        $chapterSubmission = $row->chapterSubmissionId ? Repo::submission()->get($row->chapterSubmissionId) : null;
+        $card = $this->card($request, $row);
+
+        $templateMgr = TemplateManager::getManager($request);
+        $templateMgr->assign([
+            'bookTitle' => Repo::submission()->get($proposal->submissionId)?->getCurrentPublication()->getLocalizedFullTitle(),
+            'boardUrl' => $request->url(null, OmpCollectionManagerPlugin::PAGE, VolumeHandler::OP_BOARD, [$proposal->submissionId]),
+            'chapterId' => $row->chapterId,
+            'number' => $row->number,
+            'chapterTitle' => $row->title,
+            'statusLabel' => $card['label'],
+            'statusTone' => $card['tone'],
+            'previous' => $index === false ? null : $neighbour($index - 1),
+            'next' => $index === false ? null : $neighbour($index + 1),
+            'authors' => $authors,
+            'deadline' => $deadline ? $this->formatDate($deadline) : null,
+            'deadlineValue' => $row->state?->deadline ?: '',
+            'deadlineOwn' => ChapterDeadline::isOwn($row->state?->deadline, $proposal->deadlineDefault),
+            'volumeDeadline' => $proposal->deadlineDefault ? $this->formatDate($proposal->deadlineDefault) : null,
+            'history' => $history,
+            'workflowUrl' => $chapterSubmission
+                ? Repo::submission()->getWorkflowUrlByUserRoles($chapterSubmission, (int) $request->getUser()->getId())
+                : null,
+            'sent' => (string) $request->getUserVar('sent'),
+            'suppressed' => (bool) $request->getUserVar('suppressed'),
+            'saved' => (string) $request->getUserVar('saved'),
+            'error' => preg_replace('/\W/', '', (string) $request->getUserVar('error')),
+            'pressName' => $context->getLocalizedName(),
+        ]);
+
+        return $this->show($request, 'chapterAdmin.tpl', $row->number . '. ' . $row->title);
+    }
+
+    public function chapterAdminDeadline($args, $request)
+    {
+        $chapterId = (int) $request->getUserVar('chapterId');
+        if (!$request->isPost() || !$request->checkCSRF() || !($found = $this->chapterContext($request, $chapterId))) {
+            return $this->message($request, 'plugins.generic.ompCollectionManager.volume.noAccess');
+        }
+        $value = trim((string) $request->getUserVar('deadline'));
+        $date = $value === '' ? null : \DateTime::createFromFormat('!Y-m-d', $value);
+        if ($value !== '' && (!$date || $date->format('Y-m-d') !== $value)) {
+            return $request->redirectUrl($this->pageUrl($request, $chapterId, ['error' => 'deadline']));
+        }
+
+        $states = new ChapterStateRepository();
+        $state = $found['row']->state ?? $states->create($chapterId);
+        // Following the volume stores the volume's date, as DeadlineMover does:
+        // reminders and the board read the chapter's own column.
+        $state->deadline = $value === '' ? $found['proposal']->deadlineDefault : $value;
+        $state->reminderSent = null;
+        $states->save($state);
+
+        return $request->redirectUrl($this->pageUrl($request, $chapterId, ['saved' => 'deadline']));
+    }
+
+    /**
+     * The chapter, its volume and all the volume's chapters, if the user may
+     * manage the volume.
+     *
+     * @return ?array{proposal: Proposal, row: ChapterRow, rows: ChapterRow[]}
+     */
+    protected function chapterContext($request, int $chapterId): ?array
+    {
+        if (!$chapterId) {
+            return null;
+        }
+        $proposalId = DB::table('ocm_proposed_chapters')->where('chapter_id', $chapterId)->value('proposal_id');
+        $proposal = $proposalId ? (new ProposalRepository())->getById((int) $proposalId) : null;
+        if (!$proposal || !$this->proposalFor($request, $proposal->submissionId)) {
+            return null;
+        }
+        $rows = (new VolumeOverview())->chapters($proposal);
+        foreach ($rows as $row) {
+            if ($row->chapterId === $chapterId) {
+                return ['proposal' => $proposal, 'row' => $row, 'rows' => $rows];
+            }
+        }
+
+        return null;
+    }
+
+    protected function pageUrl($request, int $chapterId, array $params = []): string
+    {
+        return $request->url(null, OmpCollectionManagerPlugin::PAGE, self::OP_PAGE, [$chapterId], $params);
+    }
+
+    /** The deadline that applies to the chapter (Y-m-d), or null. */
+    protected function deadlineOf(ChapterRow $row, Proposal $proposal): ?string
+    {
+        return ChapterDeadline::effective($row->state?->deadline, $proposal->deadlineDefault);
+    }
+
+    protected function formatDate(string $ymd): string
+    {
+        return Carbon::parse($ymd)->locale(substr(Locale::getLocale(), 0, 2))->isoFormat('LL');
+    }
+
+    protected function note(int $contextId, int $proposalId): string
+    {
+        /** @var \PKP\plugins\PluginSettingsDAO $settings */
+        $settings = DAORegistry::getDAO('PluginSettingsDAO');
+
+        return (string) $settings->getSetting($contextId, OcmSchemaMigration::PLUGIN_NAME, self::noteSettingName($proposalId));
+    }
+
+    /**
+     * Every author of the chapter, with the invitation the editor starts from.
+     *
+     * @return array<int, array<string,mixed>>
+     */
+    protected function authors($request, ChapterRow $row, Proposal $proposal, ?string $deadline): array
+    {
+        $context = $request->getContext();
+        $note = $this->note((int) $context->getId(), $proposal->id);
+        $log = new EmailLogRepository();
+        $authors = [];
+        foreach ((new ChapterUserRepository())->getForChapter($row->chapterId) as $chapterUser) {
+            $author = Repo::author()->get($chapterUser->authorId);
+            $email = $author ? trim((string) $author->getEmail()) : '';
+            [$subject, $text] = $author
+                ? $this->invitationText($request, $chapterUser, (string) $author->getFullName(), $row->title, $deadline, $note)
+                : ['', ''];
+            $authors[] = [
+                'chapterUserId' => $chapterUser->id,
+                'name' => $author ? (string) $author->getFullName() : '',
+                'email' => $email,
+                'registered' => $chapterUser->dateRegistered ? $this->formatDate(substr($chapterUser->dateRegistered, 0, 10)) : null,
+                'linkUrl' => $chapterUser->isRegistered() ? null : $this->chapterUrl($request, $chapterUser),
+                'invitedBefore' => $email !== '' && $log->wasSent(EmailLogRepository::EVENT_INVITATION, $row->chapterId, $email),
+                'blocked' => $this->blockedReason($row, $email, $deadline),
+                'subject' => $subject,
+                'text' => $text,
+            ];
+        }
+
+        return $authors;
+    }
+
+    /** Why an invitation can't be sent now, as a locale key suffix, or null. */
+    protected function blockedReason(ChapterRow $row, string $email, ?string $deadline): ?string
+    {
+        return match (true) {
+            (bool) $row->state?->isClosed() => 'closed',
+            $email === '' => 'noEmail',
+            $deadline === null => 'noDeadline',
+            default => null,
+        };
+    }
+
+    protected function chapterUrl($request, ChapterUser $chapterUser): string
+    {
+        return $request->url($request->getContext()->getPath(), OmpCollectionManagerPlugin::PAGE, 'chapter', [$chapterUser->linkKey]);
+    }
+
+    protected function mailable($request, ChapterUser $chapterUser, string $authorName, string $chapterTitle, ?string $deadline): ChapterInvitation
+    {
+        $context = $request->getContext();
+
+        return new ChapterInvitation(
+            $context,
+            $authorName,
+            $chapterTitle,
+            $deadline ? $this->formatDate($deadline) : '',
+            $this->chapterUrl($request, $chapterUser),
+            $request->url($context->getPath(), OmpCollectionManagerPlugin::PAGE, VolumePageHandler::OP_ABOUT, [$chapterUser->linkKey])
+        );
+    }
+
+    /**
+     * The press template filled in for one author, as subject and editable
+     * plain text, with the volume's shared note after the salutation.
+     *
+     * @return array{0: string, 1: string}
+     */
+    protected function invitationText($request, ChapterUser $chapterUser, string $authorName, string $chapterTitle, ?string $deadline, string $note): array
+    {
+        $template = Repo::emailTemplate()->getByKey((int) $request->getContext()->getId(), ChapterInvitation::getEmailTemplateKey());
+        if (!$template) {
+            return ['', ''];
+        }
+        $mailable = $this->mailable($request, $chapterUser, $authorName, $chapterTitle, $deadline);
+        $mailable->setData(Locale::getLocale());
+        $vars = $mailable->viewData;
+
+        $subject = InvitationText::toPlainText(InvitationText::fill((string) $template->getLocalizedData('subject'), $vars));
+        $text = InvitationText::insertNote(
+            InvitationText::toPlainText(InvitationText::fill((string) $template->getLocalizedData('body'), $vars)),
+            $note
+        );
+
+        return [$subject, $text];
+    }
+}

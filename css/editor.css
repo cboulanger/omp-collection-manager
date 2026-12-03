@@ -39,3 +39,21 @@
 /* Proposal pages */
 .ocm .ocm-link{overflow-wrap:anywhere}
 .ocm form{margin:16px 0}
+
+/* Chapter page for volume editors */
+.ocm-chapter-admin .ocm-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:16px}
+.ocm-chapter-admin .ocm-nav{display:flex;flex-wrap:wrap;gap:6px}
+.ocm-chapter-admin .ocm-cols{display:flex;gap:16px;align-items:flex-start}
+.ocm-chapter-admin .ocm-side{flex:0 0 32%;display:flex;flex-direction:column;gap:12px;min-width:0}
+.ocm-chapter-admin .ocm-main{flex:1;min-width:0}
+.ocm-chapter-admin .ocm-box{border:1px solid var(--ocm-line);border-radius:6px;padding:10px 12px;background:#fff}
+.ocm-chapter-admin .ocm-box h2{font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:var(--ocm-mute);margin:0 0 6px}
+.ocm-chapter-admin .ocm-author+.ocm-author{margin-top:8px;padding-top:8px;border-top:1px solid var(--ocm-line)}
+.ocm-chapter-admin .ocm-warn{color:var(--ocm-red);font-size:13px}
+.ocm-chapter-admin .ocm-linkfield{width:100%;font-size:12px;margin-bottom:6px}
+.ocm-chapter-admin .ocm-history{list-style:none;margin:0;padding:0;font-size:13px;line-height:1.6}
+.ocm-chapter-admin .ocm-field{display:block;margin:8px 0}
+.ocm-chapter-admin .ocm-field input,.ocm-chapter-admin .ocm-field textarea{display:block;width:100%;margin-top:4px;font:inherit}
+.ocm-chapter-admin .ocm-actions{display:flex;gap:12px;align-items:center;margin-top:10px}
+.ocm-chapter-admin details form{margin:6px 0}
+@media (max-width:900px){.ocm-chapter-admin .ocm-cols{flex-direction:column}.ocm-chapter-admin .ocm-side{flex-basis:auto;width:100%}}
