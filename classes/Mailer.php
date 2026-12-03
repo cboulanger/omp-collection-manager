@@ -58,10 +58,12 @@ class Mailer
         ?int $submissionId = null,
         ?int $chapterId = null,
         ?string $subject = null,
-        ?string $bodyHtml = null
+        ?string $bodyHtml = null,
+        bool $withCc = false
     ): int {
         // An editor may send an edited text; it replaces the template's.
-        return $this->dispatch(true, false, $mailable, $recipients, $event, $submissionId, $chapterId, $subject, $bodyHtml);
+        // Only individually written emails copy the correspondence list.
+        return $this->dispatch(true, false, $mailable, $recipients, $event, $submissionId, $chapterId, $subject, $bodyHtml, $withCc);
     }
 
     public function sendAutomaticReminder(
@@ -83,7 +85,8 @@ class Mailer
         ?int $submissionId,
         ?int $chapterId,
         ?string $subject = null,
-        ?string $bodyHtml = null
+        ?string $bodyHtml = null,
+        bool $withCc = false
     ): int {
         $suppressed = self::emailsSuppressed($this->contextId);
         $recipients = array_values(array_filter(
@@ -99,6 +102,8 @@ class Mailer
 
         $sent = 0;
         $this->lastLogId = null;
+        $sender = $this->sentBy ? Repo::user()->get($this->sentBy) : null;
+        $list = $submissionId ? (new Correspondents())->forBook($submissionId, $this->contextId) : [];
         foreach ($recipients as $recipient) {
             $email = (string) $recipient->getEmail();
             $this->lastLogId = $this->log->log(
@@ -120,12 +125,27 @@ class Mailer
             }
             $mailable->subject($subject ?? (string) $template->getLocalizedData('subject'));
             $mailable->body($bodyHtml ?? (string) $template->getLocalizedData('body'));
-            $sender = $this->sentBy ? Repo::user()->get($this->sentBy) : null;
             if ($sender) {
                 $mailable->sender($sender);
             } else {
+                // The plugin's mailables use PKP's Sender trait, whose from() throws.
                 $context = Application::getContextDAO()->getById($this->contextId);
-                $mailable->from((string) $context->getData('contactEmail'), (string) $context->getData('contactName'));
+                $mailable->from = [['address' => (string) $context->getData('contactEmail'), 'name' => (string) $context->getData('contactName')]];
+            }
+            // Cc and Reply-To only; the From address stays as OMP sets it.
+            $addresses = Correspondents::addresses(
+                $list,
+                $sender ? ['email' => (string) $sender->getEmail(), 'name' => (string) $sender->getFullName()] : null,
+                [$email],
+                $withCc && $sender !== null
+            );
+            $mailable->cc = [];
+            $mailable->replyTo = [];
+            foreach ($addresses['cc'] as $person) {
+                $mailable->cc($person['email'], $person['name']);
+            }
+            foreach ($addresses['replyTo'] as $person) {
+                $mailable->replyTo($person['email'], $person['name']);
             }
             Mail::send($mailable->recipients([$recipient]));
             $sent++;

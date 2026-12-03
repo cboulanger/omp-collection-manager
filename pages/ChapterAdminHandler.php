@@ -223,7 +223,8 @@ class ChapterAdminHandler extends VolumeHandler
             $proposal->submissionId,
             $chapterId,
             $subject,
-            $html
+            $html,
+            true
         );
         // Written after sending: if sending fails with an error, there is no
         // entry claiming it went out.
