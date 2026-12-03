@@ -117,4 +117,16 @@ class CorrespondentsTest extends TestCase
         $this->assertFalse(Correspondents::senderQualifies(9, [3, 4]));
         $this->assertFalse(Correspondents::senderQualifies(null, [3]));
     }
+
+    public function testSenderIsTheCandidateMatchingFrom(): void
+    {
+        $candidates = [
+            ['id' => 7, 'email' => 'Ed@x.org', 'name' => 'Ed'],
+            ['id' => 1, 'email' => 'm@x.org', 'name' => 'M'],
+        ];
+        $this->assertSame(7, Correspondents::senderByFrom(['ed@X.org'], $candidates)['id']);
+        // The press address (a job, ORCID, a reminder) is nobody on the list.
+        $this->assertNull(Correspondents::senderByFrom(['press@x.org'], $candidates));
+        $this->assertNull(Correspondents::senderByFrom([], $candidates));
+    }
 }

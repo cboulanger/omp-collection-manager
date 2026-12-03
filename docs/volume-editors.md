@@ -238,8 +238,8 @@ editors.
   "Contact for questions" in the author guidelines is used only if nobody is
   listed.
 
-The emails go out from the press's mail address, with your name shown as the
-sender, so that they don't end up in spam. They end with your signature from
+The emails go out from the press's mail address, so that they don't end up
+in spam; your own address is in Reply-To. They end with your signature from
 your OMP profile, or your name if you have none.
 
 ## The volume page

@@ -96,6 +96,25 @@ class Correspondents
         return ['cc' => $cc, 'replyTo' => array_values($replyTo)];
     }
 
+    /**
+     * The candidate who wrote an email, by its From address. An email from
+     * the press address (jobs, ORCID, reminders) has no such sender.
+     *
+     * @param string[] $fromEmails
+     * @param array<array{id:int,email:string,name:string}> $candidates
+     */
+    public static function senderByFrom(array $fromEmails, array $candidates): ?array
+    {
+        $from = array_map(fn (string $e) => strtolower(trim($e)), $fromEmails);
+        foreach ($candidates as $candidate) {
+            if (in_array(strtolower(trim($candidate['email'])), $from, true)) {
+                return $candidate;
+            }
+        }
+
+        return null;
+    }
+
     /** @param int[] $candidateIds */
     public static function senderQualifies(?int $senderId, array $candidateIds): bool
     {
