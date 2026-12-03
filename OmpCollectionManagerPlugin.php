@@ -16,6 +16,7 @@
 namespace APP\plugins\generic\ompCollectionManager;
 
 use APP\core\Application;
+use APP\facades\Repo;
 use APP\plugins\generic\ompCollectionManager\classes\BackendMenu;
 use APP\plugins\generic\ompCollectionManager\classes\ChapterEmailPolicy;
 use APP\plugins\generic\ompCollectionManager\classes\ChapterSubmissionRepository;
@@ -170,6 +171,16 @@ class OmpCollectionManagerPlugin extends GenericPlugin
             return;
         }
         (new OcmSchemaMigration())->up();
+        if ($installed < 3) {
+            // Email templates are installed with the plugin; templates added
+            // in a later version have to be installed on upgrade.
+            Repo::emailTemplate()->dao->installEmailTemplates(
+                $this->getInstallEmailTemplatesFile(),
+                [],
+                'OCM_VOLUME_ANNOUNCEMENT',
+                true
+            );
+        }
     }
 
     /**

@@ -21,7 +21,7 @@ use Illuminate\Support\Facades\Schema;
 
 class OcmSchemaMigration extends Migration
 {
-    public const SCHEMA_VERSION = 2;
+    public const SCHEMA_VERSION = 3;
 
     public const PLUGIN_NAME = 'ompcollectionmanagerplugin';
 
@@ -132,6 +132,7 @@ class OcmSchemaMigration extends Migration
         }
 
         $this->upgradeToVersion2();
+        $this->createVolumeTables();
 
         DB::table('plugin_settings')->updateOrInsert(
             ['plugin_name' => self::PLUGIN_NAME, 'context_id' => Application::SITE_CONTEXT_ID, 'setting_name' => 'schemaVersion'],
@@ -185,9 +186,68 @@ class OcmSchemaMigration extends Migration
         DB::table('ocm_proposals')->where('phase', 'chapterReview')->update(['phase' => 'collection']);
     }
 
+    /**
+     * Version 3: the volume page. Settings, timeline, downloads and
+     * announcements that volume editors keep for their chapter authors.
+     */
+    protected function createVolumeTables(): void
+    {
+        if (!Schema::hasTable('ocm_volume_settings')) {
+            Schema::create('ocm_volume_settings', function (Blueprint $table) {
+                $table->bigInteger('submission_id')->comment('Book submission');
+                $table->string('setting_name', 255);
+                $table->mediumText('setting_value')->nullable();
+                $table->primary(['submission_id', 'setting_name'], 'ocm_volume_settings_pkey');
+            });
+        }
+
+        if (!Schema::hasTable('ocm_volume_milestones')) {
+            Schema::create('ocm_volume_milestones', function (Blueprint $table) {
+                $table->bigInteger('milestone_id')->autoIncrement();
+                $table->bigInteger('submission_id');
+                $table->integer('seq')->default(0);
+                $table->string('label', 255);
+                $table->date('date')->nullable();
+                $table->string('date_text', 64)->nullable()->comment('Shown when there is no real date, e.g. "Autumn 2027"');
+                $table->boolean('is_chapter_deadline')->default(false);
+                $table->index(['submission_id', 'seq'], 'ocm_volume_milestones_submission');
+            });
+        }
+
+        if (!Schema::hasTable('ocm_volume_files')) {
+            Schema::create('ocm_volume_files', function (Blueprint $table) {
+                $table->bigInteger('volume_file_id')->autoIncrement();
+                $table->bigInteger('submission_id');
+                $table->bigInteger('file_id')->comment('Core files table');
+                $table->string('label', 255);
+                $table->string('original_name', 255);
+                $table->integer('seq')->default(0);
+                $table->datetime('date_uploaded');
+                $table->bigInteger('uploaded_by')->nullable();
+                $table->index(['submission_id'], 'ocm_volume_files_submission');
+            });
+        }
+
+        if (!Schema::hasTable('ocm_volume_announcements')) {
+            Schema::create('ocm_volume_announcements', function (Blueprint $table) {
+                $table->bigInteger('announcement_id')->autoIncrement();
+                $table->bigInteger('submission_id');
+                $table->text('body');
+                $table->datetime('date_posted');
+                $table->bigInteger('posted_by')->nullable();
+                $table->boolean('emailed')->default(false);
+                $table->index(['submission_id', 'date_posted'], 'ocm_volume_announcements_submission');
+            });
+        }
+    }
+
     public function down(): void
     {
         foreach ([
+            'ocm_volume_announcements',
+            'ocm_volume_files',
+            'ocm_volume_milestones',
+            'ocm_volume_settings',
             'ocm_chapter_submissions',
             'ocm_email_log',
             'ocm_chapter_state',
