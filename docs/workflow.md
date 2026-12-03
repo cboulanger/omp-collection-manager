@@ -53,7 +53,7 @@ The timeline milestone marked as chapter deadline is written through to
 `VolumeAdopter` and the board keep reading that column. When the editor asks
 to move chapters, every chapter that is open, before delivery (no chapter
 submission) and *follows* the old volume deadline gets the new date and its
-`reminder_sent` cleared. A chapter follows the volume deadline when its own
+reminders restarted (`ChapterState::resetReminders()`: `reminder_sent`, `overdue_count` and `last_overdue` cleared). Saving another deadline on the chapter page does the same. A chapter follows the volume deadline when its own
 deadline is empty or equal to the old `deadline_default`
 (`DeadlineFollow::follows()`); there is no flag. The timeline and the moved
 deadlines are saved in one transaction.
@@ -126,10 +126,10 @@ flowchart TD
         G1 --> G2 --> G3 --> G4 --> G5 --> G6
     end
 
-    subgraph reminders["8. Reminders (planned)"]
-        H1["Daily scheduled task"]:::planned
-        H2["ChapterStateRepository::getDueReminders()"]:::planned
-        H3["Mailer::sendAutomaticReminder()<br/>the only automatic email"]:::planned
+    subgraph reminders["8. Reminders"]
+        H1["ChapterRemindersTask<br/>checked every minute, works once a day"]
+        H2["ChapterReminders + ReminderSchedule::due()"]
+        H3["Mailer::sendAutomaticReminder()<br/>the only automatic email"]
         H1 -.-> H2 -.-> H3
     end
 
@@ -263,9 +263,25 @@ chapters board places each chapter in a column:
 | Closed | `declined`, `withdrawn`, or chapter submission declined |
 
 `ChapterState::wantsReminders()` is true before delivery with
-`reminders_paused = false`. `ChapterStateRepository::getDueReminders()` only
-selects chapters before delivery with a deadline inside the reminder window and
-no `reminder_sent` yet.
+`reminders_paused = false`. `ReminderSchedule` decides from the state and the
+chapter's effective deadline what is due: one reminder (`reminder_sent`) 14
+days before the deadline, then overdue reminders (`overdue_count`,
+`last_overdue`) the day after it and every 14 days, at most 3. A deadline
+that has already passed gets no pre-deadline reminder.
+
+`ChapterRemindersTask` is registered through `HasTaskScheduler`. OMP's web
+task runner only starts a task in a minute it is due, so the task is
+scheduled every minute and works once a day: the first run of a day writes
+the site-level plugin setting `remindersLastRun` before it sends anything.
+`ChapterReminders` runs in each press where the plugin is enabled, with the
+press's primary locale, and sends to every author of the chapter whose
+invitation was sent (not suppressed) at least 7 days earlier. The state is
+marked once per chapter if at least one author was sent to or logged as
+suppressed, so a second run sends nothing. Mail log events:
+`chapter_reminder`, `chapter_overdue`. Templates: `OCM_CHAPTER_REMINDER`,
+`OCM_CHAPTER_OVERDUE` (mailables `ChapterReminder`,
+`ChapterOverdueReminder`, without the `Sender` trait: From is the press
+contact, no Cc, Reply-To the correspondence list).
 
 ## One-click link resolution
 
@@ -504,5 +520,5 @@ book, and are not assigned to chapter submissions.
 | Roll-up into the book | done | `ChapterRollUp.php` |
 | Volume page and volume settings (timeline, guidelines, downloads, announcements) | done | `classes/volume/`, `VolumePageHandler.php`, `VolumeSettingsHandler.php` |
 | Proposal submission wizard | open | — |
-| Reminder scheduled task | open | `ChapterStateRepository::getDueReminders()` is ready |
+| Deadline reminders | done | `ReminderSchedule.php`, `ChapterReminders.php`, `task/ChapterRemindersTask.php` |
 | Editor settings and notifications | open | — |

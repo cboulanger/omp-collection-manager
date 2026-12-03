@@ -297,8 +297,25 @@ Press managers can open and change these settings too.
 
 Cards in the Writing column show how many days are left until the deadline,
 or how many days the chapter is overdue. Authors upload their chapter from
-their own chapter page, so there is nothing for you to do here. Contact an
-overdue author directly if you need to.
+their own chapter page, so there is nothing for you to do here.
+
+The plugin reminds the authors of their deadline by email:
+
+- 14 days before the deadline;
+- if nothing has arrived, the day after the deadline, then every 14 days, at
+  most three times.
+
+Reminders go only to authors whose invitation was sent at least a week
+earlier. They stop once the first version arrives, or when the author
+declines or withdraws. They come from the press, signed by the editors of the
+book, and replies go to the
+[correspondence list](#who-sees-the-correspondence). When you change a
+deadline, the reminders start again for the new date.
+
+The chapter page shows under the deadline when the next reminder goes out.
+Use **Pause reminders** there if you have agreed on something else with the
+author, and **Resume reminders** to switch them on again. To write to an
+overdue author yourself, use the chapter page.
 
 An author can withdraw the chapter while writing it. The chapter then moves
 to Closed.
@@ -431,7 +448,8 @@ is still recorded.
 The texts come from email templates the press can edit in OMP's email
 settings (Settings > Workflow > Emails): "Chapter invitation" for
 invitations, "Chapter message" for messages from the chapter page, and the
-reminder templates. Changing a template doesn't change emails already sent.
+"Chapter deadline reminder" and "Chapter overdue reminder" for the
+reminders. Changing a template doesn't change emails already sent.
 
 No automatic "submission received" email goes to the author when a chapter
 arrives. If you want to confirm receipt, write to the author from a
