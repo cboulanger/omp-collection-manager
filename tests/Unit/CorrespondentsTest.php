@@ -111,11 +111,28 @@ class CorrespondentsTest extends TestCase
         $this->assertSame(['a@x.org'], $r['replyTo']);
     }
 
-    public function testSenderQualifies(): void
+    public function testParseEmails(): void
     {
-        $this->assertTrue(Correspondents::senderQualifies(4, [3, 4]));
-        $this->assertFalse(Correspondents::senderQualifies(9, [3, 4]));
-        $this->assertFalse(Correspondents::senderQualifies(null, [3]));
+        $this->assertSame(['ed@x.org', 3, 'co@y.org'], Correspondents::parse(' Ed@X.org,3,co@y.org,ed@x.org,nope'));
+    }
+
+    public function testEveryEditorIsSelectedByDefault(): void
+    {
+        $this->assertTrue(Correspondents::isSelected(['email' => 'co@y.org', 'userId' => null], null));
+    }
+
+    public function testSelectedByEmailWithoutAccount(): void
+    {
+        $stored = Correspondents::parse('co@y.org');
+        $this->assertTrue(Correspondents::isSelected(['email' => 'CO@y.org', 'userId' => null], $stored));
+        $this->assertFalse(Correspondents::isSelected(['email' => 'ed@x.org', 'userId' => 3], $stored));
+    }
+
+    public function testSelectedByOlderStoredUserId(): void
+    {
+        $this->assertTrue(Correspondents::isSelected(['email' => 'ed@x.org', 'userId' => 3], Correspondents::parse('3')));
+        $this->assertFalse(Correspondents::isSelected(['email' => 'co@y.org', 'userId' => null], Correspondents::parse('3')));
+        $this->assertFalse(Correspondents::isSelected(['email' => 'ed@x.org', 'userId' => 3], Correspondents::parse('none')));
     }
 
     public function testSenderIsTheCandidateMatchingFrom(): void

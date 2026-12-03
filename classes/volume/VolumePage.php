@@ -215,11 +215,7 @@ class VolumePage
     /** "Message the editors": everyone on the book's correspondence list. */
     protected function mailtoCorrespondents(): ?string
     {
-        $book = \APP\facades\Repo::submission()->get($this->proposal->submissionId);
-        if (!$book) {
-            return null;
-        }
-        $emails = array_column((new Correspondents())->forBook($this->proposal->submissionId, (int) $book->getData('contextId')), 'email');
+        $emails = array_column((new Correspondents())->forBook($this->proposal->submissionId), 'email');
 
         return $emails ? 'mailto:' . implode(',', array_map(fn ($e) => str_replace('%40', '@', rawurlencode($e)), $emails)) : null;
     }

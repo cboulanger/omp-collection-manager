@@ -557,11 +557,8 @@ msgstr "Correspondence"
 msgid "plugins.generic.ompCollectionManager.settings.correspondence.explanation"
 msgstr "These people get a copy of every email to a chapter author, and the authors’ replies go to all of them. Emails to all authors at once (invitations from the board, announcements) send no copies, but replies still go to all of them."
 
-msgid "plugins.generic.ompCollectionManager.settings.correspondence.role.volumeEditor"
-msgstr "volume editor"
-
-msgid "plugins.generic.ompCollectionManager.settings.correspondence.role.manager"
-msgstr "press manager"
+msgid "plugins.generic.ompCollectionManager.settings.correspondence.noAccount"
+msgstr "no account"
 
 msgid "plugins.generic.ompCollectionManager.settings.correspondence.none"
 msgstr "Nobody gets copies; replies go to the sender."

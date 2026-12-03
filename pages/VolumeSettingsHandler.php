@@ -207,13 +207,17 @@ class VolumeSettingsHandler extends Handler
     /** Store the ticked people; only the book's candidates can be listed. */
     protected function saveCorrespondence($request, Proposal $proposal)
     {
-        $candidateIds = (new Correspondents())->candidateIds($proposal->submissionId, (int) $request->getContext()->getId());
-        $ids = array_values(array_intersect(
-            $candidateIds,
-            array_map('intval', array_filter((array) $request->getUserVar('correspondents'), 'is_scalar'))
-        ));
+        $candidates = array_map(
+            fn (array $c) => strtolower($c['email']),
+            (new Correspondents())->candidates($proposal->submissionId)
+        );
+        $posted = array_map(
+            fn ($value) => strtolower(trim((string) $value)),
+            array_filter((array) $request->getUserVar('correspondents'), 'is_scalar')
+        );
+        $emails = array_values(array_intersect($candidates, $posted));
         (new VolumeSettingsRepository())->saveMany($proposal->submissionId, [
-            Correspondents::SETTING => $ids ? implode(',', $ids) : Correspondents::NONE,
+            Correspondents::SETTING => $emails ? implode(',', $emails) : Correspondents::NONE,
         ]);
 
         return $this->redirectTo($request, $proposal, 'correspondence');
@@ -389,7 +393,7 @@ class VolumeSettingsHandler extends Handler
             'fileExtensions' => '.' . implode(',.', self::FILE_EXTENSIONS),
             'recipientCount' => $section === 'announcement' ? count((new AnnouncementSender())->recipients($proposal)) : 0,
             'emailsSuppressed' => Mailer::emailsSuppressed((int) $request->getContext()->getId()),
-            'correspondents' => $section === 'correspondence' ? (new Correspondents())->candidates($bookId, (int) $request->getContext()->getId()) : [],
+            'correspondents' => $section === 'correspondence' ? (new Correspondents())->candidates($bookId) : [],
             'correspondentsNone' => ($settings[Correspondents::SETTING] ?? '') === Correspondents::NONE,
             'volumeFilesSection' => $this->plugin->getTemplateResource('volumeFilesSection.tpl'),
             'volumeAnnouncementSection' => $this->plugin->getTemplateResource('volumeAnnouncementSection.tpl'),
