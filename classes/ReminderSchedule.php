@@ -69,6 +69,21 @@ class ReminderSchedule
         return self::addDays(substr($invitedAt, 0, 10), self::INVITATION_GRACE) <= $today;
     }
 
+    /**
+     * The first day any of the authors can be reminded, from the dates
+     * their invitations were sent; null if nobody was invited.
+     *
+     * @param string[] $invitedAts datetimes
+     */
+    public static function firstEligibleDay(array $invitedAts): ?string
+    {
+        if (!$invitedAts) {
+            return null;
+        }
+
+        return self::addDays(substr(min($invitedAts), 0, 10), self::INVITATION_GRACE);
+    }
+
     private static function addDays(string $date, int $days): string
     {
         return date('Y-m-d', strtotime($date . ' ' . ($days >= 0 ? '+' : '') . $days . ' days'));

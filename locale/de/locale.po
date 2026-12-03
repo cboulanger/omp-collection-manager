@@ -1026,3 +1026,6 @@ msgstr "Erinnerungen pausiert."
 
 msgid "plugins.generic.ompCollectionManager.chapterAdmin.saved.remindersResumed"
 msgstr "Erinnerungen fortgesetzt."
+
+msgid "plugins.generic.ompCollectionManager.chapterAdmin.reminders.notInvited"
+msgstr "Erinnerungen erst, wenn eine Einladung verschickt wurde."

@@ -57,6 +57,11 @@ class EmailLogRepository
             ->exists();
     }
 
+    public function delete(int $logId): void
+    {
+        DB::table('ocm_email_log')->where('log_id', $logId)->delete();
+    }
+
     /** When the event was first sent (not suppressed) to the address, or null. */
     public function firstSent(string $event, int $chapterId, string $recipient): ?string
     {

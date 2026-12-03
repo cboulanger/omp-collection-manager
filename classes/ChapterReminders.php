@@ -66,7 +66,12 @@ class ChapterReminders
             if (!$context || !$this->pluginEnabled((int) $context->getId())) {
                 continue;
             }
-            $sent += $this->forBook($proposal, $context, $today);
+            try {
+                $sent += $this->forBook($proposal, $context, $today);
+            } catch (\Throwable $e) {
+                // One book must not stop the others.
+                error_log("Chapter reminders for book {$proposal->submissionId} failed: " . $e->getMessage());
+            }
         }
 
         return $sent;
@@ -118,7 +123,13 @@ class ChapterReminders
                 $this->chapterUrl($context, $chapterUser),
                 $bookTitle
             );
-            $mailer->sendAutomaticReminder($mailable, [$author], $event, $proposal->submissionId, $row->chapterId, $locale);
+            try {
+                $mailer->sendAutomaticReminder($mailable, [$author], $event, $proposal->submissionId, $row->chapterId, $locale);
+            } catch (\Throwable $e) {
+                // For example a malformed address: the other authors still get theirs.
+                error_log("Chapter reminder to {$email} (chapter {$row->chapterId}) failed: " . $e->getMessage());
+                continue;
+            }
             $sent++;
         }
 
@@ -133,16 +144,8 @@ class ChapterReminders
 
     protected function chapterUrl(Context $context, ChapterUser $chapterUser): string
     {
-        $request = Application::get()->getRequest();
-
-        return $request->getDispatcher()->url(
-            $request,
-            Application::ROUTE_PAGE,
-            $context->getPath(),
-            OmpCollectionManagerPlugin::PAGE,
-            'chapter',
-            [$chapterUser->linkKey]
-        );
+        // Not from the request: see ConfiguredUrl.
+        return ConfiguredUrl::forPress($context->getPath(), [OmpCollectionManagerPlugin::PAGE, 'chapter', $chapterUser->linkKey]);
     }
 
     protected function pluginEnabled(int $contextId): bool

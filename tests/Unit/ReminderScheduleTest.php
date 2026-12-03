@@ -71,4 +71,10 @@ class ReminderScheduleTest extends TestCase
         $this->assertSame(0, $state->overdueCount);
         $this->assertNull($state->lastOverdue);
     }
+
+    public function testFirstEligibleDay(): void
+    {
+        $this->assertNull(ReminderSchedule::firstEligibleDay([]));
+        $this->assertSame('2027-03-08', ReminderSchedule::firstEligibleDay(['2027-03-05 09:00:00', '2027-03-01 18:00:00']));
+    }
 }

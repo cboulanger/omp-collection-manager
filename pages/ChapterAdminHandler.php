@@ -209,6 +209,19 @@ class ChapterAdminHandler extends VolumeHandler
         if (!$deadline) {
             return ['paused' => false, 'text' => __($key . 'noDeadline')];
         }
+        $log = new EmailLogRepository();
+        $invitedAts = [];
+        foreach ((new ChapterUserRepository())->getForChapter($row->chapterId) as $chapterUser) {
+            $email = trim((string) Repo::author()->get($chapterUser->authorId)?->getEmail());
+            $invitedAt = $email === '' ? null : $log->firstSent(EmailLogRepository::EVENT_INVITATION, $row->chapterId, $email);
+            if ($invitedAt !== null) {
+                $invitedAts[] = $invitedAt;
+            }
+        }
+        $eligibleFrom = ReminderSchedule::firstEligibleDay($invitedAts);
+        if ($eligibleFrom === null) {
+            return ['paused' => false, 'text' => __($key . 'notInvited')];
+        }
         $today = date('Y-m-d');
         $next = ReminderSchedule::next($state ?? new ChapterState(), $deadline, $today);
         if (!$next) {
@@ -219,6 +232,8 @@ class ChapterAdminHandler extends VolumeHandler
         $ranToday = $settings->getSetting(\APP\core\Application::SITE_CONTEXT_ID, OcmSchemaMigration::PLUGIN_NAME, ChapterRemindersTask::SETTING_LAST_RUN) === $today;
         // Today's run is over: what is due now goes out with tomorrow's.
         $date = $next['date'] <= $today && $ranToday ? date('Y-m-d', strtotime($today . ' +1 day')) : max($next['date'], $today);
+        // No author is reminded in the first week after their invitation.
+        $date = max($date, $eligibleFrom);
 
         return ['paused' => false, 'text' => __($key . 'next.' . $next['kind'], ['date' => $this->formatDate($date)])];
     }

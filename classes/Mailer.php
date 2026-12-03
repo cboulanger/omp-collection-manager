@@ -153,7 +153,14 @@ class Mailer
             foreach ($addresses['replyTo'] as $person) {
                 $mailable->replyTo($person['email'], $person['name']);
             }
-            Mail::send($mailable->recipients([$recipient]));
+            try {
+                Mail::send($mailable->recipients([$recipient]));
+            } catch (\Throwable $e) {
+                // Not sent: the log must not say it was.
+                $this->log->delete($this->lastLogId);
+                $this->lastLogId = null;
+                throw $e;
+            }
             $sent++;
         }
 
