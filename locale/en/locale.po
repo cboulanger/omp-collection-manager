@@ -883,3 +883,12 @@ msgstr "Send again"
 
 msgid "plugins.generic.ompCollectionManager.chapterAdmin.thenNext"
 msgstr "then open the next chapter"
+
+msgid "plugins.generic.ompCollectionManager.board.note"
+msgstr "Note for invitations"
+
+msgid "plugins.generic.ompCollectionManager.board.noteHint"
+msgstr "Written once for this volume: every invitation you write on a chapter page starts with this text after the salutation, and you can adjust it for each author. The \"Send … invitation(s)\" button above does not use it."
+
+msgid "plugins.generic.ompCollectionManager.board.noteSaved"
+msgstr "Note for invitations saved."

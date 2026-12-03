@@ -882,3 +882,12 @@ msgstr "Erneut senden"
 
 msgid "plugins.generic.ompCollectionManager.chapterAdmin.thenNext"
 msgstr "danach das nächste Kapitel öffnen"
+
+msgid "plugins.generic.ompCollectionManager.board.note"
+msgstr "Notiz für Einladungen"
+
+msgid "plugins.generic.ompCollectionManager.board.noteHint"
+msgstr "Einmal für diesen Band geschrieben: Jede Einladung, die Sie auf einer Kapitelseite schreiben, beginnt nach der Anrede mit diesem Text, den Sie für jede Person anpassen können. Die Schaltfläche „… Einladung(en) versenden“ oben verwendet ihn nicht."
+
+msgid "plugins.generic.ompCollectionManager.board.noteSaved"
+msgstr "Notiz für Einladungen gespeichert."

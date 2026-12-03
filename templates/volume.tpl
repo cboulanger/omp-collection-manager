@@ -34,6 +34,19 @@
 
 	{include file=$volumeTabs}
 
+	{if $noteSaved}<div class="ocm-notice">{translate key="plugins.generic.ompCollectionManager.board.noteSaved"}</div>{/if}
+	{if $invitationNote !== null}
+		<details class="ocm-invitation-note"{if $invitationNote === ''} open{/if}>
+			<summary>{translate key="plugins.generic.ompCollectionManager.board.note"}</summary>
+			<form method="post" action="{url page="ompCollectionManager" op="invitationNote"}">
+				{csrf}<input type="hidden" name="proposalId" value="{$proposalId|escape}">
+				<p class="ocm-note">{translate key="plugins.generic.ompCollectionManager.board.noteHint"}</p>
+				<textarea name="note" rows="6" maxlength="5000">{$invitationNote|escape}</textarea>
+				<button type="submit" class="ocm-btn">{translate key="common.save"}</button>
+			</form>
+		</details>
+	{/if}
+
 	{if $rolledUp}<div class="ocm-notice">{translate key="plugins.generic.ompCollectionManager.board.rolledUp" number=$rolledUp}</div>
 	{elseif $isRolledUp}<div class="ocm-notice">{translate key="plugins.generic.ompCollectionManager.board.complete"}</div>{/if}
 
@@ -43,7 +56,7 @@
 				<h2>{$column.label|escape}<span>{$column.cards|@count}</span></h2>
 				{foreach from=$column.cards item=card}
 					<div class="ocm-card{if $card.overdue} late{/if}">
-						<div class="t">{$card.number}. {if $card.workflowUrl}<a href="{$card.workflowUrl|escape}">{$card.title|escape}</a>{else}{$card.title|escape}{/if}</div>
+						<div class="t">{$card.number}. <a href="{$card.adminUrl|escape}">{$card.title|escape}</a></div>
 						<span class="ocm-note">{$card.author|escape}</span>
 						<div class="m">
 							<span class="ocm-pill tone-{$card.tone}">{$card.label|escape}</span>

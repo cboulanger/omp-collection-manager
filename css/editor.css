@@ -57,3 +57,5 @@
 .ocm-chapter-admin .ocm-actions{display:flex;gap:12px;align-items:center;margin-top:10px}
 .ocm-chapter-admin details form{margin:6px 0}
 @media (max-width:900px){.ocm-chapter-admin .ocm-cols{flex-direction:column}.ocm-chapter-admin .ocm-side{flex-basis:auto;width:100%}}
+.ocm-volume .ocm-invitation-note{border:1px solid var(--ocm-line);border-radius:6px;padding:8px 12px;margin:0 0 12px;background:#fff}
+.ocm-volume .ocm-invitation-note textarea{display:block;width:100%;margin:6px 0;font:inherit}

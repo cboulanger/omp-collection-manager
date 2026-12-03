@@ -27,6 +27,7 @@ use APP\plugins\generic\ompCollectionManager\classes\chapterAdmin\ChapterDeadlin
 use APP\plugins\generic\ompCollectionManager\classes\chapterAdmin\ChapterHistory;
 use APP\plugins\generic\ompCollectionManager\classes\chapterAdmin\InvitationText;
 use APP\plugins\generic\ompCollectionManager\classes\EmailLogRepository;
+use APP\plugins\generic\ompCollectionManager\classes\Mailer;
 use APP\plugins\generic\ompCollectionManager\classes\Proposal;
 use APP\plugins\generic\ompCollectionManager\classes\ProposalRepository;
 use APP\plugins\generic\ompCollectionManager\classes\VolumeOverview;
@@ -144,6 +145,91 @@ class ChapterAdminHandler extends VolumeHandler
         $states->save($state);
 
         return $request->redirectUrl($this->pageUrl($request, $chapterId, ['saved' => 'deadline']));
+    }
+
+    /**
+     * Send the invitation the editor wrote to one author of the chapter.
+     */
+    public function chapterAdminSend($args, $request)
+    {
+        $chapterId = (int) $request->getUserVar('chapterId');
+        if (!$request->isPost() || !$request->checkCSRF() || !($found = $this->chapterContext($request, $chapterId))) {
+            return $this->message($request, 'plugins.generic.ompCollectionManager.volume.noAccess');
+        }
+        /** @var Proposal $proposal */
+        ['proposal' => $proposal, 'row' => $row, 'rows' => $rows] = $found;
+        $fail = fn (string $error) => $request->redirectUrl($this->pageUrl($request, $chapterId, ['error' => $error]));
+
+        $chapterUserId = (int) $request->getUserVar('chapterUserId');
+        $chapterUser = null;
+        foreach ((new ChapterUserRepository())->getForChapter($chapterId) as $candidate) {
+            if ($candidate->id === $chapterUserId) {
+                $chapterUser = $candidate;
+            }
+        }
+        if (!$chapterUser) {
+            return $fail('recipient');
+        }
+        $author = Repo::author()->get($chapterUser->authorId);
+        $email = $author ? trim((string) $author->getEmail()) : '';
+        $deadline = $this->deadlineOf($row, $proposal);
+        if ($reason = $this->blockedReason($row, $email, $deadline)) {
+            return $fail($reason);
+        }
+        $subject = trim(str_replace(["\r", "\n"], ' ', (string) $request->getUserVar('subject')));
+        $body = trim((string) $request->getUserVar('body'));
+        if ($subject === '' || $body === '') {
+            return $fail('empty');
+        }
+        $context = $request->getContext();
+        if (!Repo::emailTemplate()->getByKey((int) $context->getId(), ChapterInvitation::getEmailTemplateKey())) {
+            return $fail('noTemplate');
+        }
+
+        $mailer = new Mailer((int) $context->getId(), (int) $request->getUser()->getId());
+        $mailer->sendEditorApproved(
+            $this->mailable($request, $chapterUser, (string) $author->getFullName(), $row->title, $deadline),
+            [$author],
+            EmailLogRepository::EVENT_INVITATION,
+            $proposal->submissionId,
+            $chapterId,
+            mb_substr($subject, 0, 255),
+            InvitationText::toHtml($body)
+        );
+
+        $params = ['sent' => (string) $author->getFullName()];
+        if (Mailer::emailsSuppressed((int) $context->getId())) {
+            $params['suppressed'] = 1;
+        }
+        $target = $chapterId;
+        if ($request->getUserVar('next')) {
+            $index = array_search($row, $rows, true);
+            $target = $index !== false && isset($rows[$index + 1]) ? $rows[$index + 1]->chapterId : $chapterId;
+        }
+
+        return $request->redirectUrl($this->pageUrl($request, $target, $params));
+    }
+
+    /**
+     * Save the volume's shared note, which starts every invitation's text.
+     */
+    public function invitationNote($args, $request)
+    {
+        $proposal = (new ProposalRepository())->getById((int) $request->getUserVar('proposalId'));
+        if (!$request->isPost() || !$request->checkCSRF() || !$proposal || !$this->proposalFor($request, $proposal->submissionId)) {
+            return $this->message($request, 'plugins.generic.ompCollectionManager.volume.noAccess');
+        }
+        $note = trim(str_replace("\r\n", "\n", (string) $request->getUserVar('note')));
+        $contextId = (int) $request->getContext()->getId();
+        /** @var \PKP\plugins\PluginSettingsDAO $settings */
+        $settings = DAORegistry::getDAO('PluginSettingsDAO');
+        if ($note === '') {
+            $settings->deleteSetting($contextId, OcmSchemaMigration::PLUGIN_NAME, self::noteSettingName($proposal->id));
+        } else {
+            $settings->updateSetting($contextId, OcmSchemaMigration::PLUGIN_NAME, self::noteSettingName($proposal->id), mb_substr($note, 0, self::NOTE_MAX), 'string');
+        }
+
+        return $request->redirect(null, OmpCollectionManagerPlugin::PAGE, VolumeHandler::OP_BOARD, [$proposal->submissionId], ['noteSaved' => 1]);
     }
 
     /**
