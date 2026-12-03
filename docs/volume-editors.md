@@ -19,15 +19,16 @@ volume editor is the account `fxvoled`.
 3. [Your volumes](#your-volumes)
 4. [The chapters board](#the-chapters-board)
 5. [Inviting the chapter authors](#inviting-the-chapter-authors)
-6. [The volume page](#the-volume-page)
-7. [While the authors write](#while-the-authors-write)
-8. [A chapter arrives](#a-chapter-arrives)
-9. [Reviewing a chapter](#reviewing-a-chapter)
-10. [Deciding on a chapter](#deciding-on-a-chapter)
-11. [Revisions](#revisions)
-12. [Bringing the chapters into the book](#bringing-the-chapters-into-the-book)
-13. [What the chapter authors see](#what-the-chapter-authors-see)
-14. [Emails](#emails)
+6. [Writing to an author](#writing-to-an-author)
+7. [The volume page](#the-volume-page)
+8. [While the authors write](#while-the-authors-write)
+9. [A chapter arrives](#a-chapter-arrives)
+10. [Reviewing a chapter](#reviewing-a-chapter)
+11. [Deciding on a chapter](#deciding-on-a-chapter)
+12. [Revisions](#revisions)
+13. [Bringing the chapters into the book](#bringing-the-chapters-into-the-book)
+14. [What the chapter authors see](#what-the-chapter-authors-see)
+15. [Emails](#emails)
 
 ## Before you start
 
@@ -115,8 +116,9 @@ Each card shows:
   overdue. A red edge marks an overdue card;
 - review progress dots: green for a review that is in, yellow for a reviewer
   who has agreed but not finished, grey for one who has not answered yet;
-- once the chapter has been uploaded, a link (the title) to the chapter's own
-  workflow in OMP.
+- the title, which opens the chapter page (see
+  [Writing to an author](#writing-to-an-author)). Once the chapter has been
+  uploaded, the chapter page links on to the chapter's own workflow in OMP.
 
 **Book workflow** opens the book itself.
 
@@ -138,6 +140,43 @@ log in.
 
 An author who does not want to contribute can decline from the link. The
 chapter then moves to Closed.
+
+The **Send … invitation(s)** button sends the press template as it is. To
+write to each author yourself, use the chapter pages instead.
+
+## Writing to an author
+
+Click a chapter's title on the board to open its chapter page. It works for
+every chapter, whether or not anything has been uploaded.
+
+- **Author**: name, email address, and whether the author has an account.
+- **Deadline**: the deadline for the first version. Normally it follows the
+  volume deadline. Under **Set a different deadline for this chapter** you
+  can give this chapter its own date; leave the field empty to follow the
+  volume again. Without any deadline, no invitation can be sent: the email
+  names it, and reminders are timed from it.
+- **One-click link**: the author's personal link, with a copy button. Do not
+  open it yourself: that marks the invitation as opened.
+- **History**: what happened so far, newest first: invitations and
+  reminders sent (and by whom), the link opened, the account created.
+  "Chapter link created" is when the link was made, not when an email went
+  out.
+
+On the right is the **invitation email**, filled in from the press template
+"Chapter invitation" with this author's name, the chapter title, the
+deadline and the link. Edit the subject and the text as you like: the email
+goes only to this author. Web addresses in the text become links. Click
+**Send invitation**. Once an invitation has gone out, the button reads
+**Send again**, for example when the first one ended up in spam. Tick
+**then open the next chapter** to work through the volume one chapter after
+the other. If a chapter has several authors, choose the recipient under
+**To**; each gets their own email with their own link.
+
+**Note for invitations.** If most of your emails need the same paragraph,
+for example to explain an earlier message, write it once in **Note for
+invitations** on the chapters board. Every invitation you open afterwards
+starts with it after the salutation, and you can still adjust it for each
+author. Changing the note does not change emails already sent.
 
 ## The volume page
 
@@ -216,8 +255,8 @@ appears on your editorial dashboard under **Assigned to me**.
 
 ![Chapter submissions under "Assigned to me"](images/volume-editors/04-dashboard.png)
 
-Open the chapter from the card or from the dashboard. The chapter submission
-starts in the **Submission** stage, like any new submission. From here you
+Open the chapter from its chapter page (**Open chapter workflow**) or from the
+dashboard. The chapter submission starts in the **Submission** stage, like any new submission. From here you
 can:
 
 - **Send to Internal Review**: review by you and your co-editors, or by
