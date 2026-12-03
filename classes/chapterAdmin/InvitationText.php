@@ -72,4 +72,38 @@ class InvitationText
 
         return $html;
     }
+
+    /**
+     * Insert the volume's shared note as its own paragraph after the first
+     * paragraph (the salutation) of an HTML text.
+     */
+    public static function insertNoteHtml(string $html, string $note): string
+    {
+        $note = trim(str_replace(["\r\n", "\r"], "\n", $note));
+        if ($note === '') {
+            return $html;
+        }
+        $paragraph = '<p>' . str_replace("\n", '<br>', htmlspecialchars($note, ENT_QUOTES, 'UTF-8')) . '</p>';
+        $pos = stripos($html, '</p>');
+        if ($pos === false) {
+            return $html . $paragraph;
+        }
+
+        return substr($html, 0, $pos + 4) . $paragraph . substr($html, $pos + 4);
+    }
+
+    /** Whether some link target in the HTML contains the needle. */
+    public static function hasLink(string $html, string $needle): bool
+    {
+        if ($needle === '' || !preg_match_all('/href\s*=\s*("|\')(.*?)\1/is', $html, $m)) {
+            return false;
+        }
+        foreach ($m[2] as $href) {
+            if (str_contains(html_entity_decode($href, ENT_QUOTES | ENT_HTML5, 'UTF-8'), $needle)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
 }
