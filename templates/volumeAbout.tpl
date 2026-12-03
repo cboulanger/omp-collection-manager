@@ -5,7 +5,6 @@
  *}
 {include file="frontend/components/header.tpl" pageTitleTranslated=$bookTitle}
 {include file=$ocmStyles}
-{include file=$volumeStyles}
 
 <div class="page ocm">
 	{include file=$volumeContent}

@@ -25,6 +25,7 @@ use APP\plugins\generic\ompCollectionManager\pages\ChapterHandler;
 use APP\plugins\generic\ompCollectionManager\pages\ProposalHandler;
 use APP\plugins\generic\ompCollectionManager\pages\VolumeHandler;
 use APP\plugins\generic\ompCollectionManager\pages\VolumePageHandler;
+use APP\plugins\generic\ompCollectionManager\pages\VolumeSettingsHandler;
 use APP\template\TemplateManager;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
@@ -215,6 +216,7 @@ class OmpCollectionManagerPlugin extends GenericPlugin
             in_array($op, ProposalHandler::OPS, true) => new ProposalHandler($this),
             in_array($op, VolumeHandler::OPS, true) => new VolumeHandler($this),
             in_array($op, VolumePageHandler::OPS, true) => new VolumePageHandler($this),
+            in_array($op, VolumeSettingsHandler::OPS, true) => new VolumeSettingsHandler($this),
             default => new ChapterHandler($this),
         };
 

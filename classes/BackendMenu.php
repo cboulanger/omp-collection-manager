@@ -22,6 +22,7 @@ use APP\facades\Repo;
 use APP\plugins\generic\ompCollectionManager\OmpCollectionManagerPlugin;
 use APP\plugins\generic\ompCollectionManager\pages\ProposalHandler;
 use APP\plugins\generic\ompCollectionManager\pages\VolumeHandler;
+use APP\plugins\generic\ompCollectionManager\pages\VolumeSettingsHandler;
 use APP\template\TemplateManager;
 use Illuminate\Support\Facades\DB;
 use PKP\security\Role;
@@ -72,7 +73,9 @@ class BackendMenu
             $submenu['volume' . $bookId] = [
                 'name' => $title,
                 'url' => $request->url(null, OmpCollectionManagerPlugin::PAGE, VolumeHandler::OP_BOARD, [$bookId]),
-                'isCurrent' => $onPlugin && $op === VolumeHandler::OP_BOARD && (int) ($args[0] ?? 0) === $bookId,
+                'isCurrent' => $onPlugin
+                    && in_array($op, [VolumeHandler::OP_BOARD, VolumeSettingsHandler::OP_PAGE, VolumeSettingsHandler::OP_SETTINGS], true)
+                    && (int) ($args[0] ?? 0) === $bookId,
             ];
         }
 

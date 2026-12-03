@@ -517,3 +517,129 @@ msgstr "Questions?"
 
 msgid "plugins.generic.ompCollectionManager.volumePage.fileNotFound"
 msgstr "This file is not available."
+
+msgid "plugins.generic.ompCollectionManager.volumeTabs.board"
+msgstr "Chapters"
+
+msgid "plugins.generic.ompCollectionManager.volumeTabs.page"
+msgstr "Volume page"
+
+msgid "plugins.generic.ompCollectionManager.volumeTabs.settings"
+msgstr "Settings"
+
+msgid "plugins.generic.ompCollectionManager.volumeTabs.previewNote"
+msgstr "This is the volume page as chapter authors see it. Each author also sees a box with their own chapter at the top."
+
+msgid "plugins.generic.ompCollectionManager.settings.section.book"
+msgstr "From the book"
+
+msgid "plugins.generic.ompCollectionManager.settings.section.timeline"
+msgstr "Timeline"
+
+msgid "plugins.generic.ompCollectionManager.settings.section.guidelines"
+msgstr "Author guidelines"
+
+msgid "plugins.generic.ompCollectionManager.settings.section.files"
+msgstr "Downloads"
+
+msgid "plugins.generic.ompCollectionManager.settings.section.announcement"
+msgstr "Announcement"
+
+msgid "plugins.generic.ompCollectionManager.settings.section.visibility"
+msgstr "Visibility"
+
+msgid "plugins.generic.ompCollectionManager.settings.saved"
+msgstr "Saved."
+
+msgid "plugins.generic.ompCollectionManager.settings.up"
+msgstr "Move up"
+
+msgid "plugins.generic.ompCollectionManager.settings.down"
+msgstr "Move down"
+
+msgid "plugins.generic.ompCollectionManager.settings.remove"
+msgstr "Remove"
+
+msgid "plugins.generic.ompCollectionManager.settings.book.intro"
+msgstr "These details come from the book submission and are shown on the volume page as they are. Change them in the book workflow."
+
+msgid "plugins.generic.ompCollectionManager.settings.book.title"
+msgstr "Title"
+
+msgid "plugins.generic.ompCollectionManager.settings.book.series"
+msgstr "Series"
+
+msgid "plugins.generic.ompCollectionManager.settings.book.keywords"
+msgstr "Keywords"
+
+msgid "plugins.generic.ompCollectionManager.settings.book.edit"
+msgstr "Edit in the book workflow"
+
+msgid "plugins.generic.ompCollectionManager.settings.timeline.intro"
+msgstr "Milestones shown to the authors. One of them can be the chapter deadline: it sets the deadline of the chapters that follow the volume deadline and is the date reminders refer to."
+
+msgid "plugins.generic.ompCollectionManager.settings.timeline.date"
+msgstr "Date"
+
+msgid "plugins.generic.ompCollectionManager.settings.timeline.label"
+msgstr "Milestone"
+
+msgid "plugins.generic.ompCollectionManager.settings.timeline.chapterDeadline"
+msgstr "Chapter deadline"
+
+msgid "plugins.generic.ompCollectionManager.settings.timeline.none"
+msgstr "none"
+
+msgid "plugins.generic.ompCollectionManager.settings.timeline.add"
+msgstr "Add milestone"
+
+msgid "plugins.generic.ompCollectionManager.settings.timeline.defaultLabel"
+msgstr "Chapter deadline"
+
+msgid "plugins.generic.ompCollectionManager.settings.timeline.dateHelp"
+msgstr "Enter a date as YYYY-MM-DD, or a text such as \"Autumn 2027\". The chapter deadline needs a date."
+
+msgid "plugins.generic.ompCollectionManager.settings.timeline.moveChapters"
+msgstr "Also move the deadline of chapters that follow the volume deadline ({$follow} chapters; {$own} with a deadline of their own keep it)"
+
+msgid "plugins.generic.ompCollectionManager.settings.timeline.moved"
+msgstr "{$number} chapter deadlines were moved."
+
+msgid "plugins.generic.ompCollectionManager.settings.timeline.error.label"
+msgstr "Every milestone needs a name."
+
+msgid "plugins.generic.ompCollectionManager.settings.timeline.error.date"
+msgstr "One of the dates does not exist. Use YYYY-MM-DD."
+
+msgid "plugins.generic.ompCollectionManager.settings.timeline.error.deadlineDate"
+msgstr "The chapter deadline needs a real date (YYYY-MM-DD)."
+
+msgid "plugins.generic.ompCollectionManager.settings.timeline.error.twoDeadlines"
+msgstr "Only one milestone can be the chapter deadline."
+
+msgid "plugins.generic.ompCollectionManager.settings.guidelines.otherStyle"
+msgstr "Other (describe in the notes)"
+
+msgid "plugins.generic.ompCollectionManager.settings.guidelines.citationHelp"
+msgstr "A style from the list adds a link to its file for Zotero and other reference managers."
+
+msgid "plugins.generic.ompCollectionManager.settings.guidelines.citationNotes"
+msgstr "Citation notes"
+
+msgid "plugins.generic.ompCollectionManager.settings.guidelines.contact"
+msgstr "Contact for questions"
+
+msgid "plugins.generic.ompCollectionManager.settings.guidelines.contactHelp"
+msgstr "If it contains an email address, \"Message the editors\" writes to it for chapters that have not been submitted yet."
+
+msgid "plugins.generic.ompCollectionManager.settings.visibility.progress"
+msgstr "Show the authors how many chapters are in each stage (no names)"
+
+msgid "plugins.generic.ompCollectionManager.settings.visibility.toc"
+msgstr "Show the table of contents (chapter titles)"
+
+msgid "plugins.generic.ompCollectionManager.settings.visibility.tocAuthors"
+msgstr "Show the author names in the table of contents"
+
+msgid "plugins.generic.ompCollectionManager.settings.visibility.invited"
+msgstr "Invited authors can always open the volume page through their personal link, also before they create an account."

@@ -135,9 +135,13 @@ class VolumePageHandler extends Handler
     protected function display($request, string $template, array $vars)
     {
         $templateMgr = TemplateManager::getManager($request);
+        $templateMgr->addStyleSheet(
+            'ompCollectionManagerVolume',
+            $request->getBaseUrl() . '/' . $this->plugin->getPluginPath() . '/css/volume.css',
+            ['contexts' => 'frontend']
+        );
         $templateMgr->assign(array_merge([
             'ocmStyles' => $this->plugin->getTemplateResource('ocmStyles.tpl'),
-            'volumeStyles' => $this->plugin->getTemplateResource('volumeStyles.tpl'),
             'volumeContent' => $this->plugin->getTemplateResource('volumeContent.tpl'),
         ], $vars));
 
