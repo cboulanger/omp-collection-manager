@@ -619,6 +619,12 @@ msgstr "Eines der Daten existiert nicht. Verwenden Sie JJJJ-MM-TT."
 msgid "plugins.generic.ompCollectionManager.settings.timeline.error.deadlineDate"
 msgstr "Der Abgabetermin braucht ein echtes Datum (JJJJ-MM-TT)."
 
+msgid "plugins.generic.ompCollectionManager.settings.timeline.error.labelLength"
+msgstr "Ein Termin darf höchstens 255 Zeichen lang sein."
+
+msgid "plugins.generic.ompCollectionManager.settings.timeline.error.dateLength"
+msgstr "Ein Datum als Text darf höchstens 64 Zeichen lang sein, zum Beispiel „Herbst 2027“."
+
 msgid "plugins.generic.ompCollectionManager.settings.timeline.error.twoDeadlines"
 msgstr "Nur ein Termin kann der Abgabetermin sein."
 

@@ -198,6 +198,13 @@ class VolumeSettingsHandler extends Handler
         $action = (string) $request->getUserVar('action');
         $ids = array_map(fn ($row) => (int) $row->volume_file_id, $files->forBook($bookId));
 
+        // Enter in a text field submits the form's hidden default button:
+        // upload when a new file or label was entered, otherwise save the labels.
+        if ($action === 'default') {
+            $newFile = ($_FILES['volumeFile']['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_NO_FILE;
+            $action = $newFile || trim((string) $request->getUserVar('label')) !== '' ? 'upload' : 'labels';
+        }
+
         if ($action === 'upload') {
             $label = trim((string) $request->getUserVar('label'));
             if ($label === '') {

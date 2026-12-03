@@ -5,6 +5,8 @@
 	{csrf}
 	<input type="hidden" name="bookId" value="{$bookId|escape}">
 	<input type="hidden" name="section" value="files">
+	{* First submit button: the one Enter in a text field triggers. *}
+	<button type="submit" class="ocm-default" name="action" value="default" tabindex="-1" aria-hidden="true">{translate key="common.save"}</button>
 	{if $fileRows}
 		<table class="ocm-ms">
 			<tr>
@@ -15,7 +17,7 @@
 			</tr>
 			{foreach from=$fileRows item=file name=files}
 				<tr>
-					<td><input class="ocm-in" name="labels[{$file.id}]" value="{$file.label|escape}" aria-label="{translate key="plugins.generic.ompCollectionManager.settings.files.label"}"></td>
+					<td><input class="ocm-in" name="labels[{$file.id}]" maxlength="255" value="{$file.label|escape}" aria-label="{translate key="plugins.generic.ompCollectionManager.settings.files.label"}"></td>
 					<td><a href="{$file.url|escape}">{$file.name|escape}</a><br><span class="ocm-note">{$file.date|escape}</span></td>
 					<td><input type="file" name="replace{$file.id}" accept="{$fileExtensions|escape}" aria-label="{translate key="plugins.generic.ompCollectionManager.settings.files.replace"}"> <button type="submit" class="ocm-icon" name="action" value="replace-{$file.id}">{translate key="plugins.generic.ompCollectionManager.settings.files.replace"}</button></td>
 					<td class="c">
@@ -31,7 +33,7 @@
 
 	<h3>{translate key="plugins.generic.ompCollectionManager.settings.files.add"}</h3>
 	<div class="ocm-two">
-		<div class="ocm-field"><label for="f-label">{translate key="plugins.generic.ompCollectionManager.settings.files.label"}</label><input class="ocm-in" id="f-label" name="label" placeholder="{translate key="plugins.generic.ompCollectionManager.settings.files.labelExample"}"></div>
+		<div class="ocm-field"><label for="f-label">{translate key="plugins.generic.ompCollectionManager.settings.files.label"}</label><input class="ocm-in" id="f-label" name="label" maxlength="255" placeholder="{translate key="plugins.generic.ompCollectionManager.settings.files.labelExample"}"></div>
 		<div class="ocm-field"><label for="f-file">{translate key="plugins.generic.ompCollectionManager.settings.files.file"}</label><input type="file" id="f-file" name="volumeFile" accept="{$fileExtensions|escape}"></div>
 	</div>
 	<div class="ocm-foot"><button type="submit" class="ocm-btn pri" name="action" value="upload">{translate key="plugins.generic.ompCollectionManager.settings.files.upload"}</button></div>

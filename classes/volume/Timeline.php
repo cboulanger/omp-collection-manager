@@ -20,7 +20,11 @@ class Timeline
     public const STATE_NOW = 'now';
     public const STATE_NONE = 'none';
 
-    private const ERROR = 'plugins.generic.ompCollectionManager.settings.timeline.error.';
+    /** Column sizes of ocm_volume_milestones.label and .date_text. */
+    public const LABEL_MAX = 255;
+    public const DATE_TEXT_MAX = 64;
+
+    private const ERROR ='plugins.generic.ompCollectionManager.settings.timeline.error.';
 
     /**
      * Milestones dated before today are done; the first one dated today or
@@ -73,6 +77,12 @@ class Timeline
         foreach ($milestones as $milestone) {
             if (trim($milestone->label) === '') {
                 return self::ERROR . 'label';
+            }
+            if (mb_strlen($milestone->label) > self::LABEL_MAX) {
+                return self::ERROR . 'labelLength';
+            }
+            if ($milestone->dateText !== null && mb_strlen($milestone->dateText) > self::DATE_TEXT_MAX) {
+                return self::ERROR . 'dateLength';
             }
             if ($milestone->date !== null && !self::isDate($milestone->date)) {
                 return self::ERROR . 'date';

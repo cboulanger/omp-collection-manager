@@ -90,6 +90,24 @@ class TimelineTest extends TestCase
         );
     }
 
+    public function testOverlongLabelIsRejected(): void
+    {
+        $this->assertSame(
+            'plugins.generic.ompCollectionManager.settings.timeline.error.labelLength',
+            Timeline::validate([$this->milestone(0, '2027-01-16', null, false, str_repeat('ä', 256))])
+        );
+        $this->assertNull(Timeline::validate([$this->milestone(0, '2027-01-16', null, false, str_repeat('ä', 255))]));
+    }
+
+    public function testOverlongDateTextIsRejected(): void
+    {
+        $this->assertSame(
+            'plugins.generic.ompCollectionManager.settings.timeline.error.dateLength',
+            Timeline::validate([$this->milestone(0, null, str_repeat('ü', 65))])
+        );
+        $this->assertNull(Timeline::validate([$this->milestone(0, null, str_repeat('ü', 64))]));
+    }
+
     public function testParseDateInput(): void
     {
         $this->assertSame(['2027-01-16', null], Timeline::parseDateInput('2027-01-16'));

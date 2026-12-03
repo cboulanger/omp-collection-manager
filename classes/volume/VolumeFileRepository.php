@@ -37,6 +37,15 @@ class VolumeFileRepository
         return DB::table(self::TABLE)->where('volume_file_id', $volumeFileId)->first();
     }
 
+    /** Size of the label and original_name columns, in characters. */
+    public const TEXT_MAX = 255;
+
+    /** Trims a label or file name and cuts it to the column size. */
+    public static function clip(string $value): string
+    {
+        return mb_substr(trim($value), 0, self::TEXT_MAX);
+    }
+
     public function add(int $bookId, int $fileId, string $label, string $originalName, int $userId): int
     {
         $seq = (int) DB::table(self::TABLE)->where('submission_id', $bookId)->max('seq');
@@ -44,8 +53,8 @@ class VolumeFileRepository
         return (int) DB::table(self::TABLE)->insertGetId([
             'submission_id' => $bookId,
             'file_id' => $fileId,
-            'label' => $label,
-            'original_name' => $originalName,
+            'label' => self::clip($label),
+            'original_name' => self::clip($originalName),
             'seq' => $seq + 1,
             'date_uploaded' => Core::getCurrentDate(),
             'uploaded_by' => $userId,
@@ -55,6 +64,9 @@ class VolumeFileRepository
     /** @param array<string, mixed> $fields column => value */
     public function update(int $volumeFileId, array $fields): void
     {
+        foreach (array_intersect_key($fields, ['label' => 1, 'original_name' => 1]) as $name => $value) {
+            $fields[$name] = self::clip((string) $value);
+        }
         DB::table(self::TABLE)->where('volume_file_id', $volumeFileId)->update($fields);
     }
 

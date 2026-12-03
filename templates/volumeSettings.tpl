@@ -42,6 +42,8 @@
 					{csrf}
 					<input type="hidden" name="bookId" value="{$bookId|escape}">
 					<input type="hidden" name="section" value="timeline">
+					{* First submit button: the one Enter in a text field triggers. *}
+					<button type="submit" class="ocm-default" name="action" value="save" tabindex="-1" aria-hidden="true">{translate key="common.save"}</button>
 					<table class="ocm-ms">
 						<tr>
 							<th>{translate key="plugins.generic.ompCollectionManager.settings.timeline.date"}</th>
@@ -51,8 +53,8 @@
 						</tr>
 						{foreach from=$milestones item=milestone key=i name=ms}
 							<tr>
-								<td><input class="ocm-in" style="width:150px" name="milestones[{$i}][date]" value="{$milestone.date|escape}" placeholder="YYYY-MM-DD" aria-label="{translate key="plugins.generic.ompCollectionManager.settings.timeline.date"}"></td>
-								<td><input class="ocm-in" name="milestones[{$i}][label]" value="{$milestone.label|escape}" aria-label="{translate key="plugins.generic.ompCollectionManager.settings.timeline.label"}"></td>
+								<td><input class="ocm-in" style="width:150px" name="milestones[{$i}][date]" maxlength="64" value="{$milestone.date|escape}" placeholder="YYYY-MM-DD" aria-label="{translate key="plugins.generic.ompCollectionManager.settings.timeline.date"}"></td>
+								<td><input class="ocm-in" name="milestones[{$i}][label]" maxlength="255" value="{$milestone.label|escape}" aria-label="{translate key="plugins.generic.ompCollectionManager.settings.timeline.label"}"></td>
 								<td class="c"><input type="radio" name="chapterDeadline" value="{$i}"{if $milestone.isChapterDeadline} checked{/if} aria-label="{translate key="plugins.generic.ompCollectionManager.settings.timeline.chapterDeadline"}"></td>
 								<td class="c">
 									<button type="submit" class="ocm-icon" name="action" value="up-{$i}"{if $smarty.foreach.ms.first} disabled{/if} title="{translate key="plugins.generic.ompCollectionManager.settings.up"}">↑</button>

@@ -177,13 +177,14 @@ class OmpCollectionManagerPlugin extends GenericPlugin
         (new OcmSchemaMigration())->up();
         if ($installed < 3) {
             // Email templates are installed with the plugin; templates added
-            // in a later version have to be installed on upgrade.
-            Repo::emailTemplate()->dao->installEmailTemplates(
-                $this->getInstallEmailTemplatesFile(),
-                [],
-                'OCM_VOLUME_ANNOUNCEMENT',
-                true
-            );
+            // or changed in a later version have to be installed on upgrade.
+            // Reinstalling replaces only the default text: a press's own
+            // version of a template is stored separately and stays.
+            $dao = Repo::emailTemplate()->dao;
+            $file = $this->getInstallEmailTemplatesFile();
+            $dao->installEmailTemplates($file, [], 'OCM_VOLUME_ANNOUNCEMENT', true);
+            // The invitation now links to the volume page.
+            $dao->installEmailTemplates($file, [], 'OCM_CHAPTER_INVITATION', false);
         }
     }
 

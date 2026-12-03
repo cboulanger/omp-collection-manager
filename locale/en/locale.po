@@ -620,6 +620,12 @@ msgstr "One of the dates does not exist. Use YYYY-MM-DD."
 msgid "plugins.generic.ompCollectionManager.settings.timeline.error.deadlineDate"
 msgstr "The chapter deadline needs a real date (YYYY-MM-DD)."
 
+msgid "plugins.generic.ompCollectionManager.settings.timeline.error.labelLength"
+msgstr "A milestone name can have at most 255 characters."
+
+msgid "plugins.generic.ompCollectionManager.settings.timeline.error.dateLength"
+msgstr "A date given as text can have at most 64 characters, for example \"Autumn 2027\"."
+
 msgid "plugins.generic.ompCollectionManager.settings.timeline.error.twoDeadlines"
 msgstr "Only one milestone can be the chapter deadline."
 
