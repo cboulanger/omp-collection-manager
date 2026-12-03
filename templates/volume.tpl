@@ -32,6 +32,8 @@
 		</div>
 	</div>
 
+	{include file=$volumeTabs}
+
 	{if $rolledUp}<div class="ocm-notice">{translate key="plugins.generic.ompCollectionManager.board.rolledUp" number=$rolledUp}</div>
 	{elseif $isRolledUp}<div class="ocm-notice">{translate key="plugins.generic.ompCollectionManager.board.complete"}</div>{/if}
 

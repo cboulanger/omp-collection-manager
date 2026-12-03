@@ -13,6 +13,10 @@
 
 namespace APP\plugins\generic\ompCollectionManager\classes;
 
+use APP\plugins\generic\ompCollectionManager\classes\volume\AnnouncementRepository;
+use APP\plugins\generic\ompCollectionManager\classes\volume\MilestoneRepository;
+use APP\plugins\generic\ompCollectionManager\classes\volume\VolumeFileRepository;
+use APP\plugins\generic\ompCollectionManager\classes\volume\VolumeSettingsRepository;
 use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
 use PKP\core\Core;
@@ -152,7 +156,17 @@ class ProposalRepository
 
     public function delete(int $proposalId): void
     {
-        DB::transaction(function () use ($proposalId) {
+        $bookId = (int) DB::table(self::PROPOSALS)->where('proposal_id', $proposalId)->value('submission_id');
+        if ($bookId) {
+            // Files live outside the transaction's reach; remove them first.
+            (new VolumeFileRepository())->deleteForBook($bookId);
+        }
+        DB::transaction(function () use ($proposalId, $bookId) {
+            if ($bookId) {
+                (new VolumeSettingsRepository())->deleteForBook($bookId);
+                (new MilestoneRepository())->deleteForBook($bookId);
+                (new AnnouncementRepository())->deleteForBook($bookId);
+            }
             DB::table(self::CHAPTERS)->where('proposal_id', $proposalId)->delete();
             DB::table(self::PROPOSALS)->where('proposal_id', $proposalId)->delete();
         });

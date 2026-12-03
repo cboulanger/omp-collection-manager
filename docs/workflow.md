@@ -17,12 +17,51 @@ in `ocm_*` tables keyed by `submission_id` / `chapter_id`.
 | Press manager / site admin | `POST /{press}/ompCollectionManager/accept` | `ProposalHandler::accept()` |
 | Press manager / site admin | `POST /{press}/ompCollectionManager/send` | `ProposalHandler::send()` |
 | Chapter author | `/{press}/ompCollectionManager/chapter/{linkKey}` | `ChapterHandler::chapter()` |
+| Chapter author (also before registering) | `/{press}/ompCollectionManager/about/{linkKey}` | `VolumePageHandler::about()` |
+| Chapter author | `/{press}/ompCollectionManager/volumeFile/key/{linkKey}/{id}`, `volumeCalendar/{linkKey}` | `VolumePageHandler` |
+| Volume editor / press manager | `/{press}/ompCollectionManager/volume/{bookId}` (chapters board) | `VolumeHandler::volume()` |
+| Volume editor / press manager | `/{press}/ompCollectionManager/volumePage/{bookId}`, `volumeSettings/{bookId}`, `POST saveVolumeSettings`, `volumeFile/book/{bookId}/{id}` | `VolumeSettingsHandler`, `VolumePageHandler::volumeFile()` |
 
 Routing happens in `OmpCollectionManagerPlugin::loadPageHandler()`: the
-`LoadHandler` hook maps the page `ompCollectionManager` to `ProposalHandler` for
-the ops `proposals`, `accept` and `send`, and to `ChapterHandler` for everything
-else. Both handlers require a context (`ContextRequiredPolicy`); the proposal
-ops additionally check for `ROLE_ID_MANAGER` / `ROLE_ID_SITE_ADMIN`.
+`LoadHandler` hook maps the page `ompCollectionManager` to `ProposalHandler`,
+`VolumeHandler`, `VolumePageHandler` or `VolumeSettingsHandler` by their `OPS`
+constants, and to `ChapterHandler` for everything else. All handlers require a
+context (`ContextRequiredPolicy`); the proposal ops additionally check for
+`ROLE_ID_MANAGER` / `ROLE_ID_SITE_ADMIN`.
+
+### Volume page access
+
+`classes/volume/VolumeAccess.php` holds both rules:
+
+- `manageable()`: the board, the Volume page and Settings tabs and the
+  `volumeFile/book/…` downloads are for the book's volume editors and press
+  managers, in the phases `collection` and `complete`.
+- `byLinkKey()`: `about/{linkKey}`, `volumeFile/key/…` and `volumeCalendar/…`
+  resolve a chapter link. An unregistered link key is enough (these ops are
+  exempt from "restrict site access", like the chapter link); a registered
+  one needs the login of that user. Links of chapters in the Closed column
+  get the closed message. Unlike the chapter link, reading the volume page
+  does not mark the invitation as opened.
+
+A download is served only if the file belongs to the book the link or ID
+resolved to.
+
+### Volume deadline
+
+The timeline milestone marked as chapter deadline is written through to
+`ocm_proposals.deadline_default` (`DeadlineMover`), so the materializer,
+`VolumeAdopter` and the board keep reading that column. When the editor asks
+to move chapters, every chapter that is open, before delivery (no chapter
+submission) and *follows* the old volume deadline gets the new date and its
+`reminder_sent` cleared. A chapter follows the volume deadline when its own
+deadline is empty or equal to the old `deadline_default`
+(`DeadlineFollow::follows()`); there is no flag. The timeline and the moved
+deadlines are saved in one transaction.
+
+On an author's volume page and calendar, `Timeline::personal()` shows the
+chapter's own deadline where it differs from the volume's: it replaces the
+date of the chapter-deadline milestone or, if none is marked, is inserted in
+date order.
 
 ## End-to-end pipeline
 
@@ -314,6 +353,11 @@ erDiagram
     ocm_chapter_users }o--o| users : "user_id after registration"
     ocm_proposals ||--o{ ocm_email_log : "submission_id"
     submission_chapters ||--o{ ocm_email_log : "chapter_id"
+    submissions ||--o{ ocm_volume_settings : "submission_id"
+    submissions ||--o{ ocm_volume_milestones : "submission_id"
+    submissions ||--o{ ocm_volume_files : "submission_id"
+    submissions ||--o{ ocm_volume_announcements : "submission_id"
+    ocm_volume_files }o--|| files : "file_id"
 
     ocm_proposals {
         bigint proposal_id PK
@@ -384,7 +428,49 @@ erDiagram
         datetime date_rolled_up
         bigint rolled_up_file_id
     }
+
+    ocm_volume_settings {
+        bigint submission_id PK
+        string setting_name PK
+        mediumtext setting_value
+    }
+
+    ocm_volume_milestones {
+        bigint milestone_id PK
+        bigint submission_id
+        int seq
+        string label
+        date date
+        string date_text "shown when date is null"
+        boolean is_chapter_deadline
+    }
+
+    ocm_volume_files {
+        bigint volume_file_id PK
+        bigint submission_id
+        bigint file_id FK
+        string label
+        string original_name
+        int seq
+        datetime date_uploaded
+        bigint uploaded_by
+    }
+
+    ocm_volume_announcements {
+        bigint announcement_id PK
+        bigint submission_id
+        text body
+        datetime date_posted
+        bigint posted_by
+        boolean emailed
+    }
 ```
+
+The `ocm_volume_*` tables (schema version 3) belong to the volume page.
+`ProposalRepository::delete()` removes them together with the proposal, and
+the stored files with them. Volume files are core `files` rows stored in the
+book's directory, `presses/{contextId}/monographs/{bookId}/volume/`. Setting names in `ocm_volume_settings` are listed
+in `VolumeSettingsRepository::KEYS`; an empty value has no row.
 
 A chapter submission is an ordinary OMP submission (work type authored work,
 title = chapter title, subtitle "Chapter n of …"). Core review rounds,
@@ -403,7 +489,7 @@ book, and are not assigned to chapter submissions.
 
 | Step | State | Where |
 | --- | --- | --- |
-| Schema and plugin settings | done | `OcmSchemaMigration.php` (version 2) |
+| Schema and plugin settings | done | `OcmSchemaMigration.php` (version 3) |
 | Proposal / proposed chapter persistence | done | `ProposalRepository.php` |
 | Proposal phase state machine | done | `Phase.php` |
 | Accepting and declining a proposal | done | `ProposalWorkflow.php`, `ProposalHandler.php` |
@@ -416,6 +502,7 @@ book, and are not assigned to chapter submissions.
 | Chapters board | done | `VolumeHandler.php`, `volume.tpl` |
 | Email rules on core mail | done | `ChapterEmailPolicy.php` |
 | Roll-up into the book | done | `ChapterRollUp.php` |
+| Volume page and volume settings (timeline, guidelines, downloads, announcements) | done | `classes/volume/`, `VolumePageHandler.php`, `VolumeSettingsHandler.php` |
 | Proposal submission wizard | open | — |
 | Reminder scheduled task | open | `ChapterStateRepository::getDueReminders()` is ready |
 | Editor settings and notifications | open | — |

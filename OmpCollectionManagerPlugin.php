@@ -16,13 +16,17 @@
 namespace APP\plugins\generic\ompCollectionManager;
 
 use APP\core\Application;
+use APP\facades\Repo;
 use APP\plugins\generic\ompCollectionManager\classes\BackendMenu;
 use APP\plugins\generic\ompCollectionManager\classes\ChapterEmailPolicy;
 use APP\plugins\generic\ompCollectionManager\classes\ChapterSubmissionRepository;
 use APP\plugins\generic\ompCollectionManager\mailables\ChapterInvitation;
+use APP\plugins\generic\ompCollectionManager\mailables\VolumeAnnouncement;
 use APP\plugins\generic\ompCollectionManager\pages\ChapterHandler;
 use APP\plugins\generic\ompCollectionManager\pages\ProposalHandler;
 use APP\plugins\generic\ompCollectionManager\pages\VolumeHandler;
+use APP\plugins\generic\ompCollectionManager\pages\VolumePageHandler;
+use APP\plugins\generic\ompCollectionManager\pages\VolumeSettingsHandler;
 use APP\template\TemplateManager;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
@@ -60,6 +64,7 @@ class OmpCollectionManagerPlugin extends GenericPlugin
     public function registerMailable(string $hookName, array $args): bool
     {
         $args[0]->push(ChapterInvitation::class);
+        $args[0]->push(VolumeAnnouncement::class);
 
         return false;
     }
@@ -169,14 +174,27 @@ class OmpCollectionManagerPlugin extends GenericPlugin
         if ($installed >= OcmSchemaMigration::SCHEMA_VERSION || !$this->getCurrentVersion()) {
             return;
         }
+        // Templates first: up() records the new schema version, and a failed
+        // template install must be retried on the next request.
+        if ($installed < 3) {
+            // Email templates are installed with the plugin; templates added
+            // or changed in a later version have to be installed on upgrade.
+            // Reinstalling replaces only the default text: a press's own
+            // version of a template is stored separately and stays.
+            $dao = Repo::emailTemplate()->dao;
+            $file = $this->getInstallEmailTemplatesFile();
+            $dao->installEmailTemplates($file, [], 'OCM_VOLUME_ANNOUNCEMENT', true);
+            // The invitation now links to the volume page.
+            $dao->installEmailTemplates($file, [], 'OCM_CHAPTER_INVITATION', false);
+        }
         (new OcmSchemaMigration())->up();
     }
 
     /**
      * A press can require a login for the whole site ("restrict site
      * access"). Invited chapter authors have no account yet, so the
-     * one-click link (account setup) and declining from it must stay
-     * reachable. Both are gated by the secret link key; every other
+     * one-click link (account setup), declining from it and the volume
+     * page with its downloads must stay reachable. Both are gated by the secret link key; every other
      * plugin page still requires a login.
      */
     public function exemptChapterLinks(string $hookName, array $args): bool
@@ -185,7 +203,7 @@ class OmpCollectionManagerPlugin extends GenericPlugin
         $router = $request->getRouter();
         if ($router instanceof \PKP\core\PKPPageRouter
             && $router->getRequestedPage($request) === self::PAGE
-            && in_array($router->getRequestedOp($request), ChapterHandler::LOGIN_EXEMPT_OPS, true)) {
+            && in_array($router->getRequestedOp($request), [...ChapterHandler::LOGIN_EXEMPT_OPS, ...VolumePageHandler::LOGIN_EXEMPT_OPS], true)) {
             // Called as Hook::call(..., [[&$exemptions]]): the list is $args[0][0].
             $args[0][0][] = self::PAGE;
         }
@@ -202,6 +220,8 @@ class OmpCollectionManagerPlugin extends GenericPlugin
         $args[3] = match (true) {
             in_array($op, ProposalHandler::OPS, true) => new ProposalHandler($this),
             in_array($op, VolumeHandler::OPS, true) => new VolumeHandler($this),
+            in_array($op, VolumePageHandler::OPS, true) => new VolumePageHandler($this),
+            in_array($op, VolumeSettingsHandler::OPS, true) => new VolumeSettingsHandler($this),
             default => new ChapterHandler($this),
         };
 

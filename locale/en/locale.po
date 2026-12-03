@@ -55,6 +55,12 @@ msgstr "Chapter invitation"
 msgid "mailable.ocmChapterInvitation.description"
 msgstr "Invites a chapter author to submit a chapter, with a one-click link to their chapter page."
 
+msgid "mailable.ocmVolumeAnnouncement.name"
+msgstr "Volume announcement"
+
+msgid "mailable.ocmVolumeAnnouncement.description"
+msgstr "Sends an announcement of the volume editors to the chapter authors who have already been invited, with a link to the volume page."
+
 msgid "plugins.generic.ompCollectionManager.proposals.title"
 msgstr "Proposals"
 
@@ -394,3 +400,327 @@ msgstr "Edited volumes"
 
 msgid "plugins.generic.ompCollectionManager.menu.proposals"
 msgstr "Proposals"
+
+msgid "plugins.generic.ompCollectionManager.volumePage.link"
+msgstr "About this volume"
+
+msgid "plugins.generic.ompCollectionManager.volumePage.linkBeforeSetup"
+msgstr "Read about the volume before you decide: guidelines, timeline and editors"
+
+msgid "plugins.generic.ompCollectionManager.volumePage.series"
+msgstr "Edited volume · Series: {$series}"
+
+msgid "plugins.generic.ompCollectionManager.volumePage.editedBy"
+msgstr "Edited by"
+
+msgid "plugins.generic.ompCollectionManager.volumePage.yourChapter"
+msgstr "Your chapter"
+
+msgid "plugins.generic.ompCollectionManager.volumePage.daysLeft"
+msgstr "{$days} days left"
+
+msgid "plugins.generic.ompCollectionManager.volumePage.openChapter"
+msgstr "Open my chapter page"
+
+msgid "plugins.generic.ompCollectionManager.volumePage.fromEditors"
+msgstr "From the editors"
+
+msgid "plugins.generic.ompCollectionManager.volumePage.olderAnnouncements"
+msgstr "Earlier announcements ({$number})"
+
+msgid "plugins.generic.ompCollectionManager.volumePage.progress"
+msgstr "Where the volume stands"
+
+msgid "plugins.generic.ompCollectionManager.volumePage.progress.total"
+msgstr "{$number} chapters"
+
+msgid "plugins.generic.ompCollectionManager.volumePage.progress.notStarted"
+msgstr "{$number} not started"
+
+msgid "plugins.generic.ompCollectionManager.volumePage.progress.writing"
+msgstr "{$number} being written or revised"
+
+msgid "plugins.generic.ompCollectionManager.volumePage.progress.review"
+msgstr "{$number} in review"
+
+msgid "plugins.generic.ompCollectionManager.volumePage.progress.accepted"
+msgstr "{$number} accepted"
+
+msgid "plugins.generic.ompCollectionManager.volumePage.timeline"
+msgstr "Timeline"
+
+msgid "plugins.generic.ompCollectionManager.volumePage.youAreHere"
+msgstr "you are here"
+
+msgid "plugins.generic.ompCollectionManager.volumePage.guidelines"
+msgstr "Author guidelines"
+
+msgid "plugins.generic.ompCollectionManager.volumePage.guidelines.length"
+msgstr "Length"
+
+msgid "plugins.generic.ompCollectionManager.volumePage.guidelines.language"
+msgstr "Language"
+
+msgid "plugins.generic.ompCollectionManager.volumePage.guidelines.citationStyle"
+msgstr "Citation style"
+
+msgid "plugins.generic.ompCollectionManager.volumePage.guidelines.abstract"
+msgstr "Abstract & keywords"
+
+msgid "plugins.generic.ompCollectionManager.volumePage.guidelines.fileFormat"
+msgstr "File format"
+
+msgid "plugins.generic.ompCollectionManager.volumePage.guidelines.figures"
+msgstr "Figures"
+
+msgid "plugins.generic.ompCollectionManager.volumePage.guidelines.licence"
+msgstr "Licence"
+
+msgid "plugins.generic.ompCollectionManager.volumePage.guidelines.review"
+msgstr "Review"
+
+msgid "plugins.generic.ompCollectionManager.volumePage.cslLink"
+msgstr "Citation style for Zotero and other reference managers (CSL)"
+
+msgid "plugins.generic.ompCollectionManager.volumePage.houseStyle"
+msgstr "House style notes"
+
+msgid "plugins.generic.ompCollectionManager.volumePage.about"
+msgstr "About the volume"
+
+msgid "plugins.generic.ompCollectionManager.volumePage.abstract"
+msgstr "Abstract"
+
+msgid "plugins.generic.ompCollectionManager.volumePage.concept"
+msgstr "Concept"
+
+msgid "plugins.generic.ompCollectionManager.volumePage.toc"
+msgstr "Table of contents"
+
+msgid "plugins.generic.ompCollectionManager.volumePage.editors"
+msgstr "Volume editors"
+
+msgid "plugins.generic.ompCollectionManager.volumePage.message"
+msgstr "Message the editors"
+
+msgid "plugins.generic.ompCollectionManager.volumePage.next"
+msgstr "Next deadline"
+
+msgid "plugins.generic.ompCollectionManager.volumePage.inDays"
+msgstr "in {$days} days"
+
+msgid "plugins.generic.ompCollectionManager.volumePage.today"
+msgstr "today"
+
+msgid "plugins.generic.ompCollectionManager.volumePage.calendar"
+msgstr "Add the timeline to your calendar (.ics)"
+
+msgid "plugins.generic.ompCollectionManager.volumePage.downloads"
+msgstr "Downloads"
+
+msgid "plugins.generic.ompCollectionManager.volumePage.contact"
+msgstr "Questions?"
+
+msgid "plugins.generic.ompCollectionManager.volumePage.fileNotFound"
+msgstr "This file is not available."
+
+msgid "plugins.generic.ompCollectionManager.volumeTabs.board"
+msgstr "Chapters"
+
+msgid "plugins.generic.ompCollectionManager.volumeTabs.page"
+msgstr "Volume page"
+
+msgid "plugins.generic.ompCollectionManager.volumeTabs.settings"
+msgstr "Settings"
+
+msgid "plugins.generic.ompCollectionManager.volumeTabs.previewNote"
+msgstr "This is the volume page as chapter authors see it. Each author also sees a box with their own chapter at the top."
+
+msgid "plugins.generic.ompCollectionManager.settings.section.book"
+msgstr "From the book"
+
+msgid "plugins.generic.ompCollectionManager.settings.section.timeline"
+msgstr "Timeline"
+
+msgid "plugins.generic.ompCollectionManager.settings.section.guidelines"
+msgstr "Author guidelines"
+
+msgid "plugins.generic.ompCollectionManager.settings.section.files"
+msgstr "Downloads"
+
+msgid "plugins.generic.ompCollectionManager.settings.section.announcement"
+msgstr "Announcement"
+
+msgid "plugins.generic.ompCollectionManager.settings.section.visibility"
+msgstr "Visibility"
+
+msgid "plugins.generic.ompCollectionManager.settings.saved"
+msgstr "Saved."
+
+msgid "plugins.generic.ompCollectionManager.settings.up"
+msgstr "Move up"
+
+msgid "plugins.generic.ompCollectionManager.settings.down"
+msgstr "Move down"
+
+msgid "plugins.generic.ompCollectionManager.settings.remove"
+msgstr "Remove"
+
+msgid "plugins.generic.ompCollectionManager.settings.book.intro"
+msgstr "These details come from the book submission and are shown on the volume page as they are. Change them in the book workflow."
+
+msgid "plugins.generic.ompCollectionManager.settings.book.title"
+msgstr "Title"
+
+msgid "plugins.generic.ompCollectionManager.settings.book.series"
+msgstr "Series"
+
+msgid "plugins.generic.ompCollectionManager.settings.book.keywords"
+msgstr "Keywords"
+
+msgid "plugins.generic.ompCollectionManager.settings.book.edit"
+msgstr "Edit in the book workflow"
+
+msgid "plugins.generic.ompCollectionManager.settings.timeline.intro"
+msgstr "Milestones shown to the authors. One of them can be the chapter deadline: it sets the deadline of the chapters that follow the volume deadline and is the date reminders refer to."
+
+msgid "plugins.generic.ompCollectionManager.settings.timeline.date"
+msgstr "Date"
+
+msgid "plugins.generic.ompCollectionManager.settings.timeline.label"
+msgstr "Milestone"
+
+msgid "plugins.generic.ompCollectionManager.settings.timeline.chapterDeadline"
+msgstr "Chapter deadline"
+
+msgid "plugins.generic.ompCollectionManager.settings.timeline.none"
+msgstr "none"
+
+msgid "plugins.generic.ompCollectionManager.settings.timeline.add"
+msgstr "Add milestone"
+
+msgid "plugins.generic.ompCollectionManager.settings.timeline.defaultLabel"
+msgstr "Chapter deadline"
+
+msgid "plugins.generic.ompCollectionManager.settings.timeline.dateHelp"
+msgstr "Enter a date as YYYY-MM-DD, or a text such as \"Autumn 2027\". The chapter deadline needs a date."
+
+msgid "plugins.generic.ompCollectionManager.settings.timeline.moveChapters"
+msgstr "Also move the deadline of chapters that follow the volume deadline ({$follow} chapters; {$own} with a deadline of their own keep it)"
+
+msgid "plugins.generic.ompCollectionManager.settings.timeline.moved"
+msgstr "{$number} chapter deadlines were moved."
+
+msgid "plugins.generic.ompCollectionManager.settings.timeline.error.label"
+msgstr "Every milestone needs a name."
+
+msgid "plugins.generic.ompCollectionManager.settings.timeline.error.date"
+msgstr "One of the dates does not exist. Use YYYY-MM-DD."
+
+msgid "plugins.generic.ompCollectionManager.settings.timeline.error.deadlineDate"
+msgstr "The chapter deadline needs a real date (YYYY-MM-DD)."
+
+msgid "plugins.generic.ompCollectionManager.settings.timeline.error.labelLength"
+msgstr "A milestone name can have at most 255 characters."
+
+msgid "plugins.generic.ompCollectionManager.settings.timeline.error.dateLength"
+msgstr "A date given as text can have at most 64 characters, for example \"Autumn 2027\"."
+
+msgid "plugins.generic.ompCollectionManager.settings.timeline.error.twoDeadlines"
+msgstr "Only one milestone can be the chapter deadline."
+
+msgid "plugins.generic.ompCollectionManager.settings.guidelines.otherStyle"
+msgstr "Other (describe in the notes)"
+
+msgid "plugins.generic.ompCollectionManager.settings.guidelines.citationHelp"
+msgstr "A style from the list adds a link to its file for Zotero and other reference managers."
+
+msgid "plugins.generic.ompCollectionManager.settings.guidelines.citationNotes"
+msgstr "Citation notes"
+
+msgid "plugins.generic.ompCollectionManager.settings.guidelines.contact"
+msgstr "Contact for questions"
+
+msgid "plugins.generic.ompCollectionManager.settings.guidelines.contactHelp"
+msgstr "If it contains an email address, \"Message the editors\" writes to it for chapters that have not been submitted yet."
+
+msgid "plugins.generic.ompCollectionManager.settings.visibility.progress"
+msgstr "Show the authors how many chapters are in each stage (no names)"
+
+msgid "plugins.generic.ompCollectionManager.settings.visibility.toc"
+msgstr "Show the table of contents (chapter titles)"
+
+msgid "plugins.generic.ompCollectionManager.settings.visibility.tocAuthors"
+msgstr "Show the author names in the table of contents"
+
+msgid "plugins.generic.ompCollectionManager.settings.visibility.invited"
+msgstr "Invited authors can always open the volume page through their personal link, also before they create an account."
+
+msgid "plugins.generic.ompCollectionManager.settings.files.intro"
+msgstr "Files the authors can download from the volume page, such as the Word template, the style sheet or a citation style (.csl)."
+
+msgid "plugins.generic.ompCollectionManager.settings.files.label"
+msgstr "Name shown to authors"
+
+msgid "plugins.generic.ompCollectionManager.settings.files.labelExample"
+msgstr "e.g. Word template"
+
+msgid "plugins.generic.ompCollectionManager.settings.files.file"
+msgstr "File"
+
+msgid "plugins.generic.ompCollectionManager.settings.files.replace"
+msgstr "Replace"
+
+msgid "plugins.generic.ompCollectionManager.settings.files.saveLabels"
+msgstr "Save names"
+
+msgid "plugins.generic.ompCollectionManager.settings.files.add"
+msgstr "Add a file"
+
+msgid "plugins.generic.ompCollectionManager.settings.files.upload"
+msgstr "Upload"
+
+msgid "plugins.generic.ompCollectionManager.settings.files.labelMissing"
+msgstr "Please give the file a name."
+
+msgid "plugins.generic.ompCollectionManager.settings.announcement.body"
+msgstr "Message at the top of the volume page"
+
+msgid "plugins.generic.ompCollectionManager.settings.announcement.help"
+msgstr "Publishing replaces the current announcement; earlier ones stay visible in a collapsed list."
+
+msgid "plugins.generic.ompCollectionManager.settings.announcement.email"
+msgstr "Also email it to the chapter authors ({$number} recipients)"
+
+msgid "plugins.generic.ompCollectionManager.settings.announcement.emailHelp"
+msgstr "Only authors who have already been invited get the email, one message each and without copies to others."
+
+msgid "plugins.generic.ompCollectionManager.settings.announcement.publish"
+msgstr "Publish"
+
+msgid "plugins.generic.ompCollectionManager.settings.announcement.current"
+msgstr "Current announcement"
+
+msgid "plugins.generic.ompCollectionManager.settings.announcement.empty"
+msgstr "The announcement is empty."
+
+msgid "plugins.generic.ompCollectionManager.settings.announcement.sent"
+msgstr "{$number} emails were sent."
+
+msgid "plugins.generic.ompCollectionManager.settings.announcement.suppressed"
+msgstr "Email delivery is switched off for this press: the messages were logged, not sent."
+
+msgid "plugins.generic.ompCollectionManager.volumePage.ownDeadline"
+msgstr "Your chapter deadline"
+
+msgid "plugins.generic.ompCollectionManager.volumePage.yourDate"
+msgstr "your date"
+
+msgid "plugins.generic.ompCollectionManager.volumePage.volumeDate"
+msgstr "volume: {$date}"
+
+msgid "plugins.generic.ompCollectionManager.volumePage.loginRequired"
+msgstr "Your account already exists. Please log in to read the volume page."
+
+msgid "plugins.generic.ompCollectionManager.settings.files.tooLarge"
+msgstr "The file is too large. Files can have at most {$size}."

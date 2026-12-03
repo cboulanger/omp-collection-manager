@@ -22,6 +22,7 @@ class EmailLogRepository
     public const EVENT_REMINDER = 'chapter_reminder';
     public const EVENT_DECLINE = 'chapter_declined';
     public const EVENT_CANCEL = 'chapter_cancelled';
+    public const EVENT_ANNOUNCEMENT = 'volume_announcement';
 
     public function log(
         string $event,
@@ -49,7 +50,7 @@ class EmailLogRepository
         return DB::table('ocm_email_log')
             ->where('event', $event)
             ->where('chapter_id', $chapterId)
-            ->where('recipient', $recipient)
+            ->whereRaw('LOWER(recipient) = ?', [mb_strtolower(trim($recipient))])
             ->where('suppressed', false)
             ->exists();
     }

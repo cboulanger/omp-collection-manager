@@ -22,7 +22,12 @@ dev/omp-dev.sh down    # stop and remove the container
 dev/omp-dev.sh reset   # down, then up (fresh database on the next start)
 dev/omp-dev.sh build   # rebuild the image after editing dev/Containerfile
 dev/omp-dev.sh fixtures # load demo data: chapters in every lifecycle stage
+dev/omp-dev.sh test    # run the unit tests (tests/Unit) in a throwaway container
 ```
+
+To run a second press next to the first, for example from a git worktree,
+give it its own name and port: `OMP_CONTAINER=omp-cm-wt OMP_PORT=8081 dev/omp-dev.sh up`
+(and the same variables for every other command).
 
 Open <http://localhost:8080/index.php/test> (set `OMP_PORT` to change the port).
 

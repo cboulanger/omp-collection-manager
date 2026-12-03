@@ -54,7 +54,8 @@ asks them to sign in first.
 
 | Try it as … | Username | Where to go after signing in |
 | --- | --- | --- |
-| Volume editor | `fxvoled` | In the dashboard menu, **Edited volumes**, then the volume *Rivers, Rights and Rules*. This opens its chapters board. Open a chapter from its card to review it and decide on it. |
+| Volume editor | `fxvoled` | In the dashboard menu, **Edited volumes**, then the volume *Rivers, Rights and Rules*. This opens its chapters board. Open a chapter from its card to review it and decide on it. The **Volume page** and **Settings** tabs show and edit the page the chapter authors read. |
+| Chapter author reading the volume page | `fxch05` | Chapter 5's one-click link, then **About this volume**. |
 | Chapter author, still writing | `fxch05` | Chapter 5's one-click link from the table printed in step 2. Uploading a file on the chapter page sends the chapter to the volume editor. |
 | Chapter author, asked for revisions | `fxch10` | Chapter 10's one-click link. The chapter page shows the shared reviews and the upload for the revised version. |
 | New chapter author without an account | — | Open the one-click link of chapter 1 or 2 from the table in step 2, in a private browser window. |
@@ -133,12 +134,14 @@ GNU GPL v3. See [LICENSE](LICENSE).
 The pipeline is built bottom-up; the parts below run in the development
 environment (`dev/README.md`).
 
-**Data model** (`OcmSchemaMigration`, `SCHEMA_VERSION = 2`): `ocm_proposals`,
+**Data model** (`OcmSchemaMigration`, `SCHEMA_VERSION = 3`): `ocm_proposals`,
 `ocm_proposed_chapters`, `ocm_chapter_users`, `ocm_chapter_state` (the
 contribution track: invited, opened, committed, writing, delivered, declined,
 withdrawn), `ocm_chapter_submissions` (chapter → hidden chapter submission) and
 `ocm_email_log`. Version 2 replaces the chapter-scoped review rounds of
-version 1; see issue #3.
+version 1; see issue #3. Version 3 adds the volume page tables
+`ocm_volume_settings`, `ocm_volume_milestones`, `ocm_volume_files` and
+`ocm_volume_announcements`.
 
 **Domain** (`classes/`): `Phase` state machine (proposal, review, decision,
 declined, collection, complete), `ProposalWorkflow` (accept / decline),
@@ -147,7 +150,9 @@ ordinary OMP submission for the chapter: chapter author as author, the volume
 editors as full editors), `VolumeEditors` (see below), `ChapterReviewStatus` (reads the chapter submission's
 core review round), `VolumeOverview` / `ChapterRow` (both tracks combined) and
 `ChapterRollUp` (copies the newest manuscript of every accepted chapter into
-the book once all chapters are accepted or closed).
+the book once all chapters are accepted or closed). The volume page
+(`classes/volume/`) combines the book's metadata with the editors' timeline,
+guidelines, downloads and announcements.
 
 **Who decides what**: press managers and series editors decide on the
 proposal and on the submitted book; the volume editors take every decision

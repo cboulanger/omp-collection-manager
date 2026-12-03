@@ -55,6 +55,12 @@ msgstr "Einladung zu einem Kapitel"
 msgid "mailable.ocmChapterInvitation.description"
 msgstr "Lädt eine Kapitelautorin oder einen Kapitelautor ein, ein Kapitel einzureichen, mit einem persönlichen Link zur Kapitelseite."
 
+msgid "mailable.ocmVolumeAnnouncement.name"
+msgstr "Mitteilung zum Sammelband"
+
+msgid "mailable.ocmVolumeAnnouncement.description"
+msgstr "Schickt eine Mitteilung der Herausgeber/innen an die bereits eingeladenen Kapitelautor/innen, mit einem Link zur Seite des Bandes."
+
 msgid "plugins.generic.ompCollectionManager.proposals.title"
 msgstr "Exposés"
 
@@ -393,3 +399,327 @@ msgstr "Sammelbände"
 
 msgid "plugins.generic.ompCollectionManager.menu.proposals"
 msgstr "Exposés"
+
+msgid "plugins.generic.ompCollectionManager.volumePage.link"
+msgstr "Über diesen Band"
+
+msgid "plugins.generic.ompCollectionManager.volumePage.linkBeforeSetup"
+msgstr "Lesen Sie mehr über den Band, bevor Sie sich entscheiden: Hinweise, Zeitplan und Herausgeber/innen"
+
+msgid "plugins.generic.ompCollectionManager.volumePage.series"
+msgstr "Sammelband · Reihe: {$series}"
+
+msgid "plugins.generic.ompCollectionManager.volumePage.editedBy"
+msgstr "Herausgegeben von"
+
+msgid "plugins.generic.ompCollectionManager.volumePage.yourChapter"
+msgstr "Ihr Kapitel"
+
+msgid "plugins.generic.ompCollectionManager.volumePage.daysLeft"
+msgstr "noch {$days} Tage"
+
+msgid "plugins.generic.ompCollectionManager.volumePage.openChapter"
+msgstr "Zu meiner Kapitelseite"
+
+msgid "plugins.generic.ompCollectionManager.volumePage.fromEditors"
+msgstr "Von den Herausgeber/innen"
+
+msgid "plugins.generic.ompCollectionManager.volumePage.olderAnnouncements"
+msgstr "Frühere Mitteilungen ({$number})"
+
+msgid "plugins.generic.ompCollectionManager.volumePage.progress"
+msgstr "Stand des Bandes"
+
+msgid "plugins.generic.ompCollectionManager.volumePage.progress.total"
+msgstr "{$number} Kapitel"
+
+msgid "plugins.generic.ompCollectionManager.volumePage.progress.notStarted"
+msgstr "{$number} noch nicht begonnen"
+
+msgid "plugins.generic.ompCollectionManager.volumePage.progress.writing"
+msgstr "{$number} in Arbeit oder Überarbeitung"
+
+msgid "plugins.generic.ompCollectionManager.volumePage.progress.review"
+msgstr "{$number} in Begutachtung"
+
+msgid "plugins.generic.ompCollectionManager.volumePage.progress.accepted"
+msgstr "{$number} angenommen"
+
+msgid "plugins.generic.ompCollectionManager.volumePage.timeline"
+msgstr "Zeitplan"
+
+msgid "plugins.generic.ompCollectionManager.volumePage.youAreHere"
+msgstr "Sie sind hier"
+
+msgid "plugins.generic.ompCollectionManager.volumePage.guidelines"
+msgstr "Hinweise für Autor/innen"
+
+msgid "plugins.generic.ompCollectionManager.volumePage.guidelines.length"
+msgstr "Umfang"
+
+msgid "plugins.generic.ompCollectionManager.volumePage.guidelines.language"
+msgstr "Sprache"
+
+msgid "plugins.generic.ompCollectionManager.volumePage.guidelines.citationStyle"
+msgstr "Zitierstil"
+
+msgid "plugins.generic.ompCollectionManager.volumePage.guidelines.abstract"
+msgstr "Abstract & Schlagwörter"
+
+msgid "plugins.generic.ompCollectionManager.volumePage.guidelines.fileFormat"
+msgstr "Dateiformat"
+
+msgid "plugins.generic.ompCollectionManager.volumePage.guidelines.figures"
+msgstr "Abbildungen"
+
+msgid "plugins.generic.ompCollectionManager.volumePage.guidelines.licence"
+msgstr "Lizenz"
+
+msgid "plugins.generic.ompCollectionManager.volumePage.guidelines.review"
+msgstr "Begutachtung"
+
+msgid "plugins.generic.ompCollectionManager.volumePage.cslLink"
+msgstr "Zitierstil für Zotero und andere Literaturverwaltungen (CSL)"
+
+msgid "plugins.generic.ompCollectionManager.volumePage.houseStyle"
+msgstr "Hinweise zum Hausstil"
+
+msgid "plugins.generic.ompCollectionManager.volumePage.about"
+msgstr "Über den Band"
+
+msgid "plugins.generic.ompCollectionManager.volumePage.abstract"
+msgstr "Abstract"
+
+msgid "plugins.generic.ompCollectionManager.volumePage.concept"
+msgstr "Konzept"
+
+msgid "plugins.generic.ompCollectionManager.volumePage.toc"
+msgstr "Inhaltsverzeichnis"
+
+msgid "plugins.generic.ompCollectionManager.volumePage.editors"
+msgstr "Herausgeber/innen"
+
+msgid "plugins.generic.ompCollectionManager.volumePage.message"
+msgstr "Nachricht an die Herausgeber/innen"
+
+msgid "plugins.generic.ompCollectionManager.volumePage.next"
+msgstr "Nächster Termin"
+
+msgid "plugins.generic.ompCollectionManager.volumePage.inDays"
+msgstr "in {$days} Tagen"
+
+msgid "plugins.generic.ompCollectionManager.volumePage.today"
+msgstr "heute"
+
+msgid "plugins.generic.ompCollectionManager.volumePage.calendar"
+msgstr "Zeitplan in den Kalender übernehmen (.ics)"
+
+msgid "plugins.generic.ompCollectionManager.volumePage.downloads"
+msgstr "Downloads"
+
+msgid "plugins.generic.ompCollectionManager.volumePage.contact"
+msgstr "Fragen?"
+
+msgid "plugins.generic.ompCollectionManager.volumePage.fileNotFound"
+msgstr "Diese Datei ist nicht verfügbar."
+
+msgid "plugins.generic.ompCollectionManager.volumeTabs.board"
+msgstr "Kapitel"
+
+msgid "plugins.generic.ompCollectionManager.volumeTabs.page"
+msgstr "Seite des Bandes"
+
+msgid "plugins.generic.ompCollectionManager.volumeTabs.settings"
+msgstr "Einstellungen"
+
+msgid "plugins.generic.ompCollectionManager.volumeTabs.previewNote"
+msgstr "So sehen die Autor/innen die Seite des Bandes. Zusätzlich sieht jede/r oben einen Kasten mit dem eigenen Kapitel."
+
+msgid "plugins.generic.ompCollectionManager.settings.section.book"
+msgstr "Aus dem Buch"
+
+msgid "plugins.generic.ompCollectionManager.settings.section.timeline"
+msgstr "Zeitplan"
+
+msgid "plugins.generic.ompCollectionManager.settings.section.guidelines"
+msgstr "Hinweise für Autor/innen"
+
+msgid "plugins.generic.ompCollectionManager.settings.section.files"
+msgstr "Downloads"
+
+msgid "plugins.generic.ompCollectionManager.settings.section.announcement"
+msgstr "Mitteilung"
+
+msgid "plugins.generic.ompCollectionManager.settings.section.visibility"
+msgstr "Sichtbarkeit"
+
+msgid "plugins.generic.ompCollectionManager.settings.saved"
+msgstr "Gespeichert."
+
+msgid "plugins.generic.ompCollectionManager.settings.up"
+msgstr "Nach oben"
+
+msgid "plugins.generic.ompCollectionManager.settings.down"
+msgstr "Nach unten"
+
+msgid "plugins.generic.ompCollectionManager.settings.remove"
+msgstr "Entfernen"
+
+msgid "plugins.generic.ompCollectionManager.settings.book.intro"
+msgstr "Diese Angaben stammen aus der Einreichung des Buches und erscheinen unverändert auf der Seite des Bandes. Ändern Sie sie im Workflow des Buches."
+
+msgid "plugins.generic.ompCollectionManager.settings.book.title"
+msgstr "Titel"
+
+msgid "plugins.generic.ompCollectionManager.settings.book.series"
+msgstr "Reihe"
+
+msgid "plugins.generic.ompCollectionManager.settings.book.keywords"
+msgstr "Schlagwörter"
+
+msgid "plugins.generic.ompCollectionManager.settings.book.edit"
+msgstr "Im Workflow des Buches bearbeiten"
+
+msgid "plugins.generic.ompCollectionManager.settings.timeline.intro"
+msgstr "Termine, die die Autor/innen sehen. Einer davon kann der Abgabetermin der Kapitel sein: Er gilt für alle Kapitel, die dem Termin des Bandes folgen, und ist der Termin, auf den sich Erinnerungen beziehen."
+
+msgid "plugins.generic.ompCollectionManager.settings.timeline.date"
+msgstr "Datum"
+
+msgid "plugins.generic.ompCollectionManager.settings.timeline.label"
+msgstr "Termin"
+
+msgid "plugins.generic.ompCollectionManager.settings.timeline.chapterDeadline"
+msgstr "Abgabetermin"
+
+msgid "plugins.generic.ompCollectionManager.settings.timeline.none"
+msgstr "keiner"
+
+msgid "plugins.generic.ompCollectionManager.settings.timeline.add"
+msgstr "Termin hinzufügen"
+
+msgid "plugins.generic.ompCollectionManager.settings.timeline.defaultLabel"
+msgstr "Abgabetermin der Kapitel"
+
+msgid "plugins.generic.ompCollectionManager.settings.timeline.dateHelp"
+msgstr "Geben Sie ein Datum als JJJJ-MM-TT ein oder einen Text wie \"Herbst 2027\". Der Abgabetermin braucht ein Datum."
+
+msgid "plugins.generic.ompCollectionManager.settings.timeline.moveChapters"
+msgstr "Auch den Termin der Kapitel verschieben, die dem Termin des Bandes folgen ({$follow} Kapitel; {$own} mit eigenem Termin behalten ihn)"
+
+msgid "plugins.generic.ompCollectionManager.settings.timeline.moved"
+msgstr "{$number} Kapiteltermine wurden verschoben."
+
+msgid "plugins.generic.ompCollectionManager.settings.timeline.error.label"
+msgstr "Jeder Termin braucht eine Bezeichnung."
+
+msgid "plugins.generic.ompCollectionManager.settings.timeline.error.date"
+msgstr "Eines der Daten existiert nicht. Verwenden Sie JJJJ-MM-TT."
+
+msgid "plugins.generic.ompCollectionManager.settings.timeline.error.deadlineDate"
+msgstr "Der Abgabetermin braucht ein echtes Datum (JJJJ-MM-TT)."
+
+msgid "plugins.generic.ompCollectionManager.settings.timeline.error.labelLength"
+msgstr "Ein Termin darf höchstens 255 Zeichen lang sein."
+
+msgid "plugins.generic.ompCollectionManager.settings.timeline.error.dateLength"
+msgstr "Ein Datum als Text darf höchstens 64 Zeichen lang sein, zum Beispiel „Herbst 2027“."
+
+msgid "plugins.generic.ompCollectionManager.settings.timeline.error.twoDeadlines"
+msgstr "Nur ein Termin kann der Abgabetermin sein."
+
+msgid "plugins.generic.ompCollectionManager.settings.guidelines.otherStyle"
+msgstr "Anderer (in den Hinweisen beschreiben)"
+
+msgid "plugins.generic.ompCollectionManager.settings.guidelines.citationHelp"
+msgstr "Ein Stil aus der Liste fügt einen Link auf die Stildatei für Zotero und andere Literaturverwaltungen hinzu."
+
+msgid "plugins.generic.ompCollectionManager.settings.guidelines.citationNotes"
+msgstr "Hinweise zum Zitieren"
+
+msgid "plugins.generic.ompCollectionManager.settings.guidelines.contact"
+msgstr "Ansprechpartner/in bei Fragen"
+
+msgid "plugins.generic.ompCollectionManager.settings.guidelines.contactHelp"
+msgstr "Enthält das Feld eine E-Mail-Adresse, schreibt \"Nachricht an die Herausgeber/innen\" an diese Adresse, solange ein Kapitel noch nicht eingereicht ist."
+
+msgid "plugins.generic.ompCollectionManager.settings.visibility.progress"
+msgstr "Den Autor/innen zeigen, wie viele Kapitel in welchem Stadium sind (ohne Namen)"
+
+msgid "plugins.generic.ompCollectionManager.settings.visibility.toc"
+msgstr "Das Inhaltsverzeichnis zeigen (Kapiteltitel)"
+
+msgid "plugins.generic.ompCollectionManager.settings.visibility.tocAuthors"
+msgstr "Im Inhaltsverzeichnis die Namen der Autor/innen zeigen"
+
+msgid "plugins.generic.ompCollectionManager.settings.visibility.invited"
+msgstr "Eingeladene Autor/innen können die Seite des Bandes immer über ihren persönlichen Link öffnen, auch bevor sie ein Konto anlegen."
+
+msgid "plugins.generic.ompCollectionManager.settings.files.intro"
+msgstr "Dateien, die die Autor/innen auf der Seite des Bandes herunterladen können, etwa die Word-Vorlage, das Stylesheet oder ein Zitierstil (.csl)."
+
+msgid "plugins.generic.ompCollectionManager.settings.files.label"
+msgstr "Bezeichnung für die Autor/innen"
+
+msgid "plugins.generic.ompCollectionManager.settings.files.labelExample"
+msgstr "z. B. Word-Vorlage"
+
+msgid "plugins.generic.ompCollectionManager.settings.files.file"
+msgstr "Datei"
+
+msgid "plugins.generic.ompCollectionManager.settings.files.replace"
+msgstr "Ersetzen"
+
+msgid "plugins.generic.ompCollectionManager.settings.files.saveLabels"
+msgstr "Bezeichnungen speichern"
+
+msgid "plugins.generic.ompCollectionManager.settings.files.add"
+msgstr "Datei hinzufügen"
+
+msgid "plugins.generic.ompCollectionManager.settings.files.upload"
+msgstr "Hochladen"
+
+msgid "plugins.generic.ompCollectionManager.settings.files.labelMissing"
+msgstr "Bitte geben Sie der Datei eine Bezeichnung."
+
+msgid "plugins.generic.ompCollectionManager.settings.announcement.body"
+msgstr "Mitteilung oben auf der Seite des Bandes"
+
+msgid "plugins.generic.ompCollectionManager.settings.announcement.help"
+msgstr "Eine neue Mitteilung ersetzt die aktuelle; frühere bleiben in einer eingeklappten Liste sichtbar."
+
+msgid "plugins.generic.ompCollectionManager.settings.announcement.email"
+msgstr "Auch per E-Mail an die Kapitelautor/innen schicken ({$number} Empfänger/innen)"
+
+msgid "plugins.generic.ompCollectionManager.settings.announcement.emailHelp"
+msgstr "Die E-Mail erhalten nur bereits eingeladene Autor/innen, jede/r eine eigene Nachricht ohne Kopie an andere."
+
+msgid "plugins.generic.ompCollectionManager.settings.announcement.publish"
+msgstr "Veröffentlichen"
+
+msgid "plugins.generic.ompCollectionManager.settings.announcement.current"
+msgstr "Aktuelle Mitteilung"
+
+msgid "plugins.generic.ompCollectionManager.settings.announcement.empty"
+msgstr "Die Mitteilung ist leer."
+
+msgid "plugins.generic.ompCollectionManager.settings.announcement.sent"
+msgstr "{$number} E-Mails wurden verschickt."
+
+msgid "plugins.generic.ompCollectionManager.settings.announcement.suppressed"
+msgstr "Der E-Mail-Versand ist für diesen Verlag abgeschaltet: Die Nachrichten wurden protokolliert, aber nicht verschickt."
+
+msgid "plugins.generic.ompCollectionManager.volumePage.ownDeadline"
+msgstr "Ihr Abgabetermin"
+
+msgid "plugins.generic.ompCollectionManager.volumePage.yourDate"
+msgstr "Ihr Termin"
+
+msgid "plugins.generic.ompCollectionManager.volumePage.volumeDate"
+msgstr "Band: {$date}"
+
+msgid "plugins.generic.ompCollectionManager.volumePage.loginRequired"
+msgstr "Ihr Konto besteht bereits. Bitte melden Sie sich an, um die Seite des Bandes zu lesen."
+
+msgid "plugins.generic.ompCollectionManager.settings.files.tooLarge"
+msgstr "Die Datei ist zu groß. Dateien dürfen höchstens {$size} groß sein."

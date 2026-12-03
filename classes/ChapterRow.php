@@ -14,6 +14,8 @@
 
 namespace APP\plugins\generic\ompCollectionManager\classes;
 
+use APP\plugins\generic\ompCollectionManager\classes\volume\Timeline;
+
 class ChapterRow
 {
     public const COLUMN_INVITATION = 'invitation';
@@ -94,7 +96,7 @@ class ChapterRow
             return null;
         }
 
-        return (int) floor((strtotime($this->state->deadline) - strtotime(date('Y-m-d'))) / 86400);
+        return Timeline::daysUntil($this->state->deadline, date('Y-m-d'));
     }
 
     /**

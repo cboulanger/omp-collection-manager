@@ -22,13 +22,12 @@ use APP\plugins\generic\ompCollectionManager\classes\ChapterState;
 use APP\plugins\generic\ompCollectionManager\classes\EmailLogRepository;
 use APP\plugins\generic\ompCollectionManager\classes\Phase;
 use APP\plugins\generic\ompCollectionManager\classes\Proposal;
-use APP\plugins\generic\ompCollectionManager\classes\ProposalRepository;
 use APP\plugins\generic\ompCollectionManager\classes\VolumeEditors;
 use APP\plugins\generic\ompCollectionManager\classes\VolumeOverview;
+use APP\plugins\generic\ompCollectionManager\classes\volume\VolumeAccess;
 use APP\plugins\generic\ompCollectionManager\OmpCollectionManagerPlugin;
 use APP\template\TemplateManager;
 use PKP\security\authorization\ContextRequiredPolicy;
-use PKP\security\Role;
 
 class VolumeHandler extends Handler
 {
@@ -105,6 +104,8 @@ class VolumeHandler extends Handler
             'isVolumeEditor' => $isVolumeEditor,
             'rolledUp' => (int) $request->getUserVar('rolledUp'),
             'isRolledUp' => $proposal->phase === Phase::COMPLETE,
+            'volumeTabs' => $this->plugin->getTemplateResource('volumeTabs.tpl'),
+            'tabs' => VolumeSettingsHandler::tabs($request, $proposal->submissionId, self::OP_BOARD),
         ]);
 
         return $this->show($request, 'volume.tpl', (string) $book->getCurrentPublication()->getLocalizedTitle());
@@ -185,21 +186,7 @@ class VolumeHandler extends Handler
      */
     protected function proposalFor($request, int $bookSubmissionId): ?Proposal
     {
-        $user = $request->getUser();
-        $context = $request->getContext();
-        if (!$user || !$context || !$bookSubmissionId) {
-            return null;
-        }
-        $proposal = (new ProposalRepository())->getBySubmissionId($bookSubmissionId);
-        $book = $proposal ? Repo::submission()->get($bookSubmissionId) : null;
-        if (!$proposal || !$book || (int) $book->getData('contextId') !== (int) $context->getId() || !Phase::isCollectionPhase($proposal->phase)) {
-            return null;
-        }
-        if ($user->hasRole([Role::ROLE_ID_MANAGER, Role::ROLE_ID_SITE_ADMIN], $context->getId())) {
-            return $proposal;
-        }
-
-        return (new VolumeEditors())->isVolumeEditor((int) $user->getId(), $bookSubmissionId) ? $proposal : null;
+        return VolumeAccess::manageable($request, $bookSubmissionId);
     }
 
     protected function message($request, string $localeKey)
@@ -219,11 +206,13 @@ class VolumeHandler extends Handler
         $this->setupTemplate($request);
         $templateMgr = TemplateManager::getManager($request);
         $templateMgr->assign('pageTitle', $title);
-        $templateMgr->addStyleSheet(
-            'ompCollectionManagerEditor',
-            $request->getBaseUrl() . '/' . $this->plugin->getPluginPath() . '/css/editor.css',
-            ['contexts' => 'backend']
-        );
+        foreach (['editor', 'volume'] as $sheet) {
+            $templateMgr->addStyleSheet(
+                'ompCollectionManager' . ucfirst($sheet),
+                $request->getBaseUrl() . '/' . $this->plugin->getPluginPath() . '/css/' . $sheet . '.css',
+                ['contexts' => 'backend']
+            );
+        }
 
         return $templateMgr->display($this->plugin->getTemplateResource($template));
     }

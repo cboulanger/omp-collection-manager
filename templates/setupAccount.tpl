@@ -11,6 +11,7 @@
 	<h1>{$chapterTitle|escape}</h1>
 	{if $deadline}<p class="ocm-sub">{translate key="plugins.generic.ompCollectionManager.chapter.deadline"}: <strong>{$deadline|escape}</strong></p>{/if}
 	<p>{translate key="plugins.generic.ompCollectionManager.chapter.setup.intro"}</p>
+	{if $volumePageUrl}<p><a href="{$volumePageUrl|escape}">{translate key="plugins.generic.ompCollectionManager.volumePage.linkBeforeSetup"}</a></p>{/if}
 
 	{if $error}
 		<div class="ocm-notice err">{$error|escape}</div>
