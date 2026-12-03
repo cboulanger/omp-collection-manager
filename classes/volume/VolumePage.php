@@ -14,11 +14,14 @@
 
 namespace APP\plugins\generic\ompCollectionManager\classes\volume;
 
+use APP\core\Application;
 use APP\plugins\generic\ompCollectionManager\classes\Correspondents;
 use APP\facades\Repo;
 use APP\plugins\generic\ompCollectionManager\classes\ChapterRow;
 use APP\plugins\generic\ompCollectionManager\classes\Proposal;
 use APP\plugins\generic\ompCollectionManager\classes\VolumeOverview;
+use APP\plugins\generic\ompCollectionManager\OmpCollectionManagerPlugin;
+use APP\plugins\generic\ompCollectionManager\pages\VolumePageHandler;
 use APP\submission\Submission;
 
 class VolumePage
@@ -70,7 +73,7 @@ class VolumePage
         ], (new AnnouncementRepository())->forBook($bookId));
 
         $next = Timeline::next($milestones, $today);
-        $citationKey = $settings['guidelines.citationStyle'] ?? '';
+        $citation = $this->citation($settings['guidelines.citationStyle'] ?? '', (int) $book?->getData('contextId'));
         $contact = $settings['contact'] ?? '';
 
         return [
@@ -97,8 +100,8 @@ class VolumePage
                 'days' => Timeline::daysUntil($next->date, $today),
                 'isOwnDeadline' => $next->isOwnDeadline,
             ] : null,
-            'guidelines' => $this->guidelines($settings),
-            'citation' => CitationStyles::get($citationKey),
+            'guidelines' => $this->guidelines($settings, $citation),
+            'citation' => $citation,
             'citationNotes' => $settings['guidelines.citationNotes'] ?? '',
             'houseStyle' => $settings['guidelines.houseStyle'] ?? '',
             'contact' => $contact,
@@ -143,14 +146,34 @@ class VolumePage
         ];
     }
 
+    /**
+     * The picked citation style: a preset, linked to the Zotero style
+     * repository, or one uploaded to the press, linked to its download.
+     *
+     * @return ?array{label: string, csl: string}
+     */
+    protected function citation(string $key, int $contextId): ?array
+    {
+        $customId = CitationStyles::customId($key);
+        if (!$customId) {
+            return CitationStyles::get($key);
+        }
+        $style = $contextId ? (new CitationStyleRepository())->get($contextId, $customId) : null;
+
+        return $style ? [
+            'label' => (string) $style->title,
+            'csl' => Application::get()->getRequest()->url(null, OmpCollectionManagerPlugin::PAGE, VolumePageHandler::OP_CITATION_STYLE, [$customId]),
+        ] : null;
+    }
+
     /** @return list<array{label: string, value: string}> filled-in guideline fields, in page order */
-    protected function guidelines(array $settings): array
+    protected function guidelines(array $settings, ?array $citation): array
     {
         $guidelines = [];
         foreach (VolumeSettingsRepository::GUIDELINES as $name) {
             $value = trim($settings[$name] ?? '');
             if ($name === 'guidelines.citationStyle') {
-                $value = $value === CitationStyles::OTHER ? '' : (CitationStyles::get($value)['label'] ?? '');
+                $value = $citation['label'] ?? '';
             }
             if ($value === '') {
                 continue;

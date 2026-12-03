@@ -10,13 +10,14 @@
  * @ingroup plugins_generic_ompCollectionManager
  * @brief The volume page for chapter authors, reached through their chapter
  *        link (before or after they created an account), and the volume's
- *        downloads and calendar.
+ *        downloads, calendar and uploaded citation styles.
  */
 
 namespace APP\plugins\generic\ompCollectionManager\pages;
 
 use APP\facades\Repo;
 use APP\handler\Handler;
+use APP\plugins\generic\ompCollectionManager\classes\volume\CitationStyleRepository;
 use APP\plugins\generic\ompCollectionManager\classes\volume\IcsCalendar;
 use APP\plugins\generic\ompCollectionManager\classes\volume\MilestoneRepository;
 use APP\plugins\generic\ompCollectionManager\classes\volume\VolumeAccess;
@@ -32,12 +33,14 @@ class VolumePageHandler extends Handler
     public const OP_ABOUT = 'about';
     public const OP_FILE = 'volumeFile';
     public const OP_CALENDAR = 'volumeCalendar';
-    public const OPS = [self::OP_ABOUT, self::OP_FILE, self::OP_CALENDAR];
+    public const OP_CITATION_STYLE = 'citationStyle';
+    public const OPS = [self::OP_ABOUT, self::OP_FILE, self::OP_CALENDAR, self::OP_CITATION_STYLE];
 
     /**
      * Reachable without a login on presses that restrict site access. Each
      * op checks the chapter link itself; volumeFile by book ID still needs
-     * a logged-in volume editor or manager.
+     * a logged-in volume editor or manager. A citation style uploaded to
+     * the press is no secret: anyone may download it.
      */
     public const LOGIN_EXEMPT_OPS = self::OPS;
 
@@ -95,6 +98,23 @@ class VolumePageHandler extends Handler
         }
 
         app()->get('file')->download((int) $file->file_id, (string) $file->original_name);
+        exit;
+    }
+
+    /** citationStyle/{id}: a CSL style uploaded to this press. */
+    public function citationStyle($args, $request)
+    {
+        $style = (new CitationStyleRepository())->get((int) $request->getContext()->getId(), (int) ($args[0] ?? 0));
+        if (!$style) {
+            return $this->refuse($request, 'volumePage.fileNotFound');
+        }
+        $name = pathinfo((string) $style->file_name, PATHINFO_FILENAME);
+        $name = preg_replace('/[^A-Za-z0-9._-]+/', '-', $name) ?: 'style';
+
+        header('Content-Type: application/vnd.citationstyles.style+xml; charset=utf-8');
+        header('Content-Disposition: attachment; filename="' . $name . '.csl"');
+        header('X-Content-Type-Options: nosniff');
+        echo $style->csl;
         exit;
     }
 

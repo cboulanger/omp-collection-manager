@@ -21,7 +21,7 @@ use Illuminate\Support\Facades\Schema;
 
 class OcmSchemaMigration extends Migration
 {
-    public const SCHEMA_VERSION = 6;
+    public const SCHEMA_VERSION = 7;
 
     public const PLUGIN_NAME = 'ompcollectionmanagerplugin';
 
@@ -134,6 +134,7 @@ class OcmSchemaMigration extends Migration
         $this->upgradeToVersion2();
         $this->createVolumeTables();
         $this->createRecordTable();
+        $this->createCitationStyleTable();
 
         DB::table('plugin_settings')->updateOrInsert(
             ['plugin_name' => self::PLUGIN_NAME, 'context_id' => Application::SITE_CONTEXT_ID, 'setting_name' => 'schemaVersion'],
@@ -245,6 +246,8 @@ class OcmSchemaMigration extends Migration
     public function down(): void
     {
         foreach ([
+            'ocm_citation_styles',
+            'ocm_chapter_records',
             'ocm_volume_announcements',
             'ocm_volume_files',
             'ocm_volume_milestones',
@@ -286,4 +289,25 @@ class OcmSchemaMigration extends Migration
         });
     }
 
+    /**
+     * Version 7: citation styles (CSL) uploaded to a press, offered in the
+     * guidelines of all its volumes.
+     */
+    protected function createCitationStyleTable(): void
+    {
+        if (Schema::hasTable('ocm_citation_styles')) {
+            return;
+        }
+        Schema::create('ocm_citation_styles', function (Blueprint $table) {
+            $table->bigInteger('citation_style_id')->autoIncrement();
+            $table->bigInteger('context_id');
+            $table->string('style_id', 255)->default('')->comment('The id in the CSL file; an upload with the same id replaces the style');
+            $table->string('title', 255);
+            $table->string('file_name', 255);
+            $table->mediumText('csl');
+            $table->datetime('date_uploaded');
+            $table->bigInteger('uploaded_by')->nullable();
+            $table->index(['context_id'], 'ocm_citation_styles_context');
+        });
+    }
 }

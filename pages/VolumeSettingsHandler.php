@@ -22,6 +22,7 @@ use APP\plugins\generic\ompCollectionManager\classes\Mailer;
 use APP\plugins\generic\ompCollectionManager\classes\Proposal;
 use APP\plugins\generic\ompCollectionManager\classes\volume\AnnouncementRepository;
 use APP\plugins\generic\ompCollectionManager\classes\volume\AnnouncementSender;
+use APP\plugins\generic\ompCollectionManager\classes\volume\CitationStyleRepository;
 use APP\plugins\generic\ompCollectionManager\classes\volume\CitationStyles;
 use APP\plugins\generic\ompCollectionManager\classes\volume\DeadlineMover;
 use APP\plugins\generic\ompCollectionManager\classes\volume\Milestone;
@@ -194,14 +195,59 @@ class VolumeSettingsHandler extends Handler
                     $values[$name] = is_string($posted[$name] ?? null) ? $posted[$name] : '';
                 }
             }
-            $style = $values['guidelines.citationStyle'];
-            if ($style !== '' && $style !== CitationStyles::OTHER && !CitationStyles::get($style)) {
+            $contextId = (int) $request->getContext()->getId();
+            if ((string) $request->getUserVar('action') === 'addStyle') {
+                // The "+" next to the picker: store the style and pick it,
+                // keeping what else was typed into the form.
+                [$id, $error] = $this->storeCitationStyle($request, $contextId);
+                if ($error) {
+                    return $this->settingsPage($request, $proposal, $section, ['error' => $error, 'postedSettings' => $values, 'styleOpen' => true]);
+                }
+                $values['guidelines.citationStyle'] = CitationStyles::customKey($id);
+            }
+            if (!$this->isCitationStyle($values['guidelines.citationStyle'], $contextId)) {
                 $values['guidelines.citationStyle'] = '';
             }
         }
         (new VolumeSettingsRepository())->saveMany($proposal->submissionId, $values);
 
         return $this->redirectTo($request, $proposal, $section);
+    }
+
+    protected function isCitationStyle(string $key, int $contextId): bool
+    {
+        $customId = CitationStyles::customId($key);
+
+        return $key === '' || $key === CitationStyles::OTHER || CitationStyles::get($key)
+            || ($customId && (new CitationStyleRepository())->get($contextId, $customId));
+    }
+
+    /**
+     * Add the uploaded CSL file to the press's citation styles.
+     *
+     * @return array{0: ?int, 1: ?string} [style id, error message]
+     */
+    protected function storeCitationStyle($request, int $contextId): array
+    {
+        $upload = $_FILES['cslFile'] ?? null;
+        $error = $upload['error'] ?? UPLOAD_ERR_NO_FILE;
+        if (in_array($error, [UPLOAD_ERR_INI_SIZE, UPLOAD_ERR_FORM_SIZE], true)) {
+            return [null, __(self::KEY . 'settings.files.tooLarge', ['size' => ini_get('upload_max_filesize')])];
+        }
+        if ($error !== UPLOAD_ERR_OK || !is_uploaded_file($upload['tmp_name'])) {
+            return [null, __(self::KEY . 'chapter.upload.missing')];
+        }
+        if (filesize($upload['tmp_name']) > CitationStyles::MAX_BYTES) {
+            return [null, __(self::KEY . 'settings.guidelines.style.tooLarge')];
+        }
+        $xml = (string) file_get_contents($upload['tmp_name']);
+        [$style, $parseError] = CitationStyles::parse($xml);
+        if ($parseError) {
+            return [null, __(self::KEY . $parseError)];
+        }
+        $id = (new CitationStyleRepository())->save($contextId, $style, $xml, basename((string) $upload['name']), (int) $request->getUser()->getId());
+
+        return [$id, null];
     }
 
     /** Store the ticked people; only the book's candidates can be listed. */
@@ -354,7 +400,7 @@ class VolumeSettingsHandler extends Handler
             // First use: start from the volume deadline, so nothing changes until saved.
             $milestones = [new Milestone(null, 0, __(self::KEY . 'settings.timeline.defaultLabel'), $proposal->deadlineDefault, null, $proposal->deadlineDefault !== null)];
         }
-        $settings = (new VolumeSettingsRepository())->all($bookId);
+        $settings = array_merge((new VolumeSettingsRepository())->all($bookId), $extra['postedSettings'] ?? []);
         foreach (VolumeSettingsRepository::VISIBILITY as $name => $default) {
             $settings[$name] ??= $default ? '1' : '0';
         }
@@ -379,6 +425,11 @@ class VolumeSettingsHandler extends Handler
             'moveChapters' => $extra['moveChapters'] ?? true,
             'settings' => $settings,
             'citationStyles' => array_map(fn ($preset) => $preset['label'], CitationStyles::PRESETS),
+            'customCitationStyles' => array_column(array_map(fn ($style) => [
+                'key' => CitationStyles::customKey((int) $style->citation_style_id),
+                'label' => (string) $style->title,
+            ], (new CitationStyleRepository())->forContext((int) $request->getContext()->getId())), 'label', 'key'),
+            'styleOpen' => $extra['styleOpen'] ?? false,
             'saved' => $extra['saved'] ?? false,
             'moved' => $extra['moved'] ?? null,
             'error' => $extra['error'] ?? null,

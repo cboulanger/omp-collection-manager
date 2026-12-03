@@ -84,3 +84,12 @@
 /* Hidden default submit button of the multi-action settings forms. It must
    stay rendered (not display:none), or some browsers skip it on Enter. */
 .ocm-default { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+.ocm .ocm-style-pick{display:flex;gap:8px;align-items:flex-start;flex-wrap:wrap}
+.ocm .ocm-style-pick>select{flex:1 1 300px}
+.ocm .ocm-style-add>summary{list-style:none;padding:6px 12px;line-height:1.2}
+.ocm .ocm-style-add>summary::-webkit-details-marker{display:none}
+.ocm .ocm-style-add[open]{flex-basis:100%}
+.ocm .ocm-style-add[open]>summary{display:inline-block;margin-bottom:8px}
+.ocm .ocm-style-upload{border:1px solid var(--ocm-line);border-radius:4px;padding:10px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.ocm .ocm-style-upload>label{flex-basis:100%;font-weight:600}
+.ocm .ocm-style-upload>.help{flex-basis:100%}

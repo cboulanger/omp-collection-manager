@@ -274,7 +274,7 @@ shows:
 | --- | --- |
 | From the book | Nothing: title, series, editors, abstract and keywords come from the book. **Edit in the book workflow** opens the book. |
 | Timeline | The milestones, each with a date (`YYYY-MM-DD`) or a text such as "Autumn 2027". Mark one milestone as the **chapter deadline**. |
-| Author guidelines | Length, language, citation style, abstract and keywords, file format, figures, licence, review, house style notes, a contact for questions. A citation style from the list adds a link to its file for Zotero and other reference managers. |
+| Author guidelines | Length, language, citation style, abstract and keywords, file format, figures, licence, review, house style notes, a contact for questions. A citation style from the list adds a link to its file for Zotero and other reference managers. The **+** next to the list uploads a CSL file (`.csl`) and picks it; the style is then offered to every volume of the press, and uploading a file with the same style id again replaces it. |
 | Downloads | Files for the authors, such as the Word template, a style sheet or a `.csl` citation style. |
 | Announcement | A message at the top of the page. It can also go to the authors by email. |
 | Visibility | Whether the authors see the progress counts and the table of contents, and whether it shows author names (shown unless you turn it off). |
