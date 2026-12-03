@@ -20,15 +20,16 @@ volume editor is the account `fxvoled`.
 4. [The chapters board](#the-chapters-board)
 5. [Inviting the chapter authors](#inviting-the-chapter-authors)
 6. [Writing to an author](#writing-to-an-author)
-7. [The volume page](#the-volume-page)
-8. [While the authors write](#while-the-authors-write)
-9. [A chapter arrives](#a-chapter-arrives)
-10. [Reviewing a chapter](#reviewing-a-chapter)
-11. [Deciding on a chapter](#deciding-on-a-chapter)
-12. [Revisions](#revisions)
-13. [Bringing the chapters into the book](#bringing-the-chapters-into-the-book)
-14. [What the chapter authors see](#what-the-chapter-authors-see)
-15. [Emails](#emails)
+7. [Who sees the correspondence](#who-sees-the-correspondence)
+8. [The volume page](#the-volume-page)
+9. [While the authors write](#while-the-authors-write)
+10. [A chapter arrives](#a-chapter-arrives)
+11. [Reviewing a chapter](#reviewing-a-chapter)
+12. [Deciding on a chapter](#deciding-on-a-chapter)
+13. [Revisions](#revisions)
+14. [Bringing the chapters into the book](#bringing-the-chapters-into-the-book)
+15. [What the chapter authors see](#what-the-chapter-authors-see)
+16. [Emails](#emails)
 
 ## Before you start
 
@@ -214,6 +215,33 @@ invitations** on the chapters board. Every invitation you open afterwards
 starts with it after the salutation, and you can still adjust it for each
 author. Changing the note does not change emails already sent.
 
+## Who sees the correspondence
+
+A book's editors usually share the correspondence with its authors. In the
+book's settings, under **Correspondence**, tick the people who should always
+read along. You can choose from the book's volume editors and the press
+managers. Until you save this section, the list is all of the book's volume
+editors.
+
+- **Emails written to one author** (from the chapter page, and OMP's own
+  emails such as decisions or discussion messages): everyone on the list
+  except you gets a copy in **Cc**. The author sees who is copied.
+- **Every email to an author** has everyone on the list, and you, as
+  **Reply-To**. When the author answers, all of you get the answer.
+- **Emails to all authors at once** (invitations from the board,
+  announcements) send no copies. Otherwise each of you would get one copy
+  per author. Answers still go to everyone on the list.
+- Someone who is no longer a volume editor of the book or a press manager
+  drops off the list automatically.
+- With nobody ticked, nobody gets copies and answers go to the sender.
+- "Message the editors" on the volume page writes to everyone on the list.
+  "Contact for questions" in the author guidelines is used only if nobody is
+  listed.
+
+The emails go out from the press's mail address, with your name shown as the
+sender, so that they don't end up in spam. They end with your signature from
+your OMP profile, or your name if you have none.
+
 ## The volume page
 
 The volume page collects everything a chapter author needs in one place:
@@ -391,10 +419,11 @@ Every email the plugin sends follows three rules:
   an accepted proposal.
 - Every email is sent by an editor, except the deadline reminders. This
   includes announcements you choose to email from the volume settings.
-- An email to a chapter author never has other recipients in Cc or Bcc.
+- An email to a chapter author carries in Cc only the book's
+  [correspondence list](#who-sees-the-correspondence), and never Bcc.
 
-The plugin enforces the third rule on the emails you send from the chapter
-workflow, for example decision emails or discussion messages, and records
+The plugin enforces the third rule also on the emails you send from the
+chapter workflow, for example decision emails or discussion messages, and records
 each email in the plugin's email log.
 If the press has switched off plugin emails, nothing is sent, and the attempt
 is still recorded.

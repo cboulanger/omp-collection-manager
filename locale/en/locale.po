@@ -551,6 +551,21 @@ msgstr "Downloads"
 msgid "plugins.generic.ompCollectionManager.settings.section.announcement"
 msgstr "Announcement"
 
+msgid "plugins.generic.ompCollectionManager.settings.section.correspondence"
+msgstr "Correspondence"
+
+msgid "plugins.generic.ompCollectionManager.settings.correspondence.explanation"
+msgstr "These people get a copy of every email to a chapter author, and the authors’ replies go to all of them. Emails to all authors at once (invitations from the board, announcements) only send the replies to them."
+
+msgid "plugins.generic.ompCollectionManager.settings.correspondence.role.volumeEditor"
+msgstr "volume editor"
+
+msgid "plugins.generic.ompCollectionManager.settings.correspondence.role.manager"
+msgstr "press manager"
+
+msgid "plugins.generic.ompCollectionManager.settings.correspondence.none"
+msgstr "Nobody gets copies; replies go to the sender."
+
 msgid "plugins.generic.ompCollectionManager.settings.section.visibility"
 msgstr "Visibility"
 
@@ -642,7 +657,7 @@ msgid "plugins.generic.ompCollectionManager.settings.guidelines.contact"
 msgstr "Contact for questions"
 
 msgid "plugins.generic.ompCollectionManager.settings.guidelines.contactHelp"
-msgstr "If it contains an email address, \"Message the editors\" writes to it for chapters that have not been submitted yet."
+msgstr "Shown on the volume page. \"Message the editors\" writes to the people under Correspondence; this address is used only if nobody is listed there."
 
 msgid "plugins.generic.ompCollectionManager.settings.visibility.progress"
 msgstr "Show the authors how many chapters are in each stage (no names)"

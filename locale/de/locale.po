@@ -550,6 +550,21 @@ msgstr "Downloads"
 msgid "plugins.generic.ompCollectionManager.settings.section.announcement"
 msgstr "Mitteilung"
 
+msgid "plugins.generic.ompCollectionManager.settings.section.correspondence"
+msgstr "Korrespondenz"
+
+msgid "plugins.generic.ompCollectionManager.settings.correspondence.explanation"
+msgstr "Diese Personen erhalten eine Kopie jeder E-Mail an eine Kapitelautorin oder einen Kapitelautor, und die Antworten der Autorinnen und Autoren gehen an alle. Bei E-Mails an alle Autorinnen und Autoren zugleich (Einladungen vom Board, Ankündigungen) gehen nur die Antworten an sie."
+
+msgid "plugins.generic.ompCollectionManager.settings.correspondence.role.volumeEditor"
+msgstr "Bandherausgabe"
+
+msgid "plugins.generic.ompCollectionManager.settings.correspondence.role.manager"
+msgstr "Verlagsleitung"
+
+msgid "plugins.generic.ompCollectionManager.settings.correspondence.none"
+msgstr "Niemand erhält Kopien; Antworten gehen an die Absenderin oder den Absender."
+
 msgid "plugins.generic.ompCollectionManager.settings.section.visibility"
 msgstr "Sichtbarkeit"
 
@@ -641,7 +656,7 @@ msgid "plugins.generic.ompCollectionManager.settings.guidelines.contact"
 msgstr "Ansprechpartner/in bei Fragen"
 
 msgid "plugins.generic.ompCollectionManager.settings.guidelines.contactHelp"
-msgstr "Enthält das Feld eine E-Mail-Adresse, schreibt \"Nachricht an die Herausgeber/innen\" an diese Adresse, solange ein Kapitel noch nicht eingereicht ist."
+msgstr "Wird auf der Bandseite angezeigt. \"Nachricht an die Herausgeber/innen\" schreibt an die Personen unter Korrespondenz; diese Adresse wird nur verwendet, wenn dort niemand eingetragen ist."
 
 msgid "plugins.generic.ompCollectionManager.settings.visibility.progress"
 msgstr "Den Autor/innen zeigen, wie viele Kapitel in welchem Stadium sind (ohne Namen)"

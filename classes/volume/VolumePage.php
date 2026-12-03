@@ -14,6 +14,7 @@
 
 namespace APP\plugins\generic\ompCollectionManager\classes\volume;
 
+use APP\plugins\generic\ompCollectionManager\classes\Correspondents;
 use APP\facades\Repo;
 use APP\plugins\generic\ompCollectionManager\classes\ChapterRow;
 use APP\plugins\generic\ompCollectionManager\classes\Proposal;
@@ -113,7 +114,7 @@ class VolumePage
             ], $openRows) : null,
             'ownChapter' => $ownChapter ? $this->ownChapter($ownChapter, $chapterUrl) : null,
             'calendarUrl' => $calendarUrl && array_filter($milestones, fn (Milestone $m) => $m->date !== null) ? $calendarUrl : null,
-            'messageUrl' => $chapterWorkflowUrl ?: $this->mailto($contact),
+            'messageUrl' => $chapterWorkflowUrl ?: ($this->mailtoCorrespondents() ?? $this->mailto($contact)),
         ];
     }
 
@@ -207,6 +208,18 @@ class VolumePage
         $locale = \PKP\facades\Locale::getLocale();
 
         return (string) ($values[$locale] ?? reset($values) ?: '');
+    }
+
+    /** "Message the editors": everyone on the book's correspondence list. */
+    protected function mailtoCorrespondents(): ?string
+    {
+        $book = \APP\facades\Repo::submission()->get($this->proposal->submissionId);
+        if (!$book) {
+            return null;
+        }
+        $emails = array_column((new Correspondents())->forBook($this->proposal->submissionId, (int) $book->getData('contextId')), 'email');
+
+        return $emails ? 'mailto:' . implode(',', array_map(fn ($e) => str_replace('%40', '@', rawurlencode($e)), $emails)) : null;
     }
 
     protected function mailto(string $contact): ?string
