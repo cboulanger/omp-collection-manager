@@ -111,7 +111,7 @@
 					<input type="hidden" name="section" value="correspondence">
 					<p>{translate key="plugins.generic.ompCollectionManager.settings.correspondence.explanation"}</p>
 					{foreach from=$correspondents item=person}
-						<div class="ocm-chk"><label><input type="checkbox" name="correspondents[]" value="{$person.id|escape}"{if $person.selected} checked{/if}> {$person.name|escape} &lt;{$person.email|escape}&gt; · <span class="ocm-note">{translate key="plugins.generic.ompCollectionManager.settings.correspondence.role.`$person.role`"}</span></label></div>
+						<div class="ocm-chk"><label><input type="checkbox" name="correspondents[]" value="{$person.email|escape}"{if $person.selected} checked{/if}> {$person.name|escape} &lt;{$person.email|escape}&gt;{if !$person.userId} · <span class="ocm-note">{translate key="plugins.generic.ompCollectionManager.settings.correspondence.noAccount"}</span>{/if}</label></div>
 					{/foreach}
 					{if $correspondentsNone}<p class="ocm-note">{translate key="plugins.generic.ompCollectionManager.settings.correspondence.none"}</p>{/if}
 					<div class="ocm-foot"><button type="submit" class="ocm-btn pri">{translate key="common.save"}</button></div>

@@ -556,11 +556,8 @@ msgstr "Korrespondenz"
 msgid "plugins.generic.ompCollectionManager.settings.correspondence.explanation"
 msgstr "Diese Personen erhalten eine Kopie jeder E-Mail an eine Kapitelautorin oder einen Kapitelautor, und die Antworten der Autorinnen und Autoren gehen an alle. E-Mails an alle Autorinnen und Autoren zugleich (Einladungen vom Board, Ankündigungen) verschicken keine Kopien, Antworten gehen aber trotzdem an alle."
 
-msgid "plugins.generic.ompCollectionManager.settings.correspondence.role.volumeEditor"
-msgstr "Bandherausgabe"
-
-msgid "plugins.generic.ompCollectionManager.settings.correspondence.role.manager"
-msgstr "Verlagsleitung"
+msgid "plugins.generic.ompCollectionManager.settings.correspondence.noAccount"
+msgstr "kein Konto"
 
 msgid "plugins.generic.ompCollectionManager.settings.correspondence.none"
 msgstr "Niemand erhält Kopien; Antworten gehen an die Absenderin oder den Absender."

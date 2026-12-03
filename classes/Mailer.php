@@ -106,7 +106,7 @@ class Mailer
         $sent = 0;
         $this->lastLogId = null;
         $sender = $this->sentBy ? Repo::user()->get($this->sentBy) : null;
-        $list = $submissionId ? (new Correspondents())->forBook($submissionId, $this->contextId) : [];
+        $list = $submissionId ? (new Correspondents())->forBook($submissionId) : [];
         foreach ($recipients as $recipient) {
             $email = (string) $recipient->getEmail();
             $this->lastLogId = $this->log->log(

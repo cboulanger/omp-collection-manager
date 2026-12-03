@@ -11,9 +11,16 @@
  * @brief The people who share a book's correspondence with its chapter
  *        authors, and the rule that turns them into Cc and Reply-To.
  *
- * The list is the book setting `correspondents`: no value means the book's
- * volume editors, `none` means nobody, otherwise user IDs. At send time only
- * users who are still a volume editor of the book or a press manager count.
+ * The candidates are the book's editors: the contributors of its current
+ * publication with the Editor role, whether or not they have an account (if
+ * there are none, the volume editors found by VolumeEditors). Series editors
+ * and press managers are not candidates: the list is about the day-to-day
+ * work with the chapter authors.
+ *
+ * The list is the book setting `correspondents`: no value means all the
+ * book's editors, `none` means nobody, otherwise e-mail addresses (user IDs
+ * stored by earlier versions still count). At send time only people who are
+ * still candidates count.
  * Individually sent emails to an author Cc everyone on the list except the
  * sender; every email to an author has the list and the sender as
  * Reply-To. The From address is never touched.
@@ -23,18 +30,15 @@ namespace APP\plugins\generic\ompCollectionManager\classes;
 
 use APP\facades\Repo;
 use APP\plugins\generic\ompCollectionManager\classes\volume\VolumeSettingsRepository;
-use PKP\security\Role;
 
 class Correspondents
 {
     public const SETTING = 'correspondents';
     public const NONE = 'none';
 
-    public const ROLE_VOLUME_EDITOR = 'volumeEditor';
-    public const ROLE_MANAGER = 'manager';
-
     /**
-     * @return int[]|null null when not set (the volume editors), [] for nobody
+     * @return array<int|string>|null null when not set (all editors), [] for
+     *         nobody, otherwise lower-cased e-mail addresses and user IDs
      */
     public static function parse(?string $stored): ?array
     {
@@ -45,15 +49,34 @@ class Correspondents
         if ($stored === self::NONE) {
             return [];
         }
-        $ids = [];
+        $entries = [];
         foreach (explode(',', $stored) as $part) {
-            $part = trim($part);
-            if (ctype_digit($part) && (int) $part > 0 && !in_array((int) $part, $ids, true)) {
-                $ids[] = (int) $part;
+            $part = strtolower(trim($part));
+            $entry = match (true) {
+                ctype_digit($part) && (int) $part > 0 => (int) $part,
+                (bool) filter_var($part, FILTER_VALIDATE_EMAIL) => $part,
+                default => null,
+            };
+            if ($entry !== null && !in_array($entry, $entries, true)) {
+                $entries[] = $entry;
             }
         }
 
-        return $ids;
+        return $entries;
+    }
+
+    /**
+     * @param array{email:string,userId:?int} $person
+     * @param array<int|string>|null $stored as parse() returns it
+     */
+    public static function isSelected(array $person, ?array $stored): bool
+    {
+        if ($stored === null) {
+            return true;
+        }
+
+        return in_array(strtolower(trim($person['email'])), $stored, true)
+            || ($person['userId'] !== null && in_array($person['userId'], $stored, true));
     }
 
     /**
@@ -101,7 +124,7 @@ class Correspondents
      * the press address (jobs, ORCID, reminders) has no such sender.
      *
      * @param string[] $fromEmails
-     * @param array<array{id:int,email:string,name:string}> $candidates
+     * @param array<array{email:string,name:string}> $candidates
      */
     public static function senderByFrom(array $fromEmails, array $candidates): ?array
     {
@@ -115,67 +138,60 @@ class Correspondents
         return null;
     }
 
-    /** @param int[] $candidateIds */
-    public static function senderQualifies(?int $senderId, array $candidateIds): bool
-    {
-        return $senderId !== null && in_array($senderId, $candidateIds, true);
-    }
-
     /**
      * The effective list: stored or default, kept to current candidates.
      *
-     * @return array<array{id:int,email:string,name:string}>
+     * @return array<array{email:string,name:string}>
      */
-    public function forBook(int $bookId, int $contextId): array
+    public function forBook(int $bookId): array
     {
         return array_values(array_map(
-            fn (array $c) => ['id' => $c['id'], 'email' => $c['email'], 'name' => $c['name']],
-            array_filter($this->candidates($bookId, $contextId), fn (array $c) => $c['selected'])
+            fn (array $c) => ['email' => $c['email'], 'name' => $c['name']],
+            array_filter($this->candidates($bookId), fn (array $c) => $c['selected'])
         ));
     }
 
     /**
-     * The book's volume editors and the press managers, for the settings page.
+     * The book's editors, for the settings page.
      *
-     * @return array<array{id:int,email:string,name:string,role:string,selected:bool}>
+     * @return array<array{email:string,name:string,userId:?int,selected:bool}>
      */
-    public function candidates(int $bookId, int $contextId): array
+    public function candidates(int $bookId): array
     {
-        $editorIds = (new VolumeEditors())->forBook($bookId);
-        $managerIds = Repo::user()->getCollector()
-            ->filterByContextIds([$contextId])
-            ->filterByRoleIds([Role::ROLE_ID_MANAGER])
-            ->getIds()
-            ->map(fn ($id) => (int) $id)
-            ->all();
-        $stored = self::parse((new VolumeSettingsRepository())->get($bookId, self::SETTING));
+        $people = [];
+        $add = function (string $email, string $name, ?int $userId) use (&$people) {
+            $key = strtolower(trim($email));
+            if ($key !== '' && !isset($people[$key])) {
+                $people[$key] = ['email' => trim($email), 'name' => trim($name) ?: trim($email), 'userId' => $userId];
+            }
+        };
 
-        $candidates = [];
-        foreach ([...$editorIds, ...$managerIds] as $userId) {
-            $userId = (int) $userId;
-            if (isset($candidates[$userId])) {
+        $book = Repo::submission()->get($bookId);
+        foreach ($book?->getCurrentPublication()?->getData('authors') ?? [] as $contributor) {
+            $email = trim((string) $contributor->getEmail());
+            if ($email === '' || !method_exists($contributor, 'getIsEditor') || !$contributor->getIsEditor()) {
                 continue;
             }
-            $user = Repo::user()->get($userId);
-            if (!$user || $user->getDisabled() || trim((string) $user->getEmail()) === '') {
+            $user = Repo::user()->getByEmail($email, true);
+            if ($user?->getDisabled()) {
                 continue;
             }
-            $isEditor = in_array($userId, $editorIds, true);
-            $candidates[$userId] = [
-                'id' => $userId,
-                'email' => (string) $user->getEmail(),
-                'name' => (string) $user->getFullName(),
-                'role' => $isEditor ? self::ROLE_VOLUME_EDITOR : self::ROLE_MANAGER,
-                'selected' => $stored === null ? $isEditor : in_array($userId, $stored, true),
-            ];
+            $add($email, (string) $contributor->getFullName(), $user ? (int) $user->getId() : null);
+        }
+        if (!$people) {
+            foreach ((new VolumeEditors())->forBook($bookId) as $userId) {
+                $user = Repo::user()->get((int) $userId);
+                if ($user && !$user->getDisabled()) {
+                    $add((string) $user->getEmail(), (string) $user->getFullName(), (int) $user->getId());
+                }
+            }
         }
 
-        return array_values($candidates);
-    }
+        $stored = self::parse((new VolumeSettingsRepository())->get($bookId, self::SETTING));
+        foreach ($people as &$person) {
+            $person['selected'] = self::isSelected($person, $stored);
+        }
 
-    /** @return int[] */
-    public function candidateIds(int $bookId, int $contextId): array
-    {
-        return array_column($this->candidates($bookId, $contextId), 'id');
+        return array_values($people);
     }
 }

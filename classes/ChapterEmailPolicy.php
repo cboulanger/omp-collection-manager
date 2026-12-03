@@ -55,7 +55,7 @@ class ChapterEmailPolicy
             // when an editor of the book writes.
             $message->cc();
             $message->bcc();
-            $this->addCorrespondents($message, (int) $link->book_submission_id, (int) $event->context->getId(), $to);
+            $this->addCorrespondents($message, (int) $link->book_submission_id, $to);
         }
         $log = new EmailLogRepository();
         foreach ($to as $recipient) {
@@ -73,7 +73,7 @@ class ChapterEmailPolicy
         return $suppressed ? false : null;
     }
 
-    protected function addCorrespondents(\Symfony\Component\Mime\Email $message, int $bookId, int $contextId, array $to): void
+    protected function addCorrespondents(\Symfony\Component\Mime\Email $message, int $bookId, array $to): void
     {
         // The sender is whoever the email is from (PKP rewrites From only
         // later, when sending), not whoever is logged in: a queued job may
@@ -81,12 +81,12 @@ class ChapterEmailPolicy
         $correspondents = new Correspondents();
         $sender = Correspondents::senderByFrom(
             array_map(fn (Address $a) => $a->getAddress(), $message->getFrom()),
-            $correspondents->candidates($bookId, $contextId)
+            $correspondents->candidates($bookId)
         );
         if (!$sender) {
             return;
         }
-        $addresses = Correspondents::addresses($correspondents->forBook($bookId, $contextId), $sender, $to, true);
+        $addresses = Correspondents::addresses($correspondents->forBook($bookId), $sender, $to, true);
         $toAddress = fn (array $person) => new Address($person['email'], $person['name']);
         if ($addresses['cc']) {
             $message->cc(...array_map($toAddress, $addresses['cc']));

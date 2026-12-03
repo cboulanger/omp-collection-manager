@@ -219,9 +219,11 @@ author. Changing the note does not change emails already sent.
 
 A book's editors usually share the correspondence with its authors. In the
 book's settings, under **Correspondence**, tick the people who should always
-read along. You can choose from the book's volume editors and the press
-managers. Until you save this section, the list is all of the book's volume
-editors.
+read along. The list offers the book's editors: everyone entered as an
+Editor among the book's contributors, also those without an OMP account
+(they are marked "no account"). Series editors and press managers are not on
+it: the list is for the day-to-day work with the chapter authors. Until you
+save this section, the list is all of the book's editors.
 
 - **Emails written to one author** (from the chapter page, and OMP's own
   emails such as decisions or discussion messages): everyone on the list
@@ -231,8 +233,8 @@ editors.
 - **Emails to all authors at once** (invitations from the board,
   announcements) send no copies. Otherwise each of you would get one copy
   per author. Answers still go to everyone on the list.
-- Someone who is no longer a volume editor of the book or a press manager
-  drops off the list automatically.
+- Someone who is no longer an editor of the book drops off the list
+  automatically.
 - With nobody ticked, nobody gets copies and answers go to the sender.
 - "Message the editors" on the volume page writes to everyone on the list.
   "Contact for questions" in the author guidelines is used only if nobody is
