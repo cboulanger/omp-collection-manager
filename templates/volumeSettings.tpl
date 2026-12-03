@@ -73,10 +73,12 @@
 
 			{elseif $section == 'guidelines'}
 				<h2>{translate key="plugins.generic.ompCollectionManager.settings.section.guidelines"}</h2>
-				<form method="post" action="{url page="ompCollectionManager" op="saveVolumeSettings"}">
+				<form method="post" action="{url page="ompCollectionManager" op="saveVolumeSettings"}" enctype="multipart/form-data">
 					{csrf}
 					<input type="hidden" name="bookId" value="{$bookId|escape}">
 					<input type="hidden" name="section" value="guidelines">
+					{* First submit button: the one Enter in a text field triggers. *}
+					<button type="submit" class="ocm-default" name="action" value="save" tabindex="-1" aria-hidden="true">{translate key="common.save"}</button>
 					<div class="ocm-two">
 						{foreach from=["guidelines.length","guidelines.language"] item=name}
 							<div class="ocm-field"><label for="f-{$name|escape}">{translate key="plugins.generic.ompCollectionManager.volumePage.$name"}</label><input class="ocm-in" id="f-{$name|escape}" name="settings[{$name}]" value="{$settings[$name]|escape}"></div>
@@ -84,11 +86,27 @@
 					</div>
 					<div class="ocm-field">
 						<label for="f-citation">{translate key="plugins.generic.ompCollectionManager.volumePage.guidelines.citationStyle"}</label>
-						<select class="ocm-in" id="f-citation" name="settings[guidelines.citationStyle]">
-							<option value="">—</option>
-							{foreach from=$citationStyles key=styleKey item=styleLabel}<option value="{$styleKey|escape}"{if $settings['guidelines.citationStyle'] == $styleKey} selected{/if}>{$styleLabel|escape}</option>{/foreach}
-							<option value="other"{if $settings['guidelines.citationStyle'] == 'other'} selected{/if}>{translate key="plugins.generic.ompCollectionManager.settings.guidelines.otherStyle"}</option>
-						</select>
+						<div class="ocm-style-pick">
+							<select class="ocm-in" id="f-citation" name="settings[guidelines.citationStyle]">
+								<option value="">—</option>
+								{foreach from=$citationStyles key=styleKey item=styleLabel}<option value="{$styleKey|escape}"{if $settings['guidelines.citationStyle'] == $styleKey} selected{/if}>{$styleLabel|escape}</option>{/foreach}
+								{if $customCitationStyles}
+									<optgroup label="{translate key="plugins.generic.ompCollectionManager.settings.guidelines.uploadedStyles"}">
+										{foreach from=$customCitationStyles key=styleKey item=styleLabel}<option value="{$styleKey|escape}"{if $settings['guidelines.citationStyle'] == $styleKey} selected{/if}>{$styleLabel|escape}</option>{/foreach}
+									</optgroup>
+								{/if}
+								<option value="other"{if $settings['guidelines.citationStyle'] == 'other'} selected{/if}>{translate key="plugins.generic.ompCollectionManager.settings.guidelines.otherStyle"}</option>
+							</select>
+							<details class="ocm-style-add"{if $styleOpen} open{/if}>
+								<summary class="ocm-btn" title="{translate key="plugins.generic.ompCollectionManager.settings.guidelines.addStyle"}" aria-label="{translate key="plugins.generic.ompCollectionManager.settings.guidelines.addStyle"}">+</summary>
+								<div class="ocm-style-upload">
+									<label for="f-csl">{translate key="plugins.generic.ompCollectionManager.settings.guidelines.addStyle"}</label>
+									<input type="file" id="f-csl" name="cslFile">
+									<button type="submit" class="ocm-btn" name="action" value="addStyle">{translate key="plugins.generic.ompCollectionManager.settings.guidelines.uploadStyle"}</button>
+									<div class="help">{translate key="plugins.generic.ompCollectionManager.settings.guidelines.addStyleHelp"}</div>
+								</div>
+							</details>
+						</div>
 						<div class="help">{translate key="plugins.generic.ompCollectionManager.settings.guidelines.citationHelp"}</div>
 					</div>
 					<div class="ocm-field"><label for="f-notes">{translate key="plugins.generic.ompCollectionManager.settings.guidelines.citationNotes"}</label><textarea class="ocm-in" id="f-notes" rows="2" name="settings[guidelines.citationNotes]">{$settings['guidelines.citationNotes']|escape}</textarea></div>
@@ -100,7 +118,7 @@
 					<div class="ocm-field"><label for="f-review">{translate key="plugins.generic.ompCollectionManager.volumePage.guidelines.review"}</label><input class="ocm-in" id="f-review" name="settings[guidelines.review]" value="{$settings['guidelines.review']|escape}"></div>
 					<div class="ocm-field"><label for="f-house">{translate key="plugins.generic.ompCollectionManager.volumePage.houseStyle"}</label><textarea class="ocm-in" id="f-house" rows="5" name="settings[guidelines.houseStyle]">{$settings['guidelines.houseStyle']|escape}</textarea></div>
 					<div class="ocm-field"><label for="f-contact">{translate key="plugins.generic.ompCollectionManager.settings.guidelines.contact"}</label><input class="ocm-in" id="f-contact" name="settings[contact]" value="{$settings.contact|escape}"><div class="help">{translate key="plugins.generic.ompCollectionManager.settings.guidelines.contactHelp"}</div></div>
-					<div class="ocm-foot"><button type="submit" class="ocm-btn pri">{translate key="common.save"}</button></div>
+					<div class="ocm-foot"><button type="submit" class="ocm-btn pri" name="action" value="save">{translate key="common.save"}</button></div>
 				</form>
 
 			{elseif $section == 'correspondence'}

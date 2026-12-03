@@ -646,6 +646,27 @@ msgstr "Anderer (in den Hinweisen beschreiben)"
 msgid "plugins.generic.ompCollectionManager.settings.guidelines.citationHelp"
 msgstr "Ein Stil aus der Liste fügt einen Link auf die Stildatei für Zotero und andere Literaturverwaltungen hinzu."
 
+msgid "plugins.generic.ompCollectionManager.settings.guidelines.uploadedStyles"
+msgstr "In den Verlag hochgeladen"
+
+msgid "plugins.generic.ompCollectionManager.settings.guidelines.addStyle"
+msgstr "Zitierstil hinzufügen (.csl)"
+
+msgid "plugins.generic.ompCollectionManager.settings.guidelines.uploadStyle"
+msgstr "Hochladen und auswählen"
+
+msgid "plugins.generic.ompCollectionManager.settings.guidelines.addStyleHelp"
+msgstr "Eine CSL-Datei, zum Beispiel aus dem Zotero Style Repository oder dem Visual CSL Editor. Der Stil steht danach allen Bänden des Verlags zur Verfügung; eine Datei mit derselben Stil-ID ersetzt die frühere Fassung. Was Sie in dieses Formular eingegeben haben, wird mitgespeichert."
+
+msgid "plugins.generic.ompCollectionManager.settings.guidelines.style.invalid"
+msgstr "Dies ist kein CSL-Zitierstil. Bitte laden Sie eine .csl-Datei hoch."
+
+msgid "plugins.generic.ompCollectionManager.settings.guidelines.style.noTitle"
+msgstr "Der Zitierstil hat keinen Titel (<info><title>). Bitte ergänzen Sie ihn und laden Sie die Datei erneut hoch."
+
+msgid "plugins.generic.ompCollectionManager.settings.guidelines.style.tooLarge"
+msgstr "Die Zitierstil-Datei ist zu groß. CSL-Dateien dürfen höchstens 1 MB groß sein."
+
 msgid "plugins.generic.ompCollectionManager.settings.guidelines.citationNotes"
 msgstr "Hinweise zum Zitieren"
 
