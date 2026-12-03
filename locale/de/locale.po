@@ -993,3 +993,6 @@ msgstr "Erinnerung an ein überfälliges Kapitel"
 
 msgid "mailable.ocmChapterOverdue.description"
 msgstr "Geht automatisch am Tag nach einer verpassten Kapitelfrist an die Autorin oder den Autor, danach alle 14 Tage, höchstens dreimal."
+
+msgid "plugins.generic.ompCollectionManager.reminders.taskName"
+msgstr "Erinnerungen an Kapitelfristen"

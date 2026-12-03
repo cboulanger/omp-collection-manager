@@ -71,9 +71,11 @@ class Mailer
         array $recipients,
         string $event,
         ?int $submissionId = null,
-        ?int $chapterId = null
+        ?int $chapterId = null,
+        ?string $locale = null
     ): int {
-        return $this->dispatch(false, true, $mailable, $recipients, $event, $submissionId, $chapterId);
+        // Without a request (the scheduled task), the locale must be given.
+        return $this->dispatch(false, true, $mailable, $recipients, $event, $submissionId, $chapterId, null, null, false, $locale);
     }
 
     protected function dispatch(
@@ -86,7 +88,8 @@ class Mailer
         ?int $chapterId,
         ?string $subject = null,
         ?string $bodyHtml = null,
-        bool $withCc = false
+        bool $withCc = false,
+        ?string $locale = null
     ): int {
         $suppressed = self::emailsSuppressed($this->contextId);
         $recipients = array_values(array_filter(
@@ -123,8 +126,11 @@ class Mailer
                 $this->lastLogId = $this->log->log($event, $email, true, $mailable::class, $this->sentBy, $submissionId, $chapterId);
                 continue;
             }
-            $mailable->subject($subject ?? (string) $template->getLocalizedData('subject'));
-            $mailable->body($bodyHtml ?? (string) $template->getLocalizedData('body'));
+            $mailable->subject($subject ?? (string) $template->getLocalizedData('subject', $locale));
+            $mailable->body($bodyHtml ?? (string) $template->getLocalizedData('body', $locale));
+            if ($locale) {
+                $mailable->setLocale($locale);
+            }
             if ($sender) {
                 $mailable->sender($sender);
             } else {

@@ -994,3 +994,6 @@ msgstr "Chapter overdue reminder"
 
 msgid "mailable.ocmChapterOverdue.description"
 msgstr "Sent automatically to a chapter author the day after a missed chapter deadline, then every 14 days, at most three times."
+
+msgid "plugins.generic.ompCollectionManager.reminders.taskName"
+msgstr "Chapter deadline reminders"

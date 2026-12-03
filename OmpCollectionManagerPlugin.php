@@ -39,10 +39,13 @@ use PKP\facades\Locale;
 use PKP\observers\events\MessageSendingFromContext;
 use PKP\plugins\GenericPlugin;
 use PKP\plugins\Hook;
+use PKP\plugins\interfaces\HasTaskScheduler;
+use PKP\scheduledTask\PKPScheduler;
+use APP\plugins\generic\ompCollectionManager\classes\task\ChapterRemindersTask;
 use PKP\security\Role;
 use PKP\submission\Collector as SubmissionCollector;
 
-class OmpCollectionManagerPlugin extends GenericPlugin
+class OmpCollectionManagerPlugin extends GenericPlugin implements HasTaskScheduler
 {
     public const PAGE = 'ompCollectionManager';
 
@@ -63,6 +66,16 @@ class OmpCollectionManagerPlugin extends GenericPlugin
             Event::listen(MessageSendingFromContext::class, [new ChapterEmailPolicy(), 'handle']);
         }
         return $success;
+    }
+
+    /** The deadline reminders, once a day. */
+    public function registerSchedules(PKPScheduler $scheduler): void
+    {
+        $scheduler
+            ->addSchedule(new ChapterRemindersTask())
+            ->daily()
+            ->name(ChapterRemindersTask::class)
+            ->withoutOverlapping();
     }
 
     public function registerMailable(string $hookName, array $args): bool

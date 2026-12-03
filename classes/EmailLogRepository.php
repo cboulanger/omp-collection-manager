@@ -57,6 +57,19 @@ class EmailLogRepository
             ->exists();
     }
 
+    /** When the event was first sent (not suppressed) to the address, or null. */
+    public function firstSent(string $event, int $chapterId, string $recipient): ?string
+    {
+        $date = DB::table('ocm_email_log')
+            ->where('event', $event)
+            ->where('chapter_id', $chapterId)
+            ->whereRaw('LOWER(recipient) = ?', [mb_strtolower(trim($recipient))])
+            ->where('suppressed', false)
+            ->min('date_sent');
+
+        return $date === null ? null : (string) $date;
+    }
+
     /**
      * @return array<int, object>
      */
