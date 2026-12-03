@@ -159,8 +159,12 @@ class ChapterAdminHandler extends VolumeHandler
         $state = $found['row']->state ?? $states->create($chapterId);
         // Following the volume stores the volume's date, as DeadlineMover does:
         // reminders and the board read the chapter's own column.
-        $state->deadline = $value === '' ? $found['proposal']->deadlineDefault : $value;
-        $state->reminderSent = null;
+        $newDeadline = $value === '' ? $found['proposal']->deadlineDefault : $value;
+        if ($newDeadline !== $state->deadline) {
+            // The reminders belong to the old date; the new one gets its own.
+            $state->resetReminders();
+        }
+        $state->deadline = $newDeadline;
         $states->save($state);
 
         return $request->redirectUrl($this->pageUrl($request, $chapterId, ['saved' => 'deadline']));

@@ -97,6 +97,14 @@ class ChapterState
             && $this->deadline < ($today ?? date('Y-m-d'));
     }
 
+    /** A new deadline gets its own reminders. */
+    public function resetReminders(): void
+    {
+        $this->reminderSent = null;
+        $this->overdueCount = 0;
+        $this->lastOverdue = null;
+    }
+
     public function wantsReminders(): bool
     {
         return in_array($this->contribution, self::beforeDelivery(), true) && !$this->remindersPaused;
